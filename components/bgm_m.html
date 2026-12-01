@@ -1,34 +1,30 @@
 <style>
-  #musicToggleBtn {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    z-index: 10005;
-    width: 44px;
-    height: 44px;
-    background: rgba(23, 23, 23, 0.8);
-    border: 1px solid rgba(34, 211, 238, 0.4);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #22d3ee;
-    backdrop-filter: blur(4px);
-    transition: all 0.3s;
-  }
-
-  #musicToggleBtn:active {
-    transform: scale(0.9);
-  }
-
-  /* 모바일 터치 피드백 */
+/* ── BGM toggle (Simple Edition) — equalizer icon. #musicIconUI is kept (logic writes 🎵/🔇) but visually hidden ── */
+#musicToggleBtn { position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); right: 22px; z-index: 10005; width: 46px; height: 46px; padding: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
+    background: rgba(4, 8, 10, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.14); color: var(--cyan, #22d3ee); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    transition: transform .25s cubic-bezier(.16,1,.3,1), border-color .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
+#musicToggleBtn:hover { transform: translateY(-2px); border-color: var(--cyan, #22d3ee); }
+#musicToggleBtn:active { transform: scale(.92); }
+#musicToggleBtn.is-on { border-color: color-mix(in srgb, var(--cyan, #22d3ee) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan, #22d3ee) 12%, transparent), 0 10px 30px rgba(0,0,0,.45); }
+#musicIconUI { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tdl-eq { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.tdl-eq i { display: block; width: 3px; height: 4px; border-radius: 2px; background: currentColor; opacity: .55; transition: height .3s, opacity .3s; }
+#musicToggleBtn.is-on .tdl-eq i { opacity: 1; height: 10px; }
+#musicToggleBtn.is-on .tdl-eq i:nth-child(2) { height: 15px; } #musicToggleBtn.is-on .tdl-eq i:nth-child(3) { height: 7px; } #musicToggleBtn.is-on .tdl-eq i:nth-child(4) { height: 12px; }
+#musicToggleBtn.is-playing .tdl-eq i { animation: tdlEq .9s ease-in-out infinite alternate; }
+#musicToggleBtn.is-playing .tdl-eq i:nth-child(2) { animation-delay: -.3s; } #musicToggleBtn.is-playing .tdl-eq i:nth-child(3) { animation-delay: -.6s; } #musicToggleBtn.is-playing .tdl-eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes tdlEq { 0% { height: 3px; } 100% { height: 16px; } }
+#musicToggleBtn:not(.is-on) .tdl-eq::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-35deg); opacity: .8; }
+@media (prefers-reduced-motion: reduce) { #musicToggleBtn.is-playing .tdl-eq i { animation: none; } }
 </style>
 
 <audio id="bgm" src="mp3/tdlid.mp3" loop preload="auto" playsinline></audio>
 
-<button id="musicToggleBtn" title="Play/Pause Music">
-  <span id="musicIconUI">🔇</span>
+<button id="musicToggleBtn" title="Play/Pause Music" aria-label="Background music">
+    <span class="tdl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="musicIconUI">🔇</span>
 </button>
 
 <script>
@@ -109,4 +105,21 @@
       });
     }
   })();
+</script>
+
+<script>
+// UI sync only — reads the state the original logic writes (icon text + audio events); does not change BGM behaviour.
+(function () {
+    const bgm = document.getElementById('bgm'), btn = document.getElementById('musicToggleBtn'), icon = document.getElementById('musicIconUI');
+    if (!bgm || !btn || !icon) return;
+    const sync = () => {
+        const on = icon.textContent.trim() === '🎵';
+        btn.classList.toggle('is-on', on);
+        btn.classList.toggle('is-playing', on && !bgm.paused && !bgm.muted);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    new MutationObserver(sync).observe(icon, { childList: true, characterData: true, subtree: true });
+    ['play', 'pause', 'volumechange', 'ended'].forEach(ev => bgm.addEventListener(ev, sync));
+    sync();
+})();
 </script>

@@ -1,585 +1,97 @@
 <style>
-/* Enhanced footer with maximum 3D effects and gradient background */
-.glass-footer {
-    background: linear-gradient(
-        to top, 
-        rgba(2, 6, 23, 0.98), 
-        rgba(15, 23, 42, 0.9),
-        rgba(2, 6, 23, 0.85)
-    );
-    backdrop-filter: blur(25px) saturate(180%);
-    -webkit-backdrop-filter: blur(25px) saturate(180%);
-    border-top: 1px solid rgba(34, 211, 238, 0.4);
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 0 !important;
-    transform-style: preserve-3d;
-    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6),
-                0 0 0 1px rgba(34, 211, 238, 0.1) inset;
-}
-
-/* Animated gradient orbs on left and right */
-.glass-footer::before {
-    content: '';
-    position: absolute;
-    left: -15%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(
-        circle,
-        rgba(34, 211, 238, 0.15) 0%,
-        rgba(59, 130, 246, 0.1) 30%,
-        transparent 70%
-    );
-    border-radius: 50%;
-    filter: blur(60px);
-    animation: floatLeftOrb 20s ease-in-out infinite;
-    pointer-events: none;
-}
-
-@keyframes floatLeftOrb {
-    0%, 100% { 
-        transform: translateY(-50%) scale(1);
-        opacity: 0.6;
-    }
-    50% { 
-        transform: translateY(-50%) translateX(30px) scale(1.2);
-        opacity: 0.8;
-    }
-}
-
-.glass-footer::after {
-    content: '';
-    position: absolute;
-    right: -15%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(
-        circle,
-        rgba(167, 139, 250, 0.15) 0%,
-        rgba(219, 39, 119, 0.1) 30%,
-        transparent 70%
-    );
-    border-radius: 50%;
-    filter: blur(60px);
-    animation: floatRightOrb 18s ease-in-out infinite;
-    pointer-events: none;
-}
-
-@keyframes floatRightOrb {
-    0%, 100% { 
-        transform: translateY(-50%) scale(1);
-        opacity: 0.6;
-    }
-    50% { 
-        transform: translateY(-50%) translateX(-30px) scale(1.15);
-        opacity: 0.8;
-    }
-}
-
-/* Rotating border gradient */
-.glass-footer-border {
-    position: absolute;
-    inset: -2px;
-    background: conic-gradient(
-        from 0deg,
-        transparent,
-        rgba(34, 211, 238, 0.3),
-        transparent,
-        rgba(167, 139, 250, 0.2),
-        transparent
-    );
-    z-index: -1;
-    opacity: 0.5;
-    animation: rotateBorderFooter 12s linear infinite;
-    pointer-events: none;
-}
-
-@keyframes rotateBorderFooter {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* Enhanced neon line with 3D depth */
-.footer-neon-line {
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 200px;
-    height: 3px;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(34, 211, 238, 0.5) 20%,
-        #22d3ee 50%,
-        rgba(34, 211, 238, 0.5) 80%,
-        transparent 100%
-    );
-    box-shadow: 0 0 30px #22d3ee,
-                0 0 60px rgba(34, 211, 238, 0.6),
-                0 5px 20px rgba(34, 211, 238, 0.3);
-    animation: neonPulse 3s ease-in-out infinite;
-}
-
-@keyframes neonPulse {
-    0%, 100% { 
-        opacity: 0.8;
-        box-shadow: 0 0 30px #22d3ee,
-                    0 0 60px rgba(34, 211, 238, 0.6),
-                    0 5px 20px rgba(34, 211, 238, 0.3);
-    }
-    50% { 
-        opacity: 1;
-        box-shadow: 0 0 40px #22d3ee,
-                    0 0 80px rgba(34, 211, 238, 0.8),
-                    0 8px 30px rgba(34, 211, 238, 0.5);
-    }
-}
-
-/* Scanline effect */
-.footer-scanline {
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(34, 211, 238, 0.05) 50%,
-        transparent 100%
-    );
-    animation: scanline 8s linear infinite;
-    pointer-events: none;
-}
-
-@keyframes scanline {
-    0% { left: -100%; }
-    100% { left: 100%; }
-}
-
-/* Enhanced company name with 3D text effect */
-#pcHeartTrigger {
-    cursor: pointer !important;
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-    position: relative;
-    display: inline-block;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    transform-style: preserve-3d;
-}
-
-#pcHeartTrigger::before {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: -1;
-    text-shadow: 
-        -1px -1px 0 rgba(34, 211, 238, 0.3),
-        1px 1px 0 rgba(34, 211, 238, 0.3),
-        2px 2px 5px rgba(34, 211, 238, 0.2);
-    opacity: 0;
-    transition: opacity 0.4s;
-}
-
-#pcHeartTrigger:hover {
-    color: #22d3ee;
-    transform: translateY(-2px) translateZ(10px);
-    text-shadow: 
-        0 0 15px rgba(34, 211, 238, 0.8),
-        0 0 30px rgba(34, 211, 238, 0.5),
-        0 5px 15px rgba(0, 0, 0, 0.5);
-}
-
-#pcHeartTrigger:hover::before {
-    opacity: 1;
-}
-
-#pcHeartTrigger:active {
-    transform: translateY(0) scale(0.98);
-}
-
-/* Footer text container with 3D depth */
-.footer-text-container {
-    position: relative;
-    z-index: 2;
-    transform-style: preserve-3d;
-}
-
-/* Enhanced bottom text with gradient */
-.footer-bottom-text {
-    cursor: default;
-    user-select: none;
-    background: linear-gradient(90deg, #4b5563, #6b7280, #4b5563);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: gradientShift 5s ease infinite;
-}
-
-@keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-}
-
-/* Enhanced QR container with 3D card effect */
-.qr-container {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(240, 240, 250, 0.9));
-    padding: 6px;
-    border-radius: 12px;
-    box-shadow: 
-        0 5px 20px rgba(34, 211, 238, 0.3),
-        0 0 0 1px rgba(34, 211, 238, 0.2),
-        0 10px 30px rgba(0, 0, 0, 0.2);
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    transform-style: preserve-3d;
-    border: 1px solid rgba(34, 211, 238, 0.3);
-}
-
-/* Shimmer effect on QR */
-.qr-container::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-        45deg,
-        transparent 30%,
-        rgba(255, 255, 255, 0.5) 50%,
-        transparent 70%
-    );
-    transform: rotate(45deg);
-    animation: shimmerQR 3s linear infinite;
-}
-
-@keyframes shimmerQR {
-    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
-}
-
-.qr-container:hover {
-    transform: scale(1.1) translateY(-5px) rotateX(5deg) rotateY(5deg);
-    background: linear-gradient(135deg, #ffffff, #f0f0fa);
-    box-shadow: 
-        0 10px 40px rgba(34, 211, 238, 0.6),
-        0 0 0 2px rgba(34, 211, 238, 0.4),
-        0 20px 60px rgba(0, 0, 0, 0.3);
-    border-color: #22d3ee;
-}
-
-.qr-container:active {
-    transform: scale(1.05) translateY(-2px);
-}
-
-/* Enhanced QR image */
-.qr-image {
-    width: 60px;
-    height: 60px;
-    display: block;
-    object-fit: contain;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
-    transition: filter 0.3s;
-}
-
-.qr-container:hover .qr-image {
-    filter: drop-shadow(0 5px 15px rgba(34, 211, 238, 0.3));
-}
-
-/* WhatsApp icon with 3D floating effect */
-.wa-icon-link {
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-    display: flex;
-    align-items: center;
-    position: relative;
-    transform-style: preserve-3d;
-    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
-}
-
-.wa-icon-link::before {
-    content: '';
-    position: absolute;
-    inset: -8px;
-    background: radial-gradient(circle, rgba(34, 211, 238, 0.2), transparent);
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.4s;
-}
-
-.wa-icon-link:hover {
-    transform: scale(1.15) translateY(-5px) rotateZ(-5deg);
-    filter: drop-shadow(0 10px 30px rgba(37, 211, 102, 0.5));
-}
-
-.wa-icon-link:hover::before {
-    opacity: 1;
-    animation: pulseGlow 1.5s ease-in-out infinite;
-}
-
-@keyframes pulseGlow {
-    0%, 100% { transform: scale(1); opacity: 0.5; }
-    50% { transform: scale(1.2); opacity: 0.8; }
-}
-
-.wa-icon-link:active {
-    transform: scale(1.05) translateY(-2px);
-}
-
-/* Enhanced WhatsApp image */
-.wa-image {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-    transition: transform 0.3s;
-}
-
-.wa-icon-link:hover .wa-image {
-    transform: rotateY(360deg);
-}
-
-/* Contact wrapper with 3D depth */
-.wa-contact-wrapper {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 20px;
-    z-index: 20;
-    position: relative;
-    transform-style: preserve-3d;
-    perspective: 1000px;
-}
-
-/* Floating particles in footer */
-.footer-particles {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.footer-particle {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    background: rgba(34, 211, 238, 0.4);
-    border-radius: 50%;
-    animation: floatParticle 15s infinite;
-    box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
-}
-
-@keyframes floatParticle {
-    0% {
-        transform: translateY(100%) translateX(0);
-        opacity: 0;
-    }
-    10% { opacity: 0.6; }
-    90% { opacity: 0.6; }
-    100% {
-        transform: translateY(-100%) translateX(50px);
-        opacity: 0;
-    }
-}
-
-/* Divider dot with glow */
-.divider-dot {
-    position: relative;
-}
-
-.divider-dot::before {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    background: radial-gradient(circle, rgba(34, 211, 238, 0.3), transparent);
-    border-radius: 50%;
-    animation: dotPulse 2s ease-in-out infinite;
-}
-
-@keyframes dotPulse {
-    0%, 100% { transform: scale(1); opacity: 0.3; }
-    50% { transform: scale(1.5); opacity: 0.6; }
-}
-
-/* Text separator with gradient */
-.text-separator {
-    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.3), transparent);
-    height: 1px;
-    width: 100%;
-    margin: 1rem 0;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .glass-footer::before,
-    .glass-footer::after {
-        width: 300px;
-        height: 300px;
-    }
-    
-    .wa-contact-wrapper {
-        margin: 15px auto 5px;
-        gap: 18px;
-    }
-    
-    .qr-image,
-    .wa-image {
-        width: 48px;
-        height: 48px;
-    }
-    
-    .qr-container {
-        padding: 5px;
-    }
-    
-    .footer-neon-line {
-        width: 150px;
-    }
-}
-
-@media (max-width: 480px) {
-    .glass-footer::before,
-    .glass-footer::after {
-        width: 250px;
-        height: 250px;
-    }
-    
-    .qr-image,
-    .wa-image {
-        width: 44px;
-        height: 44px;
-    }
-}
-
-/* Loading animation */
-@keyframes footerFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.glass-footer > * {
-    animation: footerFadeIn 0.8s ease-out forwards;
-}
-
-.glass-footer > *:nth-child(2) { animation-delay: 0.1s; }
-.glass-footer > *:nth-child(3) { animation-delay: 0.2s; }
-.glass-footer > *:nth-child(4) { animation-delay: 0.3s; }
-
-/* Enhanced copyright text with subtle animation */
-.copyright-text {
-    position: relative;
-    display: inline-block;
-}
-
-.copyright-text::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #22d3ee, transparent);
-    transition: width 0.4s;
-}
-
-.copyright-text:hover::after {
-    width: 100%;
-}
+/* ═══════════════════════════════════════════════════════════
+   TDLiD — PC FOOTER (Simple Edition)
+   Brand + slogan · sitemap · WhatsApp QR / icon / TDL Korea ·
+   copyright. Keeps: #pcHeartTrigger heart easter egg, WhatsApp
+   number from Firebase (siteSettings/whatsapp).
+═══════════════════════════════════════════════════════════ */
+.tdl-ft { position: relative; z-index: 10; margin-top: 0; padding: clamp(56px, 8vh, 90px) clamp(24px, 5vw, 110px) 28px; background: #030608; border-top: 1px solid rgba(255,255,255,.07);
+    color: #9aa7b6; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+.tdl-ft::before { content: ''; position: absolute; left: 50%; top: -1px; width: min(420px, 60%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--cyan, #22d3ee), transparent); }
+.tdl-ft::after { content: ''; position: absolute; left: 50%; bottom: -60%; width: 70%; height: 80%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--cyan, #22d3ee) 10%, transparent), transparent 70%); }
+.tdl-ft-in { position: relative; z-index: 1; max-width: 1560px; margin: 0 auto; }
+.tdl-ft-top { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, .7fr)) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.tdl-ft-brand b { display: inline-block; font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: clamp(1.8rem, 2.2vw, 2.4rem); letter-spacing: .04em; color: #e8eef3; line-height: 1; }
+#pcHeartTrigger { cursor: pointer; transition: color .3s; }
+#pcHeartTrigger:hover { color: var(--cyan, #22d3ee); }
+.tdl-ft-brand p { margin-top: 10px; font-size: .92rem; line-height: 1.7; max-width: 320px; }
+.tdl-ft-slogan { margin-top: 16px; font-family: 'Space Mono', ui-monospace, monospace; font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: #5b6b7c; }
+.tdl-ft-slogan span { color: var(--cyan, #22d3ee); margin: 0 6px; }
+.tdl-ft h6 { margin: 0 0 14px; font-family: 'Space Mono', ui-monospace, monospace; font-size: .62rem; font-weight: 400; letter-spacing: .24em; text-transform: uppercase; color: var(--cyan, #22d3ee); }
+.tdl-ft ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tdl-ft ul a { color: #c9d2dc; text-decoration: none; font-family: 'Syne', system-ui, sans-serif; font-weight: 600; font-size: .9rem; transition: color .2s; }
+.tdl-ft ul a:hover { color: var(--cyan, #22d3ee); }
+.wa-contact-wrapper { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.tdl-ft .qr-container { padding: 6px; border-radius: 12px; background: #fff; cursor: pointer; transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s; }
+.tdl-ft .qr-container:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.tdl-ft .qr-container.tdl-kr { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.tdl-ft .qr-image, .tdl-ft .wa-image { width: 56px; height: 56px; object-fit: contain; display: block; }
+.tdl-ft .wa-icon-link { display: flex; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.tdl-ft .wa-icon-link:hover { transform: translateY(-3px); }
+.tdl-ft-wa-note { margin-top: 12px; font-size: .8rem; line-height: 1.6; color: #5b6b7c; }
+.tdl-ft-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 22px; font-size: .78rem; color: #5b6b7c; }
+.tdl-ft-bottom a { color: #5b6b7c; text-decoration: none; } .tdl-ft-bottom a:hover { color: var(--cyan, #22d3ee); }
+.tdl-ft-top-btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Mono', ui-monospace, monospace; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; background: none; border: 0; color: #9aa7b6; cursor: pointer; }
+.tdl-ft-top-btn:hover { color: var(--cyan, #22d3ee); }
+@media (max-width: 1100px) { .tdl-ft-top { grid-template-columns: 1fr 1fr 1fr; } .tdl-ft-brand, .tdl-ft-contact { grid-column: span 3; } }
+@media (max-width: 640px) { .tdl-ft-top { grid-template-columns: 1fr 1fr; } .tdl-ft-brand, .tdl-ft-contact { grid-column: span 2; } .tdl-ft-bottom { flex-direction: column; align-items: flex-start; } }
 </style>
 
-<footer class="glass-footer pt-6 pb-6 px-6 mt-10">
-    <div class="glass-footer-border"></div>
-    <div class="footer-particles" id="footerParticles"></div>
-    <div class="footer-scanline"></div>
-    <div class="footer-neon-line"></div>
-    
-    <div class="max-w-7xl mx-auto flex flex-col gap-4 footer-text-container">
-        <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
-            <p class="text-neutral-300 text-sm font-medium tracking-tight">
-                <span id="pcHeartTrigger" data-text="TDL Energy Indonesia">TDL Energy Indonesia</span>
-                <span class="mx-2 text-neutral-600">|</span> Driving the Future of Mobility
-            </p>
+<footer class="tdl-ft glass-footer">
+  <div class="tdl-ft-in">
+    <div class="tdl-ft-top">
+        <div class="tdl-ft-brand">
+            <b id="pcHeartTrigger" data-text="TDL Energy Indonesia">TDL Energy Indonesia</b>
+            <p>Driving the Future of Mobility — battery packs, EV conversion and renewable energy for Indonesia.</p>
+            <div class="tdl-ft-slogan">No More Carbon<span>·</span>Innovation<span>·</span>Sustainability</div>
         </div>
-        
-        <div class="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-6 border-t border-white/5 pt-4">
-            <p class="text-neutral-500 text-[11px] font-light copyright-text">
-                © 2025 TDL Energy Indonesia. All rights reserved.
-            </p>
-            <div class="hidden md:block w-1 h-1 rounded-full bg-cyan-500/30 divider-dot"></div>
-            <p class="text-[10px] text-neutral-600 uppercase tracking-[0.2em] font-light footer-bottom-text">
-                No More Carbon <span class="text-cyan-900 mx-1">·</span> Innovation <span class="text-cyan-900 mx-1">·</span> Sustainability
-            </p>
+        <div><h6>Products</h6><ul><li><a href="products.html">Products</a></li><li><a href="technology.html">Technology</a></li><li><a href="solutions.html">Solutions</a></li></ul></div>
+        <div><h6>Company</h6><ul><li><a href="company.html">Company</a></li><li><a href="news.html">News</a></li><li><a href="notice.html">Notice</a></li></ul></div>
+        <div><h6>Connect</h6><ul><li><a href="contact.html">Talk to Us</a></li><li><a href="https://wa.me/6281296075099" target="_blank" rel="noopener" class="tdl-ft-wa-text">WhatsApp</a></li><li><a href="http://tdl.co.kr" target="_blank" rel="noopener">TDL Korea</a></li></ul></div>
+        <div class="tdl-ft-contact">
+            <h6>Contact</h6>
+            <div class="wa-contact-wrapper">
+                <div class="qr-container" onclick="window.open('https://wa.me/6281296075099','_blank')" title="WhatsApp QR">
+                    <img src="images/footer/qr.png" alt="WhatsApp QR" class="qr-image" loading="lazy">
+                </div>
+                <a href="https://wa.me/6281296075099" target="_blank" rel="noopener" class="wa-icon-link" title="WhatsApp">
+                    <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image" loading="lazy">
+                </a>
+                <div class="qr-container tdl-kr" onclick="window.open('http://tdl.co.kr','_blank')" title="TDL Korea">
+                    <img src="images/logo/logo-0.png" alt="TDL Korea" class="qr-image" loading="lazy">
+                </div>
+            </div>
+            <p class="tdl-ft-wa-note">Scan or tap to chat with us on WhatsApp.</p>
         </div>
-        
-<div class="wa-contact-wrapper">
-    <div class="qr-container" onclick="window.open('https://wa.me/6281296075099','_blank')">
-        <img src="images/footer/qr.png" alt="QR" class="qr-image" style="width:60px; height:60px; object-fit:contain;">
     </div>
-    <a href="https://wa.me/6281296075099" target="_blank" class="wa-icon-link">
-        <img src="images/footer/whatsapp.png" alt="WA" class="wa-image" style="width:60px; height:60px; object-fit:contain;">
-    </a>
-    <div class="qr-container" onclick="window.open('http://tdl.co.kr','_blank')" style="background:transparent;border-color:rgba(34,211,238,0.2);">
-        <img src="images/logo/logo-0.png" alt="TDL Korea" class="qr-image" style="width:60px; height:60px; object-fit:contain;">
+    <div class="tdl-ft-bottom">
+        <span class="copyright-text">© <span class="tdl-ft-year">2025</span> TDL Energy Indonesia. All rights reserved.</span>
+        <button class="tdl-ft-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
     </div>
-</div>
-
-    </div>
+  </div>
 </footer>
 
 <script>
-// 1. Floating particles
-(function() {
-    const container = document.getElementById('footerParticles');
-    if (container) {
-        for (let i = 0; i < 20; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'footer-particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 15 + 's';
-            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
-            container.appendChild(particle);
-        }
-    }
-})();
+// 1. Year
+document.querySelectorAll('.tdl-ft-year').forEach(e => e.textContent = new Date().getFullYear());
 
-// 2. Load WhatsApp number from Firebase
+// 2. Load WhatsApp number from Firebase — 원본 그대로
 (function() {
     try {
         const waRef = firebase.database().ref('siteSettings/whatsapp');
         waRef.once('value').then(snap => {
             if (!snap.exists()) return;
-            const number = snap.val();
+            const number = String(snap.val()).replace(/\D/g, '');
+            if (!number) return;
             const waUrl = 'https://wa.me/' + number;
-
-            // QR 컨테이너
             const qrDiv = document.querySelector('.qr-container[onclick*="wa.me"]');
             if (qrDiv) qrDiv.setAttribute('onclick', `window.open('${waUrl}','_blank')`);
-
-            // WA 아이콘 링크
-            const waLink = document.querySelector('.wa-icon-link');
-            if (waLink) waLink.setAttribute('href', waUrl);
-        });
-    } catch(e) { console.error('WA load error:', e); }
+            document.querySelectorAll('.wa-icon-link, .tdl-ft-wa-text').forEach(a => a.setAttribute('href', waUrl));
+        }).catch(() => {});
+    } catch(e) { console.warn('WA load skipped:', e.message); }
 })();
 
-// 3. Heart animation
+// 3. Heart animation — 원본 그대로
 (function(){
     let isRunning=false;
     const trigger=document.getElementById('pcHeartTrigger');

@@ -1,87 +1,97 @@
 <style>
-    /* WhatsApp QR 스타일 */
-    .wa-contact-wrapper-m {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 2rem;
-    }
+/* ═══════════════════════════════════════════════════════════
+   TDLiD — MOBILE / TABLET FOOTER (Simple Edition)
+   Keeps: #mobileHeartTrigger heart easter egg · View PC version ·
+   WhatsApp QR/icon (Firebase number) · TDL Korea · BGM (#bgm,
+   #musicToggleBtn, #musicIconUI, sessionStorage bgmTime/bgmMuted)
+═══════════════════════════════════════════════════════════ */
+.tdl-fm { position: relative; z-index: 10; padding: 48px 22px calc(96px + env(safe-area-inset-bottom)); background: #030608; border-top: 1px solid rgba(255,255,255,.07);
+    color: #9aa7b6; text-align: center; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+.tdl-fm::before { content: ''; position: absolute; left: 50%; top: -1px; width: 60%; height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--cyan, #22d3ee), transparent); }
+.tdl-fm::after { content: ''; position: absolute; left: 50%; bottom: -40%; width: 120%; height: 70%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--cyan, #22d3ee) 9%, transparent), transparent 70%); }
+.tdl-fm > * { position: relative; z-index: 1; }
+#mobileHeartTrigger { display: inline-block; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: clamp(28px, 8vw, 40px); letter-spacing: .04em; line-height: 1; color: #e8eef3; transition: color .3s; }
+#mobileHeartTrigger:active { color: var(--cyan, #22d3ee); }
+.tdl-fm-tag { margin: 8px 0 0; font-size: 13px; color: #7d8b9a; }
+.tdl-fm-slogan { margin-top: 12px; font-family: 'Space Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: #4b5a69; }
+.tdl-fm-slogan span { color: var(--cyan, #22d3ee); margin: 0 5px; }
+.tdl-fm-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 30px auto 0; }
+.tdl-fm-links a { padding: 11px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); color: #c9d2dc; text-decoration: none; font-family: 'Syne', system-ui, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+.tdl-fm-links a:active { border-color: var(--cyan, #22d3ee); color: var(--cyan, #22d3ee); }
+.wa-contact-wrapper-m { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 30px 0 0; }
+.qr-container-m, .tdl-fm-kr { padding: 5px; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
+.qr-container-m { background: #fff; }
+.tdl-fm-kr { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.qr-container-m:active, .tdl-fm-kr:active, .tdl-fm-wa:active { transform: scale(.94); }
+.qr-image-m, .wa-image-m, .tdl-fm-kr img { width: 48px; height: 48px; object-fit: contain; display: block; }
+.tdl-fm-wa { display: flex; transition: transform .2s; }
+.tdl-fm-pc { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; padding: 10px 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); color: #9aa7b6; text-decoration: none; font-family: 'Space Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.tdl-fm-pc:active { border-color: var(--cyan, #22d3ee); color: var(--cyan, #22d3ee); }
+.tdl-fm-pc svg { width: 14px; height: 14px; }
+.tdl-fm-copy { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.06); font-family: 'Space Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #3d4a57; }
+@media (min-width: 640px) { .tdl-fm { padding-top: 64px; } .tdl-fm-links { max-width: 560px; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (orientation: landscape) and (max-height: 500px) { .tdl-fm { padding-top: 36px; padding-bottom: 72px; } .tdl-fm-links { max-width: 640px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 20px; } .wa-contact-wrapper-m { margin-top: 20px; } }
+</style>
+<style>
 
-    .qr-container-m {
-        background: rgba(255, 255, 255, 0.9);
-        padding: 4px;
-        border-radius: 8px;
-        box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
-    }
-
-    .qr-image-m {
-        width: 48px;
-        height: 48px;
-        display: block;
-        object-fit: contain;
-    }
-
-    .wa-image-m {
-        width: 32px;
-        height: 32px;
-        object-fit: contain;
-    }
-
-    /* BGM 버튼 스타일 */
-    #musicToggleBtn {
-        position: fixed;
-        bottom: 25px;
-        right: 25px;
-        z-index: 10005;
-        width: 44px;
-        height: 44px;
-        background: rgba(23, 23, 23, 0.8);
-        border: 1px solid rgba(34, 211, 238, 0.4);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #22d3ee;
-        backdrop-filter: blur(4px);
-    }
+/* ── BGM toggle (Simple Edition) — equalizer icon. #musicIconUI is kept (logic writes 🎵/🔇) but visually hidden ── */
+#musicToggleBtn { position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); right: 22px; z-index: 10005; width: 46px; height: 46px; padding: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
+    background: rgba(4, 8, 10, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.14); color: var(--cyan, #22d3ee); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    transition: transform .25s cubic-bezier(.16,1,.3,1), border-color .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
+#musicToggleBtn:hover { transform: translateY(-2px); border-color: var(--cyan, #22d3ee); }
+#musicToggleBtn:active { transform: scale(.92); }
+#musicToggleBtn.is-on { border-color: color-mix(in srgb, var(--cyan, #22d3ee) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan, #22d3ee) 12%, transparent), 0 10px 30px rgba(0,0,0,.45); }
+#musicIconUI { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tdl-eq { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.tdl-eq i { display: block; width: 3px; height: 4px; border-radius: 2px; background: currentColor; opacity: .55; transition: height .3s, opacity .3s; }
+#musicToggleBtn.is-on .tdl-eq i { opacity: 1; height: 10px; }
+#musicToggleBtn.is-on .tdl-eq i:nth-child(2) { height: 15px; } #musicToggleBtn.is-on .tdl-eq i:nth-child(3) { height: 7px; } #musicToggleBtn.is-on .tdl-eq i:nth-child(4) { height: 12px; }
+#musicToggleBtn.is-playing .tdl-eq i { animation: tdlEq .9s ease-in-out infinite alternate; }
+#musicToggleBtn.is-playing .tdl-eq i:nth-child(2) { animation-delay: -.3s; } #musicToggleBtn.is-playing .tdl-eq i:nth-child(3) { animation-delay: -.6s; } #musicToggleBtn.is-playing .tdl-eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes tdlEq { 0% { height: 3px; } 100% { height: 16px; } }
+#musicToggleBtn:not(.is-on) .tdl-eq::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-35deg); opacity: .8; }
+@media (prefers-reduced-motion: reduce) { #musicToggleBtn.is-playing .tdl-eq i { animation: none; } }
 </style>
 
-<footer class="bg-[#020617] py-12 px-6 border-t border-cyan-900/30 text-center">
-    <div class="mb-8">
-        <p id="mobileHeartTrigger" class="text-cyan-400 font-bold text-sm mb-2"
-            style="cursor: pointer; -webkit-tap-highlight-color: transparent;">TDL Energy Indonesia</p>
-        <p class="text-neutral-500 text-xs">Driving the Future of Mobility</p>
-    </div>
+<footer class="tdl-fm">
+    <p id="mobileHeartTrigger">TDL Energy Indonesia</p>
+    <p class="tdl-fm-tag">Driving the Future of Mobility</p>
+    <div class="tdl-fm-slogan">No More Carbon<span>·</span>Innovation<span>·</span>Sustainability</div>
 
-    <div class="flex flex-col items-center gap-4 mb-8">
-        <a href="index.html?view_mode=pc"
-            class="flex items-center gap-2 px-5 py-2.5 rounded-full border border-neutral-700 text-neutral-400 text-xs font-medium active:bg-neutral-800">
-            View PC version
+    <nav class="tdl-fm-links" aria-label="Footer">
+        <a href="products_m.html">Products</a>
+        <a href="technology_m.html">Technology</a>
+        <a href="solutions_m.html">Solutions</a>
+        <a href="company_m.html">Company</a>
+        <a href="news_m.html">News</a>
+        <a href="contact_m.html">Contact</a>
+    </nav>
+
+    <div class="wa-contact-wrapper-m">
+        <div class="qr-container-m" onclick="window.open('https://wa.me/6281296075099', '_blank')" title="WhatsApp QR">
+            <img src="images/footer/qr.png" alt="WhatsApp QR" class="qr-image-m" loading="lazy">
+        </div>
+        <a href="https://wa.me/6281296075099" target="_blank" rel="noopener" class="tdl-fm-wa" title="WhatsApp">
+            <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image-m" loading="lazy">
         </a>
+        <div class="tdl-fm-kr" onclick="window.open('http://tdl.co.kr','_blank')" title="TDL Korea">
+            <img src="images/logo/logo-0.png" alt="TDL Korea" loading="lazy">
+        </div>
     </div>
 
-<div class="wa-contact-wrapper-m">
-    <div class="qr-container-m" onclick="window.open('https://wa.me/6281296075099', '_blank')">
-        <img src="images/footer/qr.png" alt="WhatsApp QR" class="qr-image-m" style="width:48px; height:48px; object-fit:contain;">
-    </div>
-    <a href="https://wa.me/6281296075099" target="_blank">
-        <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image-m" style="width:48px; height:48px; object-fit:contain;">
+    <a href="index.html?view_mode=pc" class="tdl-fm-pc" id="tdlFmPcLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        View PC version
     </a>
-    <div class="qr-container" onclick="window.open('http://tdl.co.kr','_blank')" style="background:transparent;border-color:rgba(34,211,238,0.2);">
-        <img src="images/logo/logo-0.png" alt="TDL Korea" class="qr-image" style="width:48px; height:48px; object-fit:contain;">
-    </div>
-</div>
 
-    <div class="text-[10px] text-neutral-600 uppercase tracking-widest space-y-1">
-        <p>© 2025 TDL Energy Indonesia</p>
-    </div>
+    <div class="tdl-fm-copy">© <span class="tdl-fm-year">2025</span> TDL Energy Indonesia</div>
 </footer>
 
 <audio id="bgm" src="mp3/tdlid.mp3" loop muted preload="auto" playsinline></audio>
-<button id="musicToggleBtn">
+<button id="musicToggleBtn" aria-label="Background music">
+    <span class="tdl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span id="musicIconUI">🔇</span>
 </button>
 
@@ -238,4 +248,42 @@ try {
 } catch(e) { console.error('WA load error:', e); }
 
     })();
+</script>
+<script>
+// UI sync only — reads the state the original logic writes (icon text + audio events); does not change BGM behaviour.
+(function () {
+    const bgm = document.getElementById('bgm'), btn = document.getElementById('musicToggleBtn'), icon = document.getElementById('musicIconUI');
+    if (!bgm || !btn || !icon) return;
+    const sync = () => {
+        const on = icon.textContent.trim() === '🎵';
+        btn.classList.toggle('is-on', on);
+        btn.classList.toggle('is-playing', on && !bgm.paused && !bgm.muted);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    new MutationObserver(sync).observe(icon, { childList: true, characterData: true, subtree: true });
+    ['play', 'pause', 'volumechange', 'ended'].forEach(ev => bgm.addEventListener(ev, sync));
+    sync();
+})();
+</script>
+<script>
+// 신규: 현재 페이지의 PC 버전으로 이동 (예: company_m.html → company.html?view_mode=pc) + 연도 자동
+(function () {
+    const a = document.getElementById('tdlFmPcLink');
+    if (a) {
+        const file = location.pathname.split('/').pop() || 'index_m.html';
+        const pc = /_m\.html$/.test(file) ? file.replace(/_m\.html$/, '.html') : 'index.html';
+        const q = new URLSearchParams(location.search); q.set('view_mode', 'pc');
+        a.setAttribute('href', pc + '?' + q.toString());
+    }
+    document.querySelectorAll('.tdl-fm-year').forEach(e => e.textContent = new Date().getFullYear());
+
+    // 헤더 스크롤 압축 — 대부분의 _m 페이지는 header_m 스크립트를 실행하지 않으므로 footer_m에서 바인딩 (중복 방지 플래그 공유)
+    const hd = document.querySelector('.glass-header-m');
+    if (hd && !hd.dataset.scrollBound) {
+        hd.dataset.scrollBound = '1';
+        let tick = false;
+        const onScroll = () => { if (tick) return; tick = true; requestAnimationFrame(() => { hd.classList.toggle('scrolled', window.scrollY > 24); tick = false; }); };
+        window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    }
+})();
 </script>
