@@ -207,78 +207,65 @@ html.js .rv.in{opacity:1;transform:none}
 @keyframes blink{50%{opacity:.3}}
 #ai-msg{transition:opacity .4s}
 
-/* ═════ 3D BATTERY PACK (CSS only, mobile-sized) ═════ */
-.stage{position:relative;height:clamp(220px,40svh,340px);margin:6px 0 2px;display:flex;align-items:center;justify-content:center;
-    perspective:900px;touch-action:pan-y;cursor:grab}
-.float{transform-style:preserve-3d;animation:float 5s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(-4px)}50%{transform:translateY(-16px)}}
-.pack{--w:clamp(112px,31vw,160px);--h:calc(var(--w)*1.48);--d:calc(var(--w)*.46);
-    position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;
-    transform:rotateX(calc(10deg + var(--tx))) rotateY(calc(-36deg + var(--ty) + var(--drag)))}
-.pack.spring{transition:transform .9s var(--ease)}
-.face{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.f-fr,.f-bk{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);border-radius:11px}
-.f-fr{transform:translateZ(calc(var(--d)/2))}.f-bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
-.f-l,.f-r{width:var(--d);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--d)/-2)}
-.f-r{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}.f-l{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
-.f-t,.f-b{width:var(--w);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--w)/-2)}
-.f-t{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}.f-b{transform:rotateX(-90deg) translateZ(calc(var(--h)/2));background:#05080a}
-.f-fr{background:linear-gradient(115deg,rgba(255,255,255,.1),transparent 32%,transparent 68%,rgba(255,255,255,.05)),linear-gradient(180deg,#1b2530,#0c1218 55%,#070b0f);
-    border:1px solid color-mix(in srgb,var(--cy) 38%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 30px rgba(0,0,0,.6),0 0 40px var(--glow);
-    padding:calc(var(--w)*.09);display:flex;flex-direction:column;overflow:hidden;text-align:left}
-.f-fr::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%);
-    background-size:260% 100%;animation:sheen 7s ease-in-out infinite}
-@keyframes sheen{0%,30%{background-position:130% 0}70%,100%{background-position:-40% 0}}
-.pk-top{display:flex;justify-content:space-between;align-items:center}
-.pk-brand{font-family:var(--f-imp);font-size:calc(var(--w)*.17);letter-spacing:.06em;line-height:1}
-.pk-brand i{font-style:normal;color:var(--cy)}
-.pk-leds{display:flex;gap:3px}
-.pk-leds span{width:5px;height:5px;border-radius:50%;background:#1f2a33}
-.pk-leds span:nth-child(1){animation:l1 6s infinite}.pk-leds span:nth-child(2){animation:l2 6s infinite}.pk-leds span:nth-child(3){animation:l3 6s infinite}.pk-leds span:nth-child(4){animation:l4 6s infinite}
-@keyframes l1{0%,100%{background:var(--lime);box-shadow:0 0 6px var(--lime)}}
-@keyframes l2{0%,22%{background:#1f2a33;box-shadow:none}24%,100%{background:var(--lime);box-shadow:0 0 6px var(--lime)}}
-@keyframes l3{0%,44%{background:#1f2a33;box-shadow:none}46%,100%{background:var(--lime);box-shadow:0 0 6px var(--lime)}}
-@keyframes l4{0%,66%{background:#1f2a33;box-shadow:none}68%,100%{background:var(--lime);box-shadow:0 0 6px var(--lime)}}
-.pk-model{font-family:var(--f-mono);font-size:calc(var(--w)*.05);letter-spacing:.22em;color:var(--text);margin-top:4px}
-.pk-win{position:relative;flex:1;margin:calc(var(--w)*.07) 0;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
-.pk-fill{position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(0deg,color-mix(in srgb,var(--cy) 85%,#000),var(--cy) 55%,var(--lime));
-    box-shadow:0 0 24px var(--glow),inset 0 2px 0 rgba(255,255,255,.55);animation:charge 6s cubic-bezier(.5,0,.3,1) infinite}
-.pk-fill::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px calc(var(--w)*.07))}
-@keyframes charge{0%{height:18%}68%,100%{height:100%}}
-@property --pct{syntax:'<integer>';inherits:false;initial-value:18}
-.pk-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-imp);font-size:calc(var(--w)*.26);color:#fff;
-    text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.45);animation:pct 6s cubic-bezier(.5,0,.3,1) infinite;counter-reset:p var(--pct)}
-.pk-pct::after{content:counter(p) '%'}
-@keyframes pct{0%{--pct:18}68%,100%{--pct:100}}
-.pk-foot{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:calc(var(--w)*.045);letter-spacing:.14em;color:var(--text);line-height:1.5;text-transform:uppercase}
-.pk-foot b{color:var(--chrome)}
-.f-bk{background:linear-gradient(180deg,#121a22,#070b0f);border:1px solid rgba(255,255,255,.06)}
-.f-l,.f-r{background:repeating-linear-gradient(180deg,#0f171e 0 calc(var(--w)*.05),#18222c calc(var(--w)*.05) calc(var(--w)*.058),#0a1015 calc(var(--w)*.058) calc(var(--w)*.1));
-    box-shadow:inset 6px 0 14px rgba(0,0,0,.55),inset -6px 0 14px rgba(0,0,0,.55)}
-.f-r::before{content:'';position:absolute;left:14%;right:14%;top:18%;bottom:18%;border-radius:5px;border:1px solid color-mix(in srgb,var(--cy) 30%,transparent);
-    background:radial-gradient(circle,color-mix(in srgb,var(--cy) 70%,#fff) 0 18%,#2a3540 20% 34%,color-mix(in srgb,var(--cy) 25%,#0b1218) 36% 46%,transparent 48%) 0 0/calc(var(--d)*.36) calc(var(--d)*.36),#05090c;
-    box-shadow:inset 0 0 12px rgba(0,0,0,.9),0 0 14px var(--glow)}
-.f-t{background:linear-gradient(90deg,#121b23,#1d2833 50%,#121b23);display:flex;align-items:center;justify-content:space-between;padding:0 16%}
-.term{width:calc(var(--d)*.34);height:calc(var(--d)*.34);border-radius:50%;background:radial-gradient(circle at 40% 35%,#f8fafc,#94a3b8 40%,#334155 70%);box-shadow:0 0 0 3px #0a0f13,0 0 0 5px var(--c)}
-.term.pos{--c:#ef4444}.term.neg{--c:#0f172a}
-.handle{width:34%;height:26%;border-radius:999px;background:#080c10}
-.podium{position:absolute;left:50%;bottom:9%;width:0;height:0;pointer-events:none}
-.podium i{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid color-mix(in srgb,var(--cy) 40%,transparent);transform:translate(-50%,-50%) rotateX(76deg);animation:ring 4s ease-in-out infinite}
-.podium i:nth-child(1){width:min(62vw,250px);height:min(62vw,250px);box-shadow:0 0 30px var(--glow),inset 0 0 30px var(--glow)}
-.podium i:nth-child(2){width:min(92vw,370px);height:min(92vw,370px);border-color:color-mix(in srgb,var(--cy) 15%,transparent);animation-delay:-1.4s}
-@keyframes ring{50%{opacity:.4}}
-.shadow{position:absolute;left:50%;bottom:9%;width:min(52vw,210px);height:34px;transform:translate(-50%,50%);border-radius:50%;
-    background:radial-gradient(ellipse,var(--glow),rgba(0,0,0,.6) 40%,transparent 70%);filter:blur(6px);animation:sh 5s ease-in-out infinite}
-@keyframes sh{50%{transform:translate(-50%,50%) scale(.8);opacity:.6}}
+/* ═════ UNION GRAPHIC — Battery (Energy) × Scooter (Motion) = One System ═════
+   Pure SVG + CSS. No images, no canvas. Gyro/touch only move 3 layers (translate). */
+.stage{position:relative;height:clamp(250px,42svh,380px);margin:8px 0 0;display:flex;align-items:center;justify-content:center;touch-action:pan-y;
+    -webkit-user-select:none;user-select:none;--gx:0;--gy:0}
+.ring-m{position:absolute;left:50%;top:50%;width:min(94vw,calc(100% + 10px),500px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.22}
+.ring-m svg{width:100%;height:100%;overflow:visible;animation:spin 70s linear infinite}
+.ring-m text{font-family:var(--f-mono);font-size:15px;letter-spacing:7px;fill:var(--text);text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.union{position:relative;z-index:3;width:min(100%,560px);aspect-ratio:660/470}
+.union svg{width:100%;height:100%;overflow:visible;display:block}
+.u-layer{transition:transform .4s ease-out}
+.u-back{transform:translate(calc(var(--gx) * -10px),calc(var(--gy) * -7px))}
+.u-mid{transform:translate(calc(var(--gx) * 5px),calc(var(--gy) * 4px))}
+.u-front{transform:translate(calc(var(--gx) * 13px),calc(var(--gy) * 9px))}
+.u-geo{fill:none;stroke:var(--chrome);stroke-opacity:.1;stroke-width:1.2}
+.u-geo.dash{stroke-dasharray:2 10;stroke-opacity:.24}
+.u-spin{transform-box:view-box;transform-origin:450px 350px;animation:spin 90s linear infinite}
+.u-spin.rev{animation-duration:140s;animation-direction:reverse}
+.u-tick{stroke:var(--cy);stroke-opacity:.4;stroke-width:1.4}
+.u-circle{fill:none;stroke:var(--cy);stroke-width:2;stroke-opacity:.75;stroke-dasharray:1260;stroke-dashoffset:1260;animation:u-draw 2s var(--ease) .4s forwards}
+.u-circle.m{stroke:var(--lime);animation-delay:.7s}
+.u-fillL{fill:url(#gE)}.u-fillR{fill:url(#gM)}
+.u-lens{fill:url(#gLens);animation:lens 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lens{50%{opacity:.55;transform:scaleY(.94)}}
+@keyframes u-draw{to{stroke-dashoffset:0}}
+.u-line{fill:none;stroke:var(--chrome);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.u-draw{stroke-dasharray:700;stroke-dashoffset:700;animation:u-draw 2.2s var(--ease) 1s forwards}
+.u-cell{fill:var(--cy);opacity:.14;animation:cell 3.2s ease-in-out infinite}
+@keyframes cell{0%,100%{opacity:.14}30%,55%{opacity:1}}
+.u-wheel{transform-box:fill-box;transform-origin:center;animation:spin 3.5s linear infinite}
+.u-deck{fill:var(--lime);animation:deck 3.2s ease-in-out infinite}
+@keyframes deck{0%,40%{opacity:.2}70%,85%{opacity:1}100%{opacity:.2}}
+.u-body{fill:color-mix(in srgb,var(--chrome) 5%,transparent)}.u-seat{fill:color-mix(in srgb,var(--chrome) 13%,transparent)}.u-thin{stroke-opacity:.4;stroke-width:1.2}.u-draw2{stroke-dasharray:1400;stroke-dashoffset:1400;animation:u-draw 2.6s var(--ease) 1s forwards}.u-lamp{fill:var(--cy);animation:lamp 3.2s ease-in-out infinite}@keyframes lamp{0%,55%{opacity:.35}75%,90%{opacity:1;filter:drop-shadow(0 0 8px var(--cy))}100%{opacity:.35}}.u-tail{fill:#ff5a5a;opacity:.85}.u-hub{fill:none;stroke:var(--lime);stroke-width:2;animation:deck 3.2s ease-in-out infinite}
+.u-flow{fill:none;stroke:url(#gFlow);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:6 14;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+.u-orbit{fill:none;stroke:var(--chrome);stroke-opacity:.18;stroke-width:1.2;stroke-dasharray:3 7}
+.u-dot{fill:var(--lime)}.u-dot.c{fill:var(--cy)}
+.u-core{fill:var(--chrome)}
+.u-core-ring{fill:none;stroke:var(--chrome);stroke-opacity:.8;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping 2.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.u-lbl{font-family:var(--f-mono);font-size:15px;letter-spacing:4px;fill:var(--text);text-transform:uppercase}
+.u-lbl .k{fill:var(--chrome)}
+.u-sym{font-family:var(--f-imp);font-size:40px;fill:var(--cy)}
+/* Tap = energy surge (one-shot, CSS only) */
+.stage.surge .u-flow{animation-duration:.35s}
+.stage.surge .u-cell,.stage.surge .u-deck{animation-duration:.8s}
+.stage.surge .u-lens{animation:surge .9s var(--ease)}
+@keyframes surge{0%{opacity:1;transform:scale(1)}35%{opacity:1;transform:scale(1.12);filter:brightness(1.8)}100%{transform:scale(1)}}
 .chip{position:absolute;z-index:4;display:flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:12px;text-align:left;
     background:rgba(6,16,22,.78);border:1px solid var(--b2);box-shadow:0 10px 26px rgba(0,0,0,.45);animation:bob 6s ease-in-out infinite}
 .chip .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--cy);color:#000;font:700 9px var(--f-mono)}
 .chip b{display:block;font:400 1.05rem/1 var(--f-imp);letter-spacing:.04em}
 .chip small{font:400 7.5px var(--f-mono);letter-spacing:.18em;color:var(--text);text-transform:uppercase}
-.chip-1{top:4%;left:0}.chip-2{bottom:16%;right:0;animation-delay:-2s}.chip-3,.chip-4{display:none}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.drag-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:8.5px;letter-spacing:.24em;color:var(--text);opacity:.6;white-space:nowrap;transition:opacity .5s}
-.drag-hint.gone{opacity:0}
+.chip-1{bottom:13%;left:0}.chip-2{bottom:13%;right:0;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.u-caption{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;white-space:nowrap}
+.u-caption b{font:400 1.15rem/1 var(--f-imp);letter-spacing:.14em;color:var(--chrome)}
+.u-caption span{font-family:var(--f-mono);font-size:8px;letter-spacing:.28em;color:var(--text);transition:opacity .5s}
+.u-caption span.gone{opacity:0}
 
 .kicker{margin-top:14px;font-family:var(--f-ui);font-weight:700;font-size:9px;letter-spacing:.16em;white-space:nowrap;text-transform:uppercase;color:var(--text);margin-bottom:8px}
 .kicker b{color:var(--chrome)}
@@ -418,8 +405,8 @@ html.js .rv.in{opacity:1;transform:none}
 #triggerWord{color:inherit;font-weight:inherit;text-decoration:none;cursor:pointer;display:inline-block;position:relative;z-index:50;-webkit-tap-highlight-color:transparent;pointer-events:auto}
 .animated-logo-text-m{font-size:clamp(10px,3.5vw,14px)!important;white-space:nowrap}
 
-@media (max-width:340px){.hero-cta{grid-template-columns:1fr}.chip-3,.chip-4{display:none}.interactive-certs{grid-template-columns:repeat(2,1fr)}.cert-link:last-child{grid-column:auto}}
-@media (min-width:600px){.card{flex-basis:56%}.card.feat{flex-basis:62%}.wrap{max-width:640px;margin:0 auto}}
+@media (max-width:340px){.hero-cta{grid-template-columns:1fr}.chip-2{display:none}.interactive-certs{grid-template-columns:repeat(2,1fr)}.cert-link:last-child{grid-column:auto}}
+@media (min-width:600px){.stage{height:clamp(320px,44svh,480px)}.chip{padding:9px 14px 9px 10px}.chip b{font-size:1.35rem}.chip small{font-size:8.5px}.chip-1{left:2%;bottom:10%}.chip-2{right:2%;bottom:10%}.u-caption b{font-size:1.4rem}.card{flex-basis:56%}.card.feat{flex-basis:62%}.wrap{max-width:640px;margin:0 auto}}
 </style>
 </head>
 
@@ -450,30 +437,54 @@ html.js .rv.in{opacity:1;transform:none}
         <div class="hero-inner wrap">
             <div class="sys-tag"><span class="sys-dot"></span><span id="ai-msg">SYSTEM INITIALIZING...</span></div>
 
-            <div class="stage" id="packStage" aria-label="TDLiD 72V 20Ah battery pack — drag to rotate">
-                <div class="podium"><i></i><i></i></div>
-                <div class="shadow"></div>
-                <div class="float">
-                    <div class="pack" id="pack">
-                        <div class="face f-fr">
-                            <div class="pk-top"><div class="pk-brand">TDL<i>i</i>D</div><div class="pk-leds"><span></span><span></span><span></span><span></span></div></div>
-                            <div class="pk-model">POWER PACK · 72V</div>
-                            <div class="pk-win"><div class="pk-fill"></div><div class="pk-pct"></div></div>
-                            <div class="pk-foot"><div><b>72V</b>/<b>20Ah</b><br>Lithium</div><div style="text-align:right">IEC 62619<br>UN38.3</div></div>
-                        </div>
-                        <div class="face f-bk"></div><div class="face f-r"></div><div class="face f-l"></div>
-                        <div class="face f-t"><span class="term pos"></span><span class="handle"></span><span class="term neg"></span></div>
-                        <div class="face f-b"></div>
-                    </div>
+            <div class="stage" id="unionStage" role="img" aria-label="Battery pack and electric scooter integration — energy and motion as one system">
+                <div class="ring-m" aria-hidden="true">
+                    <svg viewBox="0 0 600 600"><defs><path id="ringPathM" d="M300,300 m-270,0 a270,270 0 1,1 540,0 a270,270 0 1,1 -540,0"/></defs>
+                        <text><textPath href="#ringPathM">ENERGY ⇄ MOTION · BATTERY × SCOOTER · ONE SYSTEM · 72V 20AH · TDLiD · </textPath></text></svg>
                 </div>
-                <div class="chip chip-1"><span class="ic">V</span><div><b>72V</b><small>System</small></div></div>
-                <div class="chip chip-2"><span class="ic">Ah</span><div><b>20Ah</b><small>Capacity</small></div></div>
-                <div class="chip chip-3"><span class="ic">⚡</span><div><b>1.44kWh</b><small>Energy</small></div></div>
-                <div class="chip chip-4"><span class="ic">✓</span><div><b>IEC 62619</b><small>Certified</small></div></div>
-                <div class="drag-hint" id="dragHint">← DRAG TO ROTATE →</div>
+                <div class="union" aria-hidden="true">
+                    <svg id="unionSvg" viewBox="120 110 660 470">
+                        <defs>
+                            <radialGradient id="gE" cx="40%" cy="50%" r="60%"><stop offset="0" stop-color="var(--cy)" stop-opacity=".18"/><stop offset="1" stop-color="var(--cy)" stop-opacity="0"/></radialGradient>
+                            <radialGradient id="gM" cx="60%" cy="50%" r="60%"><stop offset="0" stop-color="var(--lime)" stop-opacity=".16"/><stop offset="1" stop-color="var(--lime)" stop-opacity="0"/></radialGradient>
+                            <linearGradient id="gLens" x1="0" x2="1"><stop offset="0" stop-color="var(--cy)" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".55"/></linearGradient>
+                            <linearGradient id="gFlow" x1="0" x2="1"><stop offset="0" stop-color="var(--cy)"/><stop offset="1" stop-color="var(--lime)"/></linearGradient>
+                            <clipPath id="clipL"><circle cx="330" cy="350" r="200"/></clipPath>
+                            <path id="lemni" d="M450,350 C520,230 690,230 690,350 C690,470 520,470 450,350 C380,230 210,230 210,350 C210,470 380,470 450,350 Z"/>
+                        </defs>
+                        <g class="u-layer u-back">
+                            <g class="u-spin"><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(0 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(10 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(20 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(30 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(40 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(50 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(60 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(70 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(80 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(90 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(100 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(110 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(120 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(130 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(140 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(150 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(160 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(170 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(180 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(190 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(200 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(210 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(220 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(230 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(240 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(250 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(260 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(270 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(280 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(290 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="44" transform="rotate(300 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(310 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(320 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(330 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(340 450 350)"/><line class="u-tick" x1="450" y1="22" x2="450" y2="34" transform="rotate(350 450 350)"/><circle class="u-geo dash" cx="450" cy="350" r="318"/></g>
+                            <g class="u-spin rev"><circle class="u-geo" cx="450" cy="350" r="290"/><polygon class="u-geo" points="450,60 701,495 199,495"/><polygon class="u-geo" points="450,640 199,205 701,205"/></g>
+                            <line class="u-geo" x1="450" y1="110" x2="450" y2="590"/><line class="u-geo" x1="120" y1="350" x2="780" y2="350"/>
+                        </g>
+                        <g class="u-layer u-mid">
+                            <circle class="u-fillL" cx="330" cy="350" r="200"/><circle class="u-fillR" cx="570" cy="350" r="200"/>
+                            <circle class="u-lens" cx="570" cy="350" r="200" clip-path="url(#clipL)"/>
+                            <circle class="u-circle" cx="330" cy="350" r="200"/><circle class="u-circle m" cx="570" cy="350" r="200"/>
+                            <use href="#lemni" class="u-orbit"/>
+                            <circle r="6" class="u-dot c"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#lemni"/></animateMotion></circle>
+                            <circle r="5" class="u-dot"><animateMotion dur="6s" begin="-2s" repeatCount="indefinite"><mpath href="#lemni"/></animateMotion></circle>
+                            <circle r="4" class="u-dot c"><animateMotion dur="6s" begin="-4s" repeatCount="indefinite"><mpath href="#lemni"/></animateMotion></circle>
+                        </g>
+                        <g class="u-layer u-front">
+                            <path class="u-line u-draw" d="M272,256 v-14 a8,8 0 0 1 8,-8 h40 a8,8 0 0 1 8,8 v14"/>
+                            <rect class="u-line u-draw" x="250" y="256" width="100" height="180" rx="16"/>
+                            <rect class="u-cell" x="262" y="272" width="24" height="20" rx="5" style="animation-delay:0.72s"/><rect class="u-cell" x="298" y="272" width="24" height="20" rx="5" style="animation-delay:0.78s"/><rect class="u-cell" x="262" y="302" width="24" height="20" rx="5" style="animation-delay:0.54s"/><rect class="u-cell" x="298" y="302" width="24" height="20" rx="5" style="animation-delay:0.60s"/><rect class="u-cell" x="262" y="332" width="24" height="20" rx="5" style="animation-delay:0.36s"/><rect class="u-cell" x="298" y="332" width="24" height="20" rx="5" style="animation-delay:0.42s"/><rect class="u-cell" x="262" y="362" width="24" height="20" rx="5" style="animation-delay:0.18s"/><rect class="u-cell" x="298" y="362" width="24" height="20" rx="5" style="animation-delay:0.24s"/><rect class="u-cell" x="262" y="392" width="24" height="20" rx="5" style="animation-delay:0.00s"/><rect class="u-cell" x="298" y="392" width="24" height="20" rx="5" style="animation-delay:0.06s"/>
+                            <path class="u-flow" d="M350,346 C410,346 420,300 450,300 C480,300 505,356 546,356"/>
+                            <!-- realistic step-through e-scooter (side view) --><path class="u-line u-body u-draw2" d="M500,334 C504,326 514,322 528,322 L640,326 C648,326 652,334 652,344 C652,366 648,384 640,396 L664,396 C664,370 670,330 684,296 C690,282 694,270 694,258 L712,252 C726,272 736,304 736,336 C736,358 730,374 720,384 C712,389 700,388 692,382 L680,402 L588,402 C582,388 566,380 548,380 C530,380 516,388 510,396 C498,382 494,356 500,334 Z"/><path class="u-line u-seat u-draw2" d="M518,322 C522,308 548,300 584,300 C616,300 640,306 650,316 C656,322 652,328 642,328 L524,326 Z"/><path class="u-line u-body u-draw2" d="M690,258 C694,242 720,238 734,248 L728,260 C716,254 702,254 690,258 Z"/><path class="u-line u-thin" d="M520,346 C560,341 620,341 648,348 M680,300 C690,306 700,330 702,360"/><path class="u-line u-draw" d="M674,246 L698,242 M724,240 L748,236 M700,244 L694,216 L684,210 M708,388 L708,420 M716,386 L716,414 M682,404 C688,384 732,382 744,402 M592,404 L558,416"/><path class="u-lamp" d="M716,268 C724,278 730,292 729,306 C722,298 715,284 716,268 Z"/><rect class="u-tail" x="494" y="334" width="9" height="6" rx="2"/><rect class="u-deck" x="548" y="352" width="82" height="9" rx="4"/><g class="u-line"><circle cx="548" cy="420" r="31"/><circle cx="548" cy="420" r="22" style="stroke-opacity:.5;stroke-width:1.2"/></g><g class="u-line u-wheel" style="stroke-opacity:.55;stroke-width:1.3"><path d="M548.0,415.0 L545.4,400.2 M548.0,415.0 L550.6,400.2"/><path d="M552.8,418.5 L566.1,411.4 M552.8,418.5 L567.7,416.3"/><path d="M550.9,424.0 L561.8,434.5 M550.9,424.0 L557.6,437.6"/><path d="M545.1,424.0 L538.4,437.6 M545.1,424.0 L534.2,434.5"/><path d="M543.2,418.5 L528.3,416.3 M543.2,418.5 L529.9,411.4"/></g><g class="u-line"><circle cx="712" cy="420" r="31"/><circle cx="712" cy="420" r="22" style="stroke-opacity:.5;stroke-width:1.2"/></g><g class="u-line u-wheel" style="stroke-opacity:.55;stroke-width:1.3"><path d="M712.0,415.0 L709.4,400.2 M712.0,415.0 L714.6,400.2"/><path d="M716.8,418.5 L730.1,411.4 M716.8,418.5 L731.7,416.3"/><path d="M714.9,424.0 L725.8,434.5 M714.9,424.0 L721.6,437.6"/><path d="M709.1,424.0 L702.4,437.6 M709.1,424.0 L698.2,434.5"/><path d="M707.2,418.5 L692.3,416.3 M707.2,418.5 L693.9,411.4"/></g><circle class="u-hub" cx="548" cy="420" r="11"/>
+                            <circle class="u-core-ring" cx="450" cy="350" r="16"/><circle class="u-core" cx="450" cy="350" r="6"/>
+                            <text class="u-sym" x="450" y="196" text-anchor="middle">∞</text>
+                        </g>
+                        <text class="u-lbl" x="250" y="132" text-anchor="middle"><tspan class="k">01</tspan> · ENERGY</text>
+                        <text class="u-lbl" x="650" y="132" text-anchor="middle"><tspan class="k">02</tspan> · MOTION</text>
+                    </svg>
+                </div>
+                <div class="chip chip-1"><span class="ic">Wh</span><div><b>1,416.9 Wh</b><small>Stored Energy</small></div></div>
+                <div class="chip chip-2"><span class="ic">km</span><div><b>50–60 km</b><small>Per Charge</small></div></div>
+                <div class="u-caption"><b>ONE SYSTEM</b><span id="unionHint">TAP · ENERGY ⇄ MOTION</span></div>
             </div>
 
-            <p class="kicker"><b>Battery Packs</b> for E-Scooters · Indonesia</p>
+            <p class="kicker"><b>Battery × Scooter</b> · One System · Indonesia</p>
             <h1 class="h1">NO MORE CARBON<span class="slogan">NO MORE FOSSIL FUEL</span></h1>
             <p class="hero-desc">
                 <span id="triggerWord">TDLiD</span> is an Indonesian corporation established by Enchem Group,
@@ -668,35 +679,40 @@ function initAiTag() {
     setInterval(() => { if (document.hidden) return; i = (i + 1) % msgs.length; el.style.opacity = '0'; setTimeout(() => { el.textContent = msgs[i]; el.style.opacity = '1'; }, 420); }, 3000);
 }
 
-/* ── Pack: touch-drag rotate + gyro tilt (event-driven, rAF-throttled) ── */
-function initPackMotion() {
-    const hero = $('#hero'), stage = $('#packStage'), pack = $('#pack'), hint = $('#dragHint');
-    let tx = 0, ty = 0, drag = 0, pending = false;
-    const flush = () => { hero.style.setProperty('--tx', tx.toFixed(1) + 'deg'); hero.style.setProperty('--ty', ty.toFixed(1) + 'deg'); hero.style.setProperty('--drag', drag.toFixed(1) + 'deg'); pending = false; };
+/* ── Union graphic: gyro depth + tap surge (event-driven, rAF-throttled, writes on the stage only) ── */
+function initUnionMotion() {
+    const stage = $('#unionStage'), hint = $('#unionHint'); if (!stage) return;
+    let gx = 0, gy = 0, pending = false;
+    const flush = () => { stage.style.setProperty('--gx', gx.toFixed(3)); stage.style.setProperty('--gy', gy.toFixed(3)); pending = false; };
     const req = () => { if (!pending) { pending = true; raf(flush); } };
 
-    // Drag (horizontal only — vertical swipes still scroll the page)
-    let startX = 0, startY = 0, base = 0, active = false, locked = null;
-    stage.addEventListener('pointerdown', e => { active = true; locked = null; startX = e.clientX; startY = e.clientY; base = drag; pack.classList.remove('spring'); askGyro(); }, { passive: true });
+    // Touch: drag a finger to look "into" the layers; springs back on release
+    stage.addEventListener('pointerdown', e => { askGyro(); }, { passive: true });
     stage.addEventListener('pointermove', e => {
-        if (!active) return;
-        const dx = e.clientX - startX, dy = e.clientY - startY;
-        if (locked === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-        if (locked !== 'x') return;
-        drag = base + dx * 0.6; req();
-        if (hint) hint.classList.add('gone');
+        if (e.pointerType === 'mouse' && !e.buttons) return;
+        const r = stage.getBoundingClientRect();
+        gx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        gy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); req();
     }, { passive: true });
-    const end = () => { if (!active) return; active = false; pack.classList.add('spring'); drag = Math.round(drag / 360) * 360; req(); };
-    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); stage.addEventListener('pointerleave', end);
+    const reset = () => { if (!gyroOn) { gx = 0; gy = 0; req(); } };
+    stage.addEventListener('pointerup', reset); stage.addEventListener('pointercancel', reset);
+
+    // Tap: energy surge
+    let t = null;
+    stage.addEventListener('click', () => {
+        stage.classList.remove('surge'); void stage.offsetWidth; stage.classList.add('surge');
+        if (navigator.vibrate) navigator.vibrate(18);
+        if (hint) hint.classList.add('gone');
+        clearTimeout(t); t = setTimeout(() => stage.classList.remove('surge'), 1600);
+    });
 
     // Gyro: relative to the first reading so the resting phone angle = neutral
     let b0 = null, gyroOn = false;
     function onOrient(e) {
         if (e.gamma == null || e.beta == null) return;
         if (b0 === null) b0 = e.beta;
-        ty = Math.max(-16, Math.min(16, e.gamma * 0.4));
-        tx = Math.max(-10, Math.min(10, -(e.beta - b0) * 0.3));
-        req();
+        gx = Math.max(-1, Math.min(1, e.gamma / 30));
+        gy = Math.max(-1, Math.min(1, (e.beta - b0) / 30)); req();
     }
     function startGyro() { if (gyroOn) return; gyroOn = true; window.addEventListener('deviceorientation', onOrient, { passive: true }); }
     function askGyro() {   // iOS 13+ needs permission from a user gesture
@@ -706,7 +722,7 @@ function initPackMotion() {
         } else startGyro();
     }
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') startGyro();
-    setTimeout(() => hint && hint.classList.add('gone'), 6000);
+    setTimeout(() => hint && hint.classList.add('gone'), 7000);
 }
 
 /* ── Count-up ── */
@@ -733,7 +749,11 @@ function initObservers() {
     new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { setWeekdayBike(); o.disconnect(); } }, { rootMargin: '400px 0px' }).observe($('#ctaSec'));
 
     // Pause animations in sections that are off-screen
-    const pauseIO = new IntersectionObserver(entries => entries.forEach(en => en.target.classList.toggle('off', !en.isIntersecting)), { rootMargin: '80px 0px' });
+    const usvg = $('#unionSvg');
+    const pauseIO = new IntersectionObserver(entries => entries.forEach(en => {
+        en.target.classList.toggle('off', !en.isIntersecting);
+        if (usvg && en.target.id === 'hero') { try { en.isIntersecting ? usvg.unpauseAnimations() : usvg.pauseAnimations(); } catch (e) {} }
+    }), { rootMargin: '80px 0px' });
     $$('[data-anim]').forEach(el => pauseIO.observe(el));
 }
 
@@ -842,7 +862,7 @@ document.getElementById('adminPasswordInput')?.addEventListener('keypress', e =>
 function safe(f) { try { f(); } catch (e) { console.error(f.name, e); } }
 document.addEventListener('DOMContentLoaded', () => {
     // Critical (above the fold)
-    [initPageReveal, initStars, initPackMotion, initObservers, initCertModal, initAdminTrigger].forEach(safe);
+    [initPageReveal, initStars, initUnionMotion, initObservers, initCertModal, initAdminTrigger].forEach(safe);
     // Network: start immediately but never blocks rendering
     loadLayout().then(() => safe(initPillarEgg));
     // Non-critical: after first paint / when idle
