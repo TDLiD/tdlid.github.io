@@ -1,306 +1,341 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TDLiD Admin - Visitor Analytics</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>TDLiD Admin - Visitor Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono&family=Syne:wght@600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<style>
+:root { --bg:#04080a; --panel:rgba(255,255,255,.025); --panel2:rgba(255,255,255,.05); --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --text:#e8eef3; --muted:#9aa7b6; --dim:#5b6b7c; --cyan:#22d3ee; --amber:#f5b14c; --red:#f87171; --green:#34d399; --violet:#a78bfa; --r:18px; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:14px/1.6 'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(900px 520px at 88% -12%, color-mix(in srgb,var(--cyan) 8%,transparent), transparent 70%), radial-gradient(700px 420px at -12% 112%, rgba(167,139,250,.05), transparent 70%); }
+button, input, select, textarea { font:inherit; color:inherit; }
+.hidden { display:none !important; }
+.mono { font-family:'Space Mono',ui-monospace,monospace; }
+.label { display:inline-flex; align-items:center; gap:10px; font:400 10px/1 'Space Mono',ui-monospace,monospace; letter-spacing:.24em; text-transform:uppercase; color:var(--cyan); }
+.label::before { content:''; width:22px; height:1px; background:currentColor; }
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+#authOverlay { position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; }
+#authOverlay i { width:34px; height:34px; border-radius:50%; border:2px solid var(--line2); border-top-color:var(--cyan); animation:adSpin .8s linear infinite; }
+#authOverlay p { margin:0; font:400 10px 'Space Mono',monospace; letter-spacing:.3em; color:var(--muted); text-transform:uppercase; }
+@keyframes adSpin { to { transform:rotate(360deg); } }
 
-    <style>
-        body {
-            background-color: #020617;
-            color: #e5e7eb;
-            font-family: 'Pretendard', sans-serif;
-        }
+.ad-main { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:clamp(22px,4vw,44px) clamp(16px,3vw,36px) 48px; }
+.ad-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:clamp(20px,3vw,32px); }
+.ad-head h1 { margin:12px 0 0; font:400 clamp(36px,4.6vw,54px)/.95 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; }
+.ad-head h1 em { font-style:normal; color:var(--cyan); }
+.ad-head p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+.ad-head-r { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grid { display:grid; gap:16px; }
+.g-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.g-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.g-side { grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; }
+.g-side-r { grid-template-columns:minmax(0,4fr) minmax(0,8fr); align-items:start; }
+.sticky { position:sticky; top:84px; }
+@media (max-width:1100px) { .g-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:900px) { .g-2, .g-side, .g-side-r { grid-template-columns:minmax(0,1fr); } .sticky { position:static; } }
+@media (max-width:480px) { .stat { padding:14px; gap:10px; } .stat-ic { width:36px; height:36px; font-size:16px; } .stat .go { display:none; } .stat-v { font-size:28px; } }
 
-        .cyber-border {
-            border: 1px solid rgba(34, 211, 238, 0.2);
-        }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:clamp(18px,2.2vw,26px); min-width:0; }
+.card.flush { padding:0; overflow:hidden; }
+.card.flush .card-h { padding:20px clamp(18px,2.2vw,26px) 0; }
+.card-h { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.card-h h3 { margin:0; display:flex; align-items:center; gap:10px; font:700 13px 'Syne',system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+.card-h h3 i { width:7px; height:7px; border-radius:50%; background:var(--c,var(--cyan)); box-shadow:0 0 10px var(--c,var(--cyan)); }
+.meta { font:400 10px 'Space Mono',monospace; letter-spacing:.14em; color:var(--dim); text-transform:uppercase; }
+.hint { margin:8px 2px 0; font-size:12px; color:var(--dim); line-height:1.6; }
+.stack { display:grid; gap:14px; }
 
-        .stat-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(34, 211, 238, 0.1);
-            border-radius: 24px;
-        }
+.field { display:block; }
+.field > span { display:flex; justify-content:space-between; gap:8px; margin:0 0 7px 2px; font:400 10px 'Space Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+.inp { width:100%; background:rgba(0,0,0,.35); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; outline:none; color:var(--text); transition:border-color .2s, box-shadow .2s; }
+.inp:focus { border-color:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 15%,transparent); }
+.inp::placeholder { color:#3d4a57; }
+textarea.inp { resize:vertical; min-height:110px; line-height:1.65; }
+select.inp { appearance:none; cursor:pointer; padding-right:36px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa7b6' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+select.inp option { background:#0a1014; }
 
-        canvas {
-            max-height: 250px !important;
-        }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:12px; border:1px solid var(--line2); background:var(--panel2);
+  font:700 12px 'Syne',system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap; text-decoration:none; color:var(--text); transition:background .2s, border-color .2s, color .2s, transform .15s, filter .2s; }
+.btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.btn:active { transform:scale(.98); }
+.btn:disabled { opacity:.5; pointer-events:none; }
+.btn-p { background:var(--cyan); border-color:var(--cyan); color:#04080a; }
+.btn-p:hover { color:#04080a; filter:brightness(1.1); }
+.btn-g { background:transparent; }
+.btn-d { color:var(--red); border-color:color-mix(in srgb,var(--red) 35%,transparent); background:color-mix(in srgb,var(--red) 8%,transparent); }
+.btn-d:hover { background:var(--red); border-color:var(--red); color:#04080a; }
+.btn-sm { height:32px; padding:0 12px; font-size:10px; border-radius:9px; }
+.btn-w { width:100%; }
+.lnk { background:none; border:0; padding:4px 6px; cursor:pointer; font:700 10px 'Syne',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.lnk:hover { color:var(--cyan); } .lnk.del:hover { color:var(--red); }
 
-        #authOverlay {
-            position: fixed;
-            inset: 0;
-            background: #020617;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+.badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; border:1px solid color-mix(in srgb,currentColor 35%,transparent); background:color-mix(in srgb,currentColor 8%,transparent);
+  font:400 9px 'Space Mono',monospace; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
+.badge.c { color:var(--cyan); } .badge.a { color:var(--amber); } .badge.r { color:var(--red); } .badge.g { color:var(--green); } .badge.m { color:var(--dim); } .badge.v { color:var(--violet); }
+.dot { width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
+.dot.live { animation:adPulse 1.8s infinite; }
+@keyframes adPulse { 0% { box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent); } 70%,100% { box-shadow:0 0 0 7px transparent; } }
 
-        .sidebar-item {
-            transition: all 0.2s;
-            border-radius: 12px;
-        }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { height:30px; padding:0 12px; border-radius:99px; border:1px solid var(--line2); background:transparent; cursor:pointer; color:var(--muted); font:400 10px 'Space Mono',monospace; letter-spacing:.12em; text-transform:uppercase; transition:all .2s; }
+.chip:hover { color:var(--text); }
+.chip.on { background:var(--cyan); border-color:var(--cyan); color:#04080a; }
 
-        .sidebar-item:hover,
-        .sidebar-item.active {
-            background: rgba(34, 211, 238, 0.1);
-            color: #22d3ee;
-        }
-    </style>
+.tbl-wrap { overflow-x:auto; }
+.tbl { width:100%; border-collapse:collapse; min-width:600px; }
+.tbl th { padding:14px clamp(14px,1.6vw,22px); text-align:left; font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); border-bottom:1px solid var(--line); white-space:nowrap; font-weight:400; }
+.tbl td { padding:14px clamp(14px,1.6vw,22px); border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle; }
+.tbl tbody tr { transition:background .15s; }
+.tbl tbody tr:hover { background:rgba(255,255,255,.025); }
+.tbl tbody tr:last-child td { border-bottom:0; }
+.tbl tr.click { cursor:pointer; }
+.tbl tr.unread { background:color-mix(in srgb,var(--amber) 4%,transparent); }
+.tbl .r { text-align:right; } .tbl .ctr { text-align:center; }
+.t-main { font-weight:700; color:var(--text); }
+.t-sub { margin-top:3px; font:400 10px 'Space Mono',monospace; color:var(--dim); letter-spacing:.04em; word-break:break-all; }
+.empty { padding:56px 16px; text-align:center; color:var(--dim); font:400 10px 'Space Mono',monospace; letter-spacing:.2em; text-transform:uppercase; }
+
+.stat { display:flex; align-items:center; gap:14px; padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; min-width:0; transition:border-color .2s, transform .2s; }
+.stat:hover { border-color:color-mix(in srgb,var(--c,var(--cyan)) 55%,transparent); transform:translateY(-2px); }
+.stat-ic { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; background:color-mix(in srgb,var(--c,var(--cyan)) 10%,transparent); }
+.stat-k { font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
+.stat-v { margin:4px 0 0; font:400 34px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; color:var(--text); font-weight:400; }
+.stat .go { margin-left:auto; color:var(--dim); transition:color .2s, transform .2s; }
+.stat:hover .go { color:var(--c,var(--cyan)); transform:translateX(3px); }
+
+.modal { position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,4,6,.78); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); transition:opacity .25s, visibility .25s; }
+.modal.invisible { visibility:hidden; } .modal.opacity-0 { opacity:0; }
+.modal-box { width:100%; max-width:680px; max-height:calc(100svh - 32px); display:flex; flex-direction:column; background:#0a1014; border:1px solid var(--line2); border-radius:22px; box-shadow:0 40px 80px rgba(0,0,0,.6); overflow:hidden; transition:transform .3s cubic-bezier(.16,1,.3,1); }
+.modal.opacity-0 .modal-box { transform:translateY(12px) scale(.98); }
+.modal-h { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 24px; border-bottom:1px solid var(--line); }
+.modal-h h2 { margin:8px 0 0; font:400 30px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; word-break:break-word; }
+.modal-b { padding:22px 24px; overflow-y:auto; }
+.modal-f { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding:16px 24px; border-top:1px solid var(--line); background:rgba(255,255,255,.015); }
+.x { width:36px; height:36px; border-radius:50%; border:1px solid var(--line2); background:transparent; cursor:pointer; color:var(--muted); flex-shrink:0; font-size:14px; }
+.x:hover { color:var(--text); border-color:var(--text); }
+.kv { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; }
+.kv .k { font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); margin-bottom:5px; }
+.kv .v { font-weight:700; word-break:break-word; }
+.msg { margin-top:20px; padding:18px 20px; border-radius:14px; background:rgba(0,0,0,.35); border:1px solid var(--line); white-space:pre-wrap; line-height:1.75; color:#cbd4dd; word-break:break-word; }
+
+.ad-foot { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); text-align:center; font:400 9px 'Space Mono',monospace; letter-spacing:.24em; text-transform:uppercase; color:#3d4a57; }
+::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:#1a242c; border-radius:8px; }
+@media (max-width:640px) {
+  .tbl { min-width:0; } .tbl thead { display:none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display:block; width:100%; }
+  .tbl tbody tr { padding:14px 18px; border-bottom:1px solid var(--line); }
+  .tbl td { padding:3px 0; border:0 !important; text-align:left !important; }
+  .tbl td.empty { padding:40px 0; text-align:center !important; }
+  .card-h input[type=search] { max-width:none !important; width:100%; }
+}
+@media (max-width:640px) { .modal-h, .modal-b, .modal-f { padding-left:18px; padding-right:18px; } .kv { grid-template-columns:minmax(0,1fr); } .ad-head-r { width:100%; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+.chart-box { position:relative; height:220px; }
+.top-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+.top-row:last-child { border-bottom:0; }
+.top-row .n { font:400 10px 'Space Mono',monospace; color:var(--dim); width:20px; }
+.top-row .p { flex:1; min-width:0; font:400 11px 'Space Mono',monospace; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top-row .bar { height:3px; border-radius:3px; background:var(--cyan); margin-top:6px; opacity:.7; }
+.top-row .c { font:400 22px/1 'Bebas Neue',sans-serif; color:var(--cyan); }
+.g-vis { grid-template-columns:minmax(0,1fr) minmax(0,2fr); align-items:start; }
+@media (max-width:1000px) { .g-vis { grid-template-columns:minmax(0,1fr); } }
+</style>
 </head>
+<body>
+<div id="authOverlay"><i></i><p>Authorizing…</p></div>
+<div id="sidebar-target"></div>
 
-<body class="min-h-screen bg-[#020617]">
-    <div id="authOverlay">
-        <p class="text-cyan-400 font-bold tracking-widest animate-pulse">AUTHORIZING...</p>
+<main class="ad-main">
+    <header class="ad-head">
+        <div>
+            <div class="label">Analytics</div>
+            <h1>Visitor <em>Analytics</em></h1>
+            <p>Traffic recorded from the public website.</p>
+        </div>
+        <span class="badge g"><span class="dot live"></span>Live</span>
+    </header>
+
+    <section class="grid g-stats" style="margin-bottom:16px">
+        <div class="stat" style="cursor:default"><div class="stat-ic">👤</div><div><div class="stat-k">Unique Visitors</div><h2 id="uniqueCount" class="stat-v">0</h2></div></div>
+        <div class="stat" style="cursor:default;--c:#3b82f6"><div class="stat-ic">📈</div><div><div class="stat-k">Total Hits</div><h2 id="totalCount" class="stat-v">0</h2></div></div>
+        <div class="stat" style="cursor:default;--c:var(--green)"><div class="stat-ic">☀️</div><div><div class="stat-k">Today</div><h2 id="todayCount" class="stat-v">0</h2></div></div>
+        <div class="stat" style="cursor:default;--c:var(--violet)"><div class="stat-ic">🗓️</div><div><div class="stat-k">Last 7 Days</div><h2 id="weekCount" class="stat-v">0</h2></div></div>
+    </section>
+
+    <section class="card" style="margin-bottom:16px">
+        <div class="card-h"><h3><i></i>Visitor Trend</h3><span class="meta">Last 7 days</span></div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </section>
+
+    <div class="grid g-vis">
+        <section class="card">
+            <div class="card-h"><h3><i></i>Top Pages</h3></div>
+            <div id="topPagesList"><div class="empty">Calculating…</div></div>
+        </section>
+        <section class="card flush">
+            <div class="card-h"><h3 style="--c:var(--dim)"><i></i>Live Activity Log</h3><span class="meta">Grouped by IP · latest 40</span></div>
+            <div class="tbl-wrap">
+                <table class="tbl">
+                    <thead><tr><th class="ctr">Hits</th><th>Time / IP Address</th><th>Location</th><th>Entry Page</th></tr></thead>
+                    <tbody id="visitTableBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
-    <div id="sidebar-target"></div>
+    <footer class="ad-foot">TDL Energy Indonesia · Admin Console</footer>
+</main>
 
-    <main class="w-full">
-        <div class="max-w-[1600px] mx-auto p-8 space-y-8">
-            <div class="mb-2">
-                <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                    <span class="w-1 h-5 bg-cyan-500 rounded-full"></span>
-                    Visitor Analytics
-                </h2>
-            </div>
+<script>
+const PAGE = 'visitor.html';
+const firebaseConfig = {
+    apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
+    authDomain: "tdlid-107669.firebaseapp.com",
+    databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
+    projectId: "tdlid-107669",
+    storageBucket: "tdlid-107669.firebasestorage.app",
+    messagingSenderId: "604782345004",
+    appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="stat-card p-6 text-center">
-                    <p class="text-cyan-500 text-[10px] font-bold uppercase tracking-widest">Unique Visitors</p>
-                    <h2 id="uniqueCount" class="text-3xl font-bold mt-1 font-mono text-white">0</h2>
-                </div>
-                <div class="stat-card p-6 text-center">
-                    <p class="text-neutral-500 text-[10px] font-bold uppercase tracking-widest">Total Hits</p>
-                    <h2 id="totalCount" class="text-3xl font-bold mt-1 font-mono text-neutral-400">0</h2>
-                </div>
-                <div class="stat-card p-6 md:col-span-2">
-                    <p class="text-neutral-500 text-[10px] font-bold uppercase mb-2">Visitor Trend (7 Days)</p>
-                    <div class="h-[150px]">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                </div>
-            </div>
+const database = firebase.database();
+const auth = firebase.auth();
+// HTML escape — DB 값(문의 폼 등 외부 입력)을 화면에 넣을 때 사용 (XSS 방지)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="stat-card p-6">
-                    <h3 class="text-sm font-bold text-cyan-400 mb-4 uppercase tracking-widest flex items-center gap-2">
-                        <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Top Pages
-                    </h3>
-                    <div id="topPagesList" class="space-y-3">
-                        <p class="text-xs text-neutral-600 italic">Calculating engine...</p>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-2 stat-card overflow-hidden flex flex-col">
-                    <div class="p-5 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
-                        <h3 class="text-xs font-bold text-neutral-400 uppercase tracking-widest">Live Activity Log</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left">
-                            <thead class="bg-black/20 text-neutral-500 text-[9px] uppercase tracking-wider">
-                                <tr>
-                                    <th class="p-4 text-center">Hits</th>
-                                    <th class="p-4">Time / IP Address</th>
-                                    <th class="p-4">Location</th>
-                                    <th class="p-4">Entry Page</th>
-                                </tr>
-                            </thead>
-                            <tbody id="visitTableBody" class="divide-y divide-white/5 text-[11px]">
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
-            authDomain: "tdlid-107669.firebaseapp.com",
-            databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
-            projectId: "tdlid-107669",
-            storageBucket: "tdlid-107669.firebasestorage.app",
-            messagingSenderId: "604782345004",
-            appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
-        };
-
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const auth = firebase.auth();
-        let trendChart = null;
-
-        async function includeSidebar() {
-            try {
-                const response = await fetch('sidebar.html');
-                const html = await response.text();
-                document.getElementById('sidebar-target').innerHTML = html;
-
-                const currentPage = window.location.pathname.split("/").pop() || 'admin.html';
-                const navItems = document.querySelectorAll('.sidebar-item');
-                navItems.forEach(item => {
-                    if (item.getAttribute('data-nav') === currentPage) {
-                        item.classList.add('active');
-                        item.classList.remove('text-neutral-400');
-                    }
-                });
-            } catch (error) {
-                console.error('Sidebar load failed:', error);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            includeSidebar();
+async function includeSidebar() {
+    try {
+        const response = await fetch('sidebar.html');
+        document.getElementById('sidebar-target').innerHTML = await response.text();
+        const currentPage = window.location.pathname.split("/").pop() || 'admin.html';
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            const nav = item.getAttribute('data-nav');
+            if (nav === currentPage || nav === PAGE || nav + '' === currentPage + '.html') item.classList.add('active');
         });
+    } catch (error) { console.error('Sidebar error:', error); }
+}
+document.addEventListener('DOMContentLoaded', includeSidebar);
 
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                document.getElementById('authOverlay').style.display = 'none';
-                startDataLoad();
-            } else {
-                window.location.href = "login.html";
-            }
-        });
-
-        function startDataLoad() {
-            database.ref('visits').on('value', (snapshot) => {
-                let rawData = [];
-                snapshot.forEach(c => { if (c.val().timestamp) rawData.push(c.val()); });
-                rawData.sort((a, b) => b.timestamp - a.timestamp);
-
-                document.getElementById('totalCount').innerText = rawData.length.toLocaleString();
-                document.getElementById('uniqueCount').innerText = new Set(rawData.map(v => v.ip)).size.toLocaleString();
-
-                updateTrendChart(rawData);
-                updateTopPages(rawData);
-                updateTable(rawData);
-            });
-        }
-
-        function updateTrendChart(data) {
-            const countsByDate = {};
-            const last7Days = [...Array(7)].map((_, i) => {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                return d.toISOString().split('T')[0];
-            }).reverse();
-
-            data.forEach(v => {
-                const date = new Date(v.timestamp).toISOString().split('T')[0];
-                countsByDate[date] = (countsByDate[date] || 0) + 1;
-            });
-
-            const chartData = last7Days.map(date => countsByDate[date] || 0);
-            const ctx = document.getElementById('trendChart').getContext('2d');
-
-            if (trendChart) trendChart.destroy();
-
-            trendChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: last7Days.map(d => d.slice(5)),
-                    datasets: [{
-                        label: 'Hits',
-                        data: chartData,
-                        borderColor: '#22d3ee',
-                        backgroundColor: 'rgba(34, 211, 238, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 2,
-                        pointRadius: 4,
-                        pointBackgroundColor: '#22d3ee'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { display: false },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#64748b', font: { size: 10, weight: 'bold' } }
-                        }
-                    }
-                }
-            });
-        }
-
-        function updateTopPages(data) {
-            const pages = {};
-            data.forEach(v => {
-                const p = v.page || '/';
-                pages[p] = (pages[p] || 0) + 1;
-            });
-
-            const sorted = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 6);
-            const container = document.getElementById('topPagesList');
-            container.innerHTML = sorted.map(([name, count]) => `
-                <div class="flex justify-between items-center bg-white/[0.03] p-3 rounded-xl border border-white/5 hover:border-cyan-500/30 transition">
-                    <span class="text-[10px] text-neutral-400 truncate mr-4 font-mono">${name}</span>
-                    <span class="text-xs font-bold text-cyan-400">${count.toLocaleString()}</span>
-                </div>
-            `).join('');
-        }
-
-        function updateTable(rawData) {
-            const tableBody = document.getElementById('visitTableBody');
-            tableBody.innerHTML = '';
-
-            const map = new Map();
-            const groupedData = [];
-            rawData.forEach(v => {
-                const key = `${v.ip}_${v.os}`;
-                if (!map.has(key)) {
-                    const entry = { ...v, count: 1 };
-                    map.set(key, entry);
-                    groupedData.push(entry);
-                } else { map.get(key).count += 1; }
-            });
-
-            groupedData.slice(0, 40).forEach(v => {
-                const row = document.createElement('tr');
-                row.className = "hover:bg-white/[0.02] transition border-b border-white/5";
-                row.innerHTML = `
-                    <td class="p-4 text-center">
-                        <span class="bg-cyan-500/10 text-cyan-500 px-2 py-0.5 rounded-full text-[10px] font-black border border-cyan-500/20">${v.count}</span>
-                    </td>
-                    <td class="p-4">
-                        <div class="text-neutral-500 text-[9px] mb-1">${v.timeStr || '-'}</div>
-                        <div class="text-white font-mono font-bold tracking-tight">${v.ip || '0.0.0.0'}</div>
-                    </td>
-                    <td class="p-4">
-                        <div class="text-neutral-300 font-bold">${v.country || 'Unknown'}</div>
-                        <div class="text-neutral-600 text-[9px] uppercase tracking-tighter">${v.city || ''}</div>
-                    </td>
-                    <td class="p-4">
-                        <span class="text-cyan-400/80 font-mono text-[10px] bg-cyan-400/5 px-2 py-1 rounded-md">${v.page || '/'}</span>
-                    </td>`;
-                tableBody.appendChild(row);
-            });
-        }
-
-// visitor.html 스크립트 마지막 부분에 추가
 function logout() {
     if (confirm("Do you want to log out?")) {
-        auth.signOut().then(() => { 
-            window.location.href = "login.html"; 
-        }).catch((error) => {
-            console.error("Logout Error:", error);
-        });
+        auth.signOut().then(() => { window.location.href = "login.html"; })
+            .catch((error) => { console.error("Logout Error:", error); });
     }
 }
 
-    </script>
-</body>
 
+let trendChart = null;
+
+auth.onAuthStateChanged((user) => {
+    if (user) {
+        document.getElementById('authOverlay').style.display = 'none';
+        startDataLoad();
+    } else {
+        window.location.href = "login.html";
+    }
+});
+
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function startDataLoad() {
+    database.ref('visits').on('value', (snapshot) => {
+        let rawData = [];
+        snapshot.forEach(c => { if (c.val().timestamp) rawData.push(c.val()); });
+        rawData.sort((a, b) => b.timestamp - a.timestamp);
+
+        document.getElementById('totalCount').innerText = rawData.length.toLocaleString();
+        document.getElementById('uniqueCount').innerText = new Set(rawData.map(v => v.ip)).size.toLocaleString();
+        const today = dayKey(Date.now()), weekAgo = Date.now() - 7 * 864e5;
+        document.getElementById('todayCount').innerText = rawData.filter(v => dayKey(v.timestamp) === today).length.toLocaleString();
+        document.getElementById('weekCount').innerText = rawData.filter(v => v.timestamp >= weekAgo).length.toLocaleString();
+
+        updateTrendChart(rawData);
+        updateTopPages(rawData);
+        updateTable(rawData);
+    });
+}
+
+function updateTrendChart(data) {
+    // 현지(자카르타) 날짜 기준으로 집계 — 기존 UTC 기준 집계로 오전 7시 이전 방문이 전날로 잡히던 문제 수정
+    const countsByDate = {};
+    const last7Days = [...Array(7)].map((_, i) => dayKey(Date.now() - i * 864e5)).reverse();
+    data.forEach(v => { const k = dayKey(v.timestamp); countsByDate[k] = (countsByDate[k] || 0) + 1; });
+    const chartData = last7Days.map(date => countsByDate[date] || 0);
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 220);
+    grad.addColorStop(0, 'rgba(34,211,238,.28)'); grad.addColorStop(1, 'rgba(34,211,238,0)');
+
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: last7Days.map(d => d.slice(5)),
+            datasets: [{ label: 'Hits', data: chartData, borderColor: '#22d3ee', backgroundColor: grad, fill: true, tension: 0.4, borderWidth: 2,
+                pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#04080a', pointBorderColor: '#22d3ee', pointBorderWidth: 2 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0a1014', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, padding: 10, displayColors: false,
+                titleFont: { family: 'Space Mono', size: 10 }, bodyFont: { family: 'Pretendard', size: 13, weight: 'bold' } } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.04)' }, border: { display: false }, ticks: { color: '#5b6b7c', precision: 0, font: { family: 'Space Mono', size: 10 } } },
+                x: { grid: { display: false }, border: { display: false }, ticks: { color: '#5b6b7c', font: { family: 'Space Mono', size: 10 } } }
+            }
+        }
+    });
+}
+
+function updateTopPages(data) {
+    const pages = {};
+    data.forEach(v => { const p = v.page || '/'; pages[p] = (pages[p] || 0) + 1; });
+    const sorted = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const max = sorted.length ? sorted[0][1] : 1;
+    const container = document.getElementById('topPagesList');
+    container.innerHTML = sorted.length ? sorted.map(([name, count], i) => `
+        <div class="top-row">
+            <span class="n">${String(i + 1).padStart(2, '0')}</span>
+            <div style="flex:1;min-width:0"><div class="p" title="${esc(name)}">${esc(name)}</div><div class="bar" style="width:${Math.max(4, count / max * 100)}%"></div></div>
+            <span class="c">${count.toLocaleString()}</span>
+        </div>`).join('') : '<div class="empty">No data yet.</div>';
+}
+
+function updateTable(rawData) {
+    const tableBody = document.getElementById('visitTableBody');
+    tableBody.innerHTML = '';
+    const map = new Map();
+    const groupedData = [];
+    rawData.forEach(v => {
+        const key = `${v.ip}_${v.os}`;
+        if (!map.has(key)) { const entry = { ...v, count: 1 }; map.set(key, entry); groupedData.push(entry); }
+        else { map.get(key).count += 1; }
+    });
+    if (!groupedData.length) { tableBody.innerHTML = '<tr><td colspan="4" class="empty">No visits recorded.</td></tr>'; return; }
+
+    groupedData.slice(0, 40).forEach(v => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="ctr"><span class="badge c">${v.count}</span></td>
+            <td><div class="t-sub" style="margin:0 0 3px">${esc(v.timeStr || '-')}</div><div class="t-main mono" style="font-size:12px">${esc(v.ip || '0.0.0.0')}</div></td>
+            <td><div class="t-main">${esc(v.country || 'Unknown')}</div><div class="t-sub">${esc(v.city || '')}</div></td>
+            <td><span class="mono" style="font-size:11px;color:var(--cyan)">${esc(v.page || '/')}</span></td>`;
+        tableBody.appendChild(row);
+    });
+}
+
+</script>
+</body>
 </html>

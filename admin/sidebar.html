@@ -1,112 +1,70 @@
-<header id="admin-topbar" class="w-full border-b border-white/5 bg-[#020617]/90 backdrop-blur-xl sticky top-0 z-[999]">
-    <div class="max-w-[1600px] mx-auto flex items-center justify-between px-6 h-16">
-        <div class="flex items-center gap-8">
-            <div class="flex items-center gap-3">
-                <img src="../images/logo/admin-logo.gif" alt="Logo" class="w-[52px] h-[52px] object-contain">
-                <div class="flex flex-col leading-none">
-                    <h1 class="text-xl font-black text-white italic tracking-tighter">
-                        TDLiD <span class="text-cyan-500">ADMIN</span>
-                    </h1>
-                    <p class="text-[8px] text-neutral-500 font-bold uppercase tracking-[0.2em] mt-0.5">
-                        Control Center
-                    </p>
-                </div>
-            </div>
+<header id="admin-topbar" class="ad-top">
+    <div class="ad-top-in">
+        <a href="admin.html" class="ad-brand">
+            <img src="../images/logo/admin-logo.gif" alt="Logo">
+            <span><b>TDLiD <span>Admin</span></b><small>Control Center</small></span>
+        </a>
 
-            <nav class="hidden md:flex items-center gap-1">
-                <a href="admin.html" data-nav="admin.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>🏠</span> Dashboard
-                </a>
-                <a href="visitor.html" data-nav="visitor.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>📊</span> Analysis
-                </a>
-                <a href="inquiry.html" data-nav="inquiry.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>📩</span> Inquiries
-                </a>
-                <a href="post.html" data-nav="post.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>✍️</span> Posts
-                </a>
-                <a href="memo.html" data-nav="memo.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>📝</span> Memo
-                </a>
-                <a href="security.html" data-nav="security.html"
-                    class="sidebar-item flex items-center gap-2 px-4 py-2 text-xs font-bold text-neutral-400 hover:text-white transition-all rounded-lg">
-                    <span>🛡️</span> Security
-                </a>
-            </nav>
-        </div>
+        <nav class="ad-nav">
+            <a href="admin.html" data-nav="admin.html" class="sidebar-item"><span class="ic">🏠</span> Dashboard</a>
+            <a href="visitor.html" data-nav="visitor.html" class="sidebar-item"><span class="ic">📊</span> Analysis</a>
+            <a href="inquiry.html" data-nav="inquiry.html" class="sidebar-item"><span class="ic">📩</span> Inquiries</a>
+            <a href="post.html" data-nav="post.html" class="sidebar-item"><span class="ic">✍️</span> Posts</a>
+            <a href="memo.html" data-nav="memo.html" class="sidebar-item"><span class="ic">📝</span> Memo</a>
+            <a href="security.html" data-nav="security.html" class="sidebar-item"><span class="ic">🛡️</span> Security</a>
+        </nav>
 
-        <div class="flex items-center gap-3">
-            <a href="../index.html"
-                class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-[10px] font-black text-cyan-500 border border-cyan-500/20 hover:bg-cyan-500/10 rounded-full transition uppercase tracking-widest">
-                <span>🌐</span> Website
-            </a>
-            <div class="h-4 w-[1px] bg-white/10 mx-2 hidden sm:block"></div>
-            <button onclick="logout()"
-                class="flex items-center gap-2 px-3 py-1.5 text-[10px] font-black text-red-500 hover:bg-red-500/10 rounded-full transition uppercase tracking-widest">
-                <span>🚪</span> Logout
-            </button>
+        <div class="ad-actions">
+            <a href="../index.html" class="ad-act web" title="Website"><span>🌐</span><span class="t">Website</span></a>
+            <button onclick="logout()" class="ad-act out" title="Logout"><span>⏻</span><span class="t">Logout</span></button>
         </div>
     </div>
 
-    <nav class="md:hidden flex items-center gap-1 overflow-x-auto px-4 pb-3 no-scrollbar">
-        <a href="admin.html" data-nav="admin.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Dashboard</a>
-        <a href="visitor.html" data-nav="visitor.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Analysis</a>
-        <a href="inquiry.html" data-nav="inquiry.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Inquiries</a>
-        <a href="post.html" data-nav="post.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Posts</a>
-        <a href="memo.html" data-nav="memo.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Memo</a>
-        <a href="security.html" data-nav="security.html"
-            class="sidebar-item whitespace-nowrap px-4 py-2 text-[11px] font-bold text-neutral-400">Security</a>
+    <nav class="ad-nav-m">
+        <a href="admin.html" data-nav="admin.html" class="sidebar-item">Dashboard</a>
+        <a href="visitor.html" data-nav="visitor.html" class="sidebar-item">Analysis</a>
+        <a href="inquiry.html" data-nav="inquiry.html" class="sidebar-item">Inquiries</a>
+        <a href="post.html" data-nav="post.html" class="sidebar-item">Posts</a>
+        <a href="memo.html" data-nav="memo.html" class="sidebar-item">Memo</a>
+        <a href="security.html" data-nav="security.html" class="sidebar-item">Security</a>
     </nav>
 </header>
 
 <style>
-    .sidebar-item.active {
-        background: rgba(34, 211, 238, 0.1);
-        color: #22d3ee !important;
+    .ad-top { position:sticky; top:0; z-index:999; background:rgba(4,8,10,.8); -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); border-bottom:1px solid rgba(255,255,255,.07); }
+    .ad-top::after { content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg,transparent,#22d3ee,transparent); opacity:.45; }
+    .ad-top-in { max-width:1320px; margin:0 auto; height:64px; padding:0 clamp(16px,3vw,36px); display:flex; align-items:center; gap:24px; }
+    .ad-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#e8eef3; flex-shrink:0; }
+    .ad-brand img { width:40px; height:40px; object-fit:contain; }
+    .ad-brand b { display:block; font:400 22px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.04em; }
+    .ad-brand b span { color:#22d3ee; }
+    .ad-brand small { display:block; margin-top:3px; font:400 8px 'Space Mono',monospace; letter-spacing:.24em; text-transform:uppercase; color:#5b6b7c; }
+    .ad-nav { display:flex; gap:2px; flex:1; min-width:0; }
+    .ad-top .sidebar-item { display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border-radius:10px; text-decoration:none; white-space:nowrap;
+        font:700 12px 'Syne',system-ui,sans-serif; letter-spacing:.02em; color:#9aa7b6; transition:color .2s, background .2s; }
+    .ad-top .sidebar-item .ic { font-size:13px; filter:grayscale(.6); transition:filter .2s; }
+    .ad-top .sidebar-item:hover { color:#e8eef3; background:rgba(255,255,255,.04); }
+    .ad-top .sidebar-item.active { color:#22d3ee !important; background:rgba(34,211,238,.1); }
+    .ad-top .sidebar-item.active .ic, .ad-top .sidebar-item:hover .ic { filter:none; }
+    .ad-actions { display:flex; gap:8px; margin-left:auto; flex-shrink:0; }
+    .ad-act { height:34px; padding:0 13px; border-radius:99px; display:inline-flex; align-items:center; gap:7px; background:none; cursor:pointer; text-decoration:none;
+        font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; border:1px solid; transition:background .2s, color .2s; }
+    .ad-act.web { color:#22d3ee; border-color:rgba(34,211,238,.3); } .ad-act.web:hover { background:rgba(34,211,238,.1); }
+    .ad-act.out { color:#f87171; border-color:rgba(248,113,113,.3); } .ad-act.out:hover { background:#f87171; color:#04080a; }
+    .ad-nav-m { display:none; }
+    @media (max-width:1040px) {
+        .ad-nav { display:none; }
+        .ad-nav-m { display:flex; gap:4px; overflow-x:auto; padding:0 clamp(16px,3vw,36px) 10px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+        .ad-nav-m::-webkit-scrollbar { display:none; }
     }
-
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
+    @media (max-width:520px) { .ad-act .t, .ad-brand small { display:none; } .ad-act { width:34px; padding:0; justify-content:center; } .ad-top-in { gap:12px; } }
 </style>
 
 <script>
-    // 로그아웃 함수
-    function logout() {
-        if (confirm("로그아웃 하시겠습니까?")) {
-            firebase.auth().signOut().then(() => {
-                window.location.href = "login.html";
-            });
-        }
+    // (참고) innerHTML 로 주입되는 경우 이 스크립트는 실행되지 않음 — 각 페이지의 logout()/includeSidebar() 가 동일 역할 수행
+    if (typeof logout !== 'function') {
+        window.logout = function () {
+            if (confirm("Do you want to log out?")) firebase.auth().signOut().then(() => { window.location.href = "login.html"; });
+        };
     }
-
-    // [중요] 에러의 원인이 되는 코드가 다른 곳에 있을 수 있으므로 
-    // 페이지 로드 시 해당 경로를 참조하는 리스너가 있다면 강제로 해제하거나 무시하도록 설정
-    (function () {
-        try {
-            // 현재 활성 메뉴 표시
-            const currentPage = window.location.pathname.split("/").pop() || 'admin.html';
-            document.querySelectorAll('.sidebar-item').forEach(item => {
-                if (item.getAttribute('href') === currentPage) {
-                    item.classList.add('active');
-                }
-            });
-        } catch (e) { }
-    })();
 </script>

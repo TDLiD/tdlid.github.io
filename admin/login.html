@@ -1,100 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TDLiD Admin - Secure Login</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #020617;
-            color: #e5e7eb;
-            font-family: 'Pretendard', sans-serif;
-        }
-
-        .login-card {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(34, 211, 238, 0.2);
-            backdrop-filter: blur(12px);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>TDLiD Admin - Secure Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono&family=Syne:wght@600;700;800&display=swap">
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+<style>
+:root { --bg:#04080a; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12); --text:#e8eef3; --muted:#9aa7b6; --dim:#5b6b7c; --cyan:#22d3ee; --red:#f87171; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg); color:var(--text);
+  font:14px/1.6 'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; overflow:hidden; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none;
+  background:radial-gradient(700px 480px at 50% 0%, color-mix(in srgb,var(--cyan) 12%,transparent), transparent 70%), radial-gradient(600px 400px at 50% 110%, rgba(167,139,250,.07), transparent 70%); }
+body::after { content:''; position:fixed; inset:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 20%, transparent 70%); mask-image:radial-gradient(ellipse at center, #000 20%, transparent 70%); }
+.login { position:relative; z-index:1; width:100%; max-width:420px; padding:clamp(28px,5vw,40px); border-radius:24px; background:rgba(10,16,20,.75); border:1px solid var(--line2);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:0 40px 80px rgba(0,0,0,.5); }
+.login::before { content:''; position:absolute; left:50%; top:-1px; width:50%; height:1px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,var(--cyan),transparent); }
+.brand { display:flex; align-items:center; gap:12px; margin-bottom:30px; }
+.brand img { width:48px; height:48px; object-fit:contain; }
+.brand b { display:block; font:400 24px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.04em; } .brand b span { color:var(--cyan); }
+.brand small { display:block; margin-top:4px; font:400 9px 'Space Mono',monospace; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); }
+.label { display:inline-flex; align-items:center; gap:10px; font:400 10px/1 'Space Mono',monospace; letter-spacing:.24em; text-transform:uppercase; color:var(--cyan); }
+.label::before { content:''; width:22px; height:1px; background:currentColor; }
+h1 { margin:12px 0 4px; font:400 46px/.95 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; }
+.sub { margin:0 0 28px; color:var(--muted); font-size:13px; }
+.field { display:block; margin-bottom:16px; }
+.field > span { display:block; margin:0 0 7px 2px; font:400 10px 'Space Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+.pw { position:relative; }
+.inp { width:100%; height:50px; padding:0 16px; border-radius:12px; background:rgba(0,0,0,.4); border:1px solid var(--line2); color:var(--text); font:inherit; outline:none; transition:border-color .2s, box-shadow .2s; }
+.inp:focus { border-color:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 15%,transparent); }
+.pw .inp { padding-right:52px; }
+.eye { position:absolute; right:6px; top:6px; width:38px; height:38px; border:0; border-radius:9px; background:none; color:var(--dim); cursor:pointer; font-size:15px; }
+.eye:hover { color:var(--text); background:rgba(255,255,255,.05); }
+.err { min-height:20px; margin:4px 2px 10px; font-size:12px; color:var(--red); }
+.btn { width:100%; height:52px; border:0; border-radius:12px; background:var(--cyan); color:#04080a; cursor:pointer; font:800 13px 'Syne',system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase;
+  display:flex; align-items:center; justify-content:center; gap:10px; transition:filter .2s, transform .15s; box-shadow:0 12px 30px color-mix(in srgb,var(--cyan) 25%,transparent); }
+.btn:hover { filter:brightness(1.1); } .btn:active { transform:scale(.98); } .btn:disabled { opacity:.6; pointer-events:none; }
+.btn i { display:none; width:16px; height:16px; border-radius:50%; border:2px solid rgba(4,8,10,.3); border-top-color:#04080a; animation:spin .8s linear infinite; }
+.btn.loading i { display:block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.back { display:block; margin-top:24px; text-align:center; font:400 10px 'Space Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); text-decoration:none; }
+.back:hover { color:var(--cyan); }
+</style>
 </head>
-
-<body class="min-h-screen flex items-center justify-center p-6">
-
-    <div class="login-card w-full max-w-md p-10 rounded-3xl shadow-2xl">
-        <div class="text-center mb-10">
-            <h1 class="text-3xl font-bold text-cyan-400 tracking-tighter italic">ADMIN LOGIN</h1>
-            <p class="text-neutral-500 text-xs mt-2 uppercase tracking-widest">Authorized Personnel Only</p>
-        </div>
-
-        <form id="loginForm" class="space-y-6">
-            <div>
-                <label class="block text-xs font-bold text-neutral-400 uppercase tracking-widest mb-2">Email
-                    Address</label>
-                <input type="email" id="email" required
-                    class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-neutral-400 uppercase tracking-widest mb-2">Password</label>
-                <input type="password" id="password" required
-                    class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition">
-            </div>
-
-            <button type="submit"
-                class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-xl transition shadow-lg shadow-cyan-900/20 uppercase tracking-widest mt-4">
-                Sign In
-            </button>
-        </form>
-
-        <div class="mt-8 text-center">
-            <a href="index.html" class="text-neutral-600 hover:text-neutral-400 text-xs transition">← Back to Public
-                Website</a>
-        </div>
+<body>
+<div class="login">
+    <div class="brand">
+        <img src="../images/logo/admin-logo.gif" alt="TDLiD">
+        <span><b>TDLiD <span>Admin</span></b><small>Control Center</small></span>
     </div>
+    <div class="label">Authorized Personnel Only</div>
+    <h1>Admin Login</h1>
+    <p class="sub">Sign in with your administrator account.</p>
 
-    <script>
-        // 1. Firebase 설정 (index.html에서 사용하신 설정을 그대로 복사하세요)
-        const firebaseConfig = {
-            apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
-            authDomain: "tdlid-107669.firebaseapp.com",
-            databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
-            projectId: "tdlid-107669",
-            storageBucket: "tdlid-107669.firebasestorage.app",
-            messagingSenderId: "604782345004",
-            appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
-        };
+    <form id="loginForm" novalidate>
+        <label class="field"><span>Email Address</span>
+            <input type="email" id="email" class="inp" required autocomplete="username" autofocus>
+        </label>
+        <label class="field"><span>Password</span>
+            <div class="pw">
+                <input type="password" id="password" class="inp" required autocomplete="current-password">
+                <button type="button" class="eye" id="eyeBtn" aria-label="Show password">👁</button>
+            </div>
+        </label>
+        <div class="err" id="loginErr" role="alert"></div>
+        <button type="submit" class="btn" id="loginBtn"><i></i><span>Sign In</span></button>
+    </form>
 
-        // Initialize Firebase
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
+    <a href="../index.html" class="back">← Back to Public Website</a>
+</div>
 
-        // 2. 로그인 이벤트 처리
-        document.getElementById('loginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
+        authDomain: "tdlid-107669.firebaseapp.com",
+        databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
+        projectId: "tdlid-107669",
+        storageBucket: "tdlid-107669.firebasestorage.app",
+        messagingSenderId: "604782345004",
+        appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
 
-            auth.signInWithEmailAndPassword(email, password)
-                .then((userCredential) => {
-                    // 로그인 성공 시 어드민 메인 페이지로 이동
-                    window.location.href = "admin.html";
-                })
-                .catch((error) => {
-                    console.error("Login Error:", error.code);
-                    alert("Invalid email or password.");
-                });
-        });
+    const btn = document.getElementById('loginBtn'), err = document.getElementById('loginErr');
+    document.getElementById('eyeBtn').onclick = () => {
+        const p = document.getElementById('password');
+        p.type = p.type === 'password' ? 'text' : 'password';
+    };
 
-        // 이미 로그인된 사용자인지 확인
-        auth.onAuthStateChanged((user) => {
-            if (user) window.location.href = "admin.html";
-        });
-    </script>
+    // 로그인 이벤트 처리 — 원본 로직 동일 (실패 시 alert 대신 화면에 표시)
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        if (!email || !password) { err.textContent = 'Please enter your email and password.'; return; }
+        err.textContent = '';
+        btn.disabled = true; btn.classList.add('loading');
+
+        auth.signInWithEmailAndPassword(email, password)
+            .then(() => { window.location.href = "admin.html"; })
+            .catch((error) => {
+                console.error("Login Error:", error.code);
+                err.textContent = error.code === 'auth/too-many-requests'
+                    ? 'Too many attempts. Please try again later.'
+                    : 'Invalid email or password.';
+                btn.disabled = false; btn.classList.remove('loading');
+            });
+    });
+
+    // 이미 로그인된 사용자 → 바로 관리자 메인
+    auth.onAuthStateChanged((user) => { if (user) window.location.href = "admin.html"; });
+</script>
 </body>
-
 </html>

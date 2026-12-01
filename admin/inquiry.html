@@ -1,329 +1,373 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TDLiD Admin - Customer Inquiries</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>TDLiD Admin - Customer Inquiries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono&family=Syne:wght@600;700;800&display=swap">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<style>
+:root { --bg:#04080a; --panel:rgba(255,255,255,.025); --panel2:rgba(255,255,255,.05); --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --text:#e8eef3; --muted:#9aa7b6; --dim:#5b6b7c; --cyan:#22d3ee; --amber:#f5b14c; --red:#f87171; --green:#34d399; --violet:#a78bfa; --r:18px; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:14px/1.6 'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(900px 520px at 88% -12%, color-mix(in srgb,var(--cyan) 8%,transparent), transparent 70%), radial-gradient(700px 420px at -12% 112%, rgba(167,139,250,.05), transparent 70%); }
+button, input, select, textarea { font:inherit; color:inherit; }
+.hidden { display:none !important; }
+.mono { font-family:'Space Mono',ui-monospace,monospace; }
+.label { display:inline-flex; align-items:center; gap:10px; font:400 10px/1 'Space Mono',ui-monospace,monospace; letter-spacing:.24em; text-transform:uppercase; color:var(--cyan); }
+.label::before { content:''; width:22px; height:1px; background:currentColor; }
 
-    <style>
-        body {
-            background-color: #020617;
-            color: #e5e7eb;
-            font-family: 'Pretendard', sans-serif;
-        }
+#authOverlay { position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; }
+#authOverlay i { width:34px; height:34px; border-radius:50%; border:2px solid var(--line2); border-top-color:var(--cyan); animation:adSpin .8s linear infinite; }
+#authOverlay p { margin:0; font:400 10px 'Space Mono',monospace; letter-spacing:.3em; color:var(--muted); text-transform:uppercase; }
+@keyframes adSpin { to { transform:rotate(360deg); } }
 
-        .unread-row {
-            background-color: rgba(251, 191, 36, 0.03);
-        }
+.ad-main { position:relative; z-index:1; max-width:1320px; margin:0 auto; padding:clamp(22px,4vw,44px) clamp(16px,3vw,36px) 48px; }
+.ad-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:clamp(20px,3vw,32px); }
+.ad-head h1 { margin:12px 0 0; font:400 clamp(36px,4.6vw,54px)/.95 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; }
+.ad-head h1 em { font-style:normal; color:var(--cyan); }
+.ad-head p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+.ad-head-r { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grid { display:grid; gap:16px; }
+.g-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.g-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.g-side { grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; }
+.g-side-r { grid-template-columns:minmax(0,4fr) minmax(0,8fr); align-items:start; }
+.sticky { position:sticky; top:84px; }
+@media (max-width:1100px) { .g-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:900px) { .g-2, .g-side, .g-side-r { grid-template-columns:minmax(0,1fr); } .sticky { position:static; } }
+@media (max-width:480px) { .stat { padding:14px; gap:10px; } .stat-ic { width:36px; height:36px; font-size:16px; } .stat .go { display:none; } .stat-v { font-size:28px; } }
 
-        #detailModal {
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:clamp(18px,2.2vw,26px); min-width:0; }
+.card.flush { padding:0; overflow:hidden; }
+.card.flush .card-h { padding:20px clamp(18px,2.2vw,26px) 0; }
+.card-h { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.card-h h3 { margin:0; display:flex; align-items:center; gap:10px; font:700 13px 'Syne',system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+.card-h h3 i { width:7px; height:7px; border-radius:50%; background:var(--c,var(--cyan)); box-shadow:0 0 10px var(--c,var(--cyan)); }
+.meta { font:400 10px 'Space Mono',monospace; letter-spacing:.14em; color:var(--dim); text-transform:uppercase; }
+.hint { margin:8px 2px 0; font-size:12px; color:var(--dim); line-height:1.6; }
+.stack { display:grid; gap:14px; }
 
-        #authOverlay {
-            position: fixed;
-            inset: 0;
-            background: #020617;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+.field { display:block; }
+.field > span { display:flex; justify-content:space-between; gap:8px; margin:0 0 7px 2px; font:400 10px 'Space Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+.inp { width:100%; background:rgba(0,0,0,.35); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; outline:none; color:var(--text); transition:border-color .2s, box-shadow .2s; }
+.inp:focus { border-color:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 15%,transparent); }
+.inp::placeholder { color:#3d4a57; }
+textarea.inp { resize:vertical; min-height:110px; line-height:1.65; }
+select.inp { appearance:none; cursor:pointer; padding-right:36px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa7b6' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+select.inp option { background:#0a1014; }
 
-        /* 사이드바 관련 공통 스타일 */
-        .sidebar-item {
-            transition: all 0.2s;
-            border-radius: 12px;
-        }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:12px; border:1px solid var(--line2); background:var(--panel2);
+  font:700 12px 'Syne',system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap; text-decoration:none; color:var(--text); transition:background .2s, border-color .2s, color .2s, transform .15s, filter .2s; }
+.btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.btn:active { transform:scale(.98); }
+.btn:disabled { opacity:.5; pointer-events:none; }
+.btn-p { background:var(--cyan); border-color:var(--cyan); color:#04080a; }
+.btn-p:hover { color:#04080a; filter:brightness(1.1); }
+.btn-g { background:transparent; }
+.btn-d { color:var(--red); border-color:color-mix(in srgb,var(--red) 35%,transparent); background:color-mix(in srgb,var(--red) 8%,transparent); }
+.btn-d:hover { background:var(--red); border-color:var(--red); color:#04080a; }
+.btn-sm { height:32px; padding:0 12px; font-size:10px; border-radius:9px; }
+.btn-w { width:100%; }
+.lnk { background:none; border:0; padding:4px 6px; cursor:pointer; font:700 10px 'Syne',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.lnk:hover { color:var(--cyan); } .lnk.del:hover { color:var(--red); }
 
-        .sidebar-item:hover,
-        .sidebar-item.active {
-            background: rgba(34, 211, 238, 0.1);
-            color: #22d3ee;
-        }
+.badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; border:1px solid color-mix(in srgb,currentColor 35%,transparent); background:color-mix(in srgb,currentColor 8%,transparent);
+  font:400 9px 'Space Mono',monospace; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
+.badge.c { color:var(--cyan); } .badge.a { color:var(--amber); } .badge.r { color:var(--red); } .badge.g { color:var(--green); } .badge.m { color:var(--dim); } .badge.v { color:var(--violet); }
+.dot { width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
+.dot.live { animation:adPulse 1.8s infinite; }
+@keyframes adPulse { 0% { box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent); } 70%,100% { box-shadow:0 0 0 7px transparent; } }
 
-        /* 스크롤바 커스텀 */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { height:30px; padding:0 12px; border-radius:99px; border:1px solid var(--line2); background:transparent; cursor:pointer; color:var(--muted); font:400 10px 'Space Mono',monospace; letter-spacing:.12em; text-transform:uppercase; transition:all .2s; }
+.chip:hover { color:var(--text); }
+.chip.on { background:var(--cyan); border-color:var(--cyan); color:#04080a; }
 
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
+.tbl-wrap { overflow-x:auto; }
+.tbl { width:100%; border-collapse:collapse; min-width:600px; }
+.tbl th { padding:14px clamp(14px,1.6vw,22px); text-align:left; font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); border-bottom:1px solid var(--line); white-space:nowrap; font-weight:400; }
+.tbl td { padding:14px clamp(14px,1.6vw,22px); border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle; }
+.tbl tbody tr { transition:background .15s; }
+.tbl tbody tr:hover { background:rgba(255,255,255,.025); }
+.tbl tbody tr:last-child td { border-bottom:0; }
+.tbl tr.click { cursor:pointer; }
+.tbl tr.unread { background:color-mix(in srgb,var(--amber) 4%,transparent); }
+.tbl .r { text-align:right; } .tbl .ctr { text-align:center; }
+.t-main { font-weight:700; color:var(--text); }
+.t-sub { margin-top:3px; font:400 10px 'Space Mono',monospace; color:var(--dim); letter-spacing:.04em; word-break:break-all; }
+.empty { padding:56px 16px; text-align:center; color:var(--dim); font:400 10px 'Space Mono',monospace; letter-spacing:.2em; text-transform:uppercase; }
 
-        ::-webkit-scrollbar-thumb {
-            background: #1e293b;
-            border-radius: 10px;
-        }
-    </style>
+.stat { display:flex; align-items:center; gap:14px; padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; min-width:0; transition:border-color .2s, transform .2s; }
+.stat:hover { border-color:color-mix(in srgb,var(--c,var(--cyan)) 55%,transparent); transform:translateY(-2px); }
+.stat-ic { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; background:color-mix(in srgb,var(--c,var(--cyan)) 10%,transparent); }
+.stat-k { font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
+.stat-v { margin:4px 0 0; font:400 34px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; color:var(--text); font-weight:400; }
+.stat .go { margin-left:auto; color:var(--dim); transition:color .2s, transform .2s; }
+.stat:hover .go { color:var(--c,var(--cyan)); transform:translateX(3px); }
+
+.modal { position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,4,6,.78); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); transition:opacity .25s, visibility .25s; }
+.modal.invisible { visibility:hidden; } .modal.opacity-0 { opacity:0; }
+.modal-box { width:100%; max-width:680px; max-height:calc(100svh - 32px); display:flex; flex-direction:column; background:#0a1014; border:1px solid var(--line2); border-radius:22px; box-shadow:0 40px 80px rgba(0,0,0,.6); overflow:hidden; transition:transform .3s cubic-bezier(.16,1,.3,1); }
+.modal.opacity-0 .modal-box { transform:translateY(12px) scale(.98); }
+.modal-h { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 24px; border-bottom:1px solid var(--line); }
+.modal-h h2 { margin:8px 0 0; font:400 30px/1 'Bebas Neue',Impact,sans-serif; letter-spacing:.02em; word-break:break-word; }
+.modal-b { padding:22px 24px; overflow-y:auto; }
+.modal-f { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; padding:16px 24px; border-top:1px solid var(--line); background:rgba(255,255,255,.015); }
+.x { width:36px; height:36px; border-radius:50%; border:1px solid var(--line2); background:transparent; cursor:pointer; color:var(--muted); flex-shrink:0; font-size:14px; }
+.x:hover { color:var(--text); border-color:var(--text); }
+.kv { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; }
+.kv .k { font:400 9px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); margin-bottom:5px; }
+.kv .v { font-weight:700; word-break:break-word; }
+.msg { margin-top:20px; padding:18px 20px; border-radius:14px; background:rgba(0,0,0,.35); border:1px solid var(--line); white-space:pre-wrap; line-height:1.75; color:#cbd4dd; word-break:break-word; }
+
+.ad-foot { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); text-align:center; font:400 9px 'Space Mono',monospace; letter-spacing:.24em; text-transform:uppercase; color:#3d4a57; }
+::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:#1a242c; border-radius:8px; }
+@media (max-width:640px) {
+  .tbl { min-width:0; } .tbl thead { display:none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display:block; width:100%; }
+  .tbl tbody tr { padding:14px 18px; border-bottom:1px solid var(--line); }
+  .tbl td { padding:3px 0; border:0 !important; text-align:left !important; }
+  .tbl td.empty { padding:40px 0; text-align:center !important; }
+  .card-h input[type=search] { max-width:none !important; width:100%; }
+}
+@media (max-width:640px) { .modal-h, .modal-b, .modal-f { padding-left:18px; padding-right:18px; } .kv { grid-template-columns:minmax(0,1fr); } .ad-head-r { width:100%; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
 </head>
+<body>
+<div id="authOverlay"><i></i><p>Authorizing…</p></div>
+<div id="sidebar-target"></div>
 
-<body class="min-h-screen bg-[#020617]">
-    <div id="authOverlay">
-        <p class="text-cyan-400 font-bold tracking-widest animate-pulse">AUTHORIZING...</p>
-    </div>
-
-    <div id="sidebar-target"></div>
-
-    <main class="w-full">
-        <div class="max-w-[1600px] mx-auto p-8 space-y-8">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                    <span class="w-1 h-5 bg-cyan-500 rounded-full"></span>
-                    Customer Inquiries
-                </h2>
-                <span id="unreadCount"
-                    class="bg-amber-500/10 text-amber-500 text-[10px] px-3 py-1 rounded-full border border-amber-500/20 font-black tracking-widest">0
-                    NEW</span>
-            </div>
-
-            <div class="bg-neutral-900/40 rounded-3xl border border-white/5 overflow-hidden shadow-2xl">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left">
-                        <thead
-                            class="bg-black/20 text-neutral-500 text-[10px] uppercase tracking-widest border-b border-white/5">
-                            <tr>
-                                <th class="p-5 font-bold">Current Status</th>
-                                <th class="p-5 font-bold">Submission Info</th>
-                                <th class="p-5 font-bold">Product / Email</th>
-                                <th class="p-5 text-right font-bold">Management</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inquiryTableBody" class="divide-y divide-white/5 text-sm">
-                            <tr>
-                                <td colspan="4" class="p-20 text-center text-neutral-600 animate-pulse italic">
-                                    Connecting to secure database...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<main class="ad-main">
+    <header class="ad-head">
+        <div>
+            <div class="label">Customer Relations</div>
+            <h1>Customer <em>Inquiries</em></h1>
+            <p>Messages submitted from the Contact page.</p>
         </div>
-    </main>
+        <div class="ad-head-r">
+            <span id="unreadCount" class="badge a"><span class="dot live"></span>0 NEW</span>
+        </div>
+    </header>
 
-    <div id="detailModal"
-        class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center invisible opacity-0 p-4">
-        <div
-            class="bg-slate-900 border border-white/10 w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl transition-all scale-95 duration-300">
-            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-                <h3 class="text-xl font-bold text-cyan-400 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-cyan-500 rounded-full animate-pulse"></span>
-                    Inquiry Details
-                </h3>
-                <button onclick="closeModal()"
-                    class="w-8 h-8 flex items-center justify-center rounded-full bg-white/5 text-neutral-400 hover:text-white transition">✕</button>
+    <section class="card flush">
+        <div class="card-h">
+            <div class="chips" id="inqFilter">
+                <button class="chip on" data-f="all">All</button>
+                <button class="chip" data-f="new">New</button>
+                <button class="chip" data-f="processing">In Progress</button>
+                <button class="chip" data-f="done">Completed</button>
             </div>
+            <input type="search" id="inqSearch" class="inp" placeholder="Search company, email, product…" style="height:38px;max-width:280px">
+        </div>
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead><tr><th>Status</th><th>Submission</th><th>Product / Email</th><th class="r">Manage</th></tr></thead>
+                <tbody id="inquiryTableBody"><tr><td colspan="4" class="empty">Connecting to secure database…</td></tr></tbody>
+            </table>
+        </div>
+    </section>
 
-            <div class="p-8 space-y-6 max-h-[65vh] overflow-y-auto">
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="space-y-1">
-                        <p class="text-[10px] text-neutral-500 uppercase font-black tracking-widest">Company / Name</p>
-                        <p id="modalName" class="text-lg text-white font-bold">-</p>
-                    </div>
-                    <div class="space-y-1 text-right">
-                        <p class="text-[10px] text-neutral-500 uppercase font-black tracking-widest">Processing Status
-                        </p>
-                        <select id="modalStatus"
-                            class="bg-black border border-white/10 text-amber-400 rounded-lg px-3 py-1.5 text-xs outline-none focus:border-cyan-500 transition">
-                            <option value="false">NEW ARRIVAL</option>
-                            <option value="processing">IN PROGRESS</option>
-                            <option value="true">COMPLETED</option>
-                        </select>
-                    </div>
-                    <div class="space-y-1">
-                        <p class="text-[10px] text-neutral-500 uppercase font-black tracking-widest">Email Address</p>
-                        <p id="modalEmail" class="text-cyan-400 font-medium">-</p>
-                    </div>
-                    <div class="space-y-1 text-right">
-                        <p class="text-[10px] text-neutral-500 uppercase font-black tracking-widest">Interested Product
-                        </p>
-                        <p id="modalCompany" class="text-white font-bold">-</p>
-                    </div>
-                </div>
+    <footer class="ad-foot">TDL Energy Indonesia · Admin Console</footer>
+</main>
 
-                <div class="bg-black/40 p-6 rounded-2xl border border-white/5">
-                    <p class="text-[10px] text-neutral-600 uppercase font-black tracking-widest mb-3">Customer Message
-                    </p>
-                    <div id="modalMessage" class="text-neutral-300 leading-relaxed whitespace-pre-wrap italic text-sm">
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <p class="text-[10px] text-neutral-500 uppercase font-black tracking-widest">Internal Admin Memo</p>
-                    <textarea id="modalMemo"
-                        class="w-full bg-black/60 border border-white/10 rounded-2xl p-4 text-sm text-neutral-300 outline-none h-28 focus:border-cyan-500/50 transition"
-                        placeholder="Write internal notes here..."></textarea>
+<div id="detailModal" class="modal invisible opacity-0" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box scale-95">
+        <div class="modal-h">
+            <div style="min-width:0">
+                <div class="label">Inquiry Details</div>
+                <h2 id="modalName">-</h2>
+            </div>
+            <button onclick="closeModal()" class="x" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-b">
+            <div class="kv">
+                <div><div class="k">Email Address</div><div class="v"><a id="modalEmail" href="#" style="color:var(--cyan);text-decoration:none">-</a></div></div>
+                <div><div class="k">Interested Product</div><div class="v" id="modalCompany">-</div></div>
+                <div><div class="k">Submitted</div><div class="v mono" id="modalDate" style="font-weight:400;font-size:12px">-</div></div>
+                <div><div class="k">Processing Status</div>
+                    <select id="modalStatus" class="inp" style="height:40px;padding-top:0;padding-bottom:0">
+                        <option value="false">New Arrival</option>
+                        <option value="processing">In Progress</option>
+                        <option value="true">Completed</option>
+                    </select>
                 </div>
             </div>
-
-            <div class="p-6 bg-white/[0.02] border-t border-white/5 flex gap-3">
-                <button onclick="updateInquiry()"
-                    class="flex-grow bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-2xl transition uppercase tracking-widest text-xs shadow-lg shadow-cyan-900/20">Save
-                    Operational Changes</button>
-                <button onclick="closeModal()"
-                    class="px-8 bg-neutral-800 text-neutral-400 font-bold py-4 rounded-2xl hover:bg-neutral-700 transition uppercase tracking-widest text-xs">Cancel</button>
-            </div>
+            <div class="k" style="margin-top:22px;font:400 9px 'Space Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)">Customer Message</div>
+            <div id="modalMessage" class="msg" style="margin-top:8px"></div>
+            <label class="field" style="margin-top:20px"><span>Internal Admin Memo</span>
+                <textarea id="modalMemo" class="inp" placeholder="Write internal notes here…" style="min-height:100px"></textarea>
+            </label>
+        </div>
+        <div class="modal-f">
+            <a id="modalReply" href="#" class="btn btn-g btn-sm">✉ Reply by Email</a>
+            <span style="flex:1"></span>
+            <button onclick="closeModal()" class="btn btn-g btn-sm">Cancel</button>
+            <button onclick="updateInquiry()" class="btn btn-p btn-sm">Save Changes</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
-            authDomain: "tdlid-107669.firebaseapp.com",
-            databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
-            projectId: "tdlid-107669",
-            storageBucket: "tdlid-107669.firebasestorage.app",
-            messagingSenderId: "604782345004",
-            appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
-        };
+<script>
+const PAGE = 'inquiry.html';
+const firebaseConfig = {
+    apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
+    authDomain: "tdlid-107669.firebaseapp.com",
+    databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
+    projectId: "tdlid-107669",
+    storageBucket: "tdlid-107669.firebasestorage.app",
+    messagingSenderId: "604782345004",
+    appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const auth = firebase.auth();
-        let currentInquiryKey = null;
+const database = firebase.database();
+const auth = firebase.auth();
+// HTML escape — DB 값(문의 폼 등 외부 입력)을 화면에 넣을 때 사용 (XSS 방지)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        async function includeSidebar() {
-            try {
-                const response = await fetch('sidebar.html');
-                const html = await response.text();
-                document.getElementById('sidebar-target').innerHTML = html;
-
-                const currentPage = window.location.pathname.split("/").pop() || 'admin.html';
-                const navItems = document.querySelectorAll('.sidebar-item');
-                navItems.forEach(item => {
-                    if (item.getAttribute('data-nav') === currentPage) {
-                        item.classList.add('active');
-                        item.classList.remove('text-neutral-400');
-                    }
-                });
-            } catch (error) {
-                console.error('Sidebar load failed:', error);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', includeSidebar);
-
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                document.getElementById('authOverlay').style.display = 'none';
-                startInquiryLoad();
-            } else {
-                window.location.href = "login.html";
-            }
+async function includeSidebar() {
+    try {
+        const response = await fetch('sidebar.html');
+        document.getElementById('sidebar-target').innerHTML = await response.text();
+        const currentPage = window.location.pathname.split("/").pop() || 'admin.html';
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            const nav = item.getAttribute('data-nav');
+            if (nav === currentPage || nav === PAGE || nav + '' === currentPage + '.html') item.classList.add('active');
         });
-
-        function startInquiryLoad() {
-            database.ref('messages').on('value', (snapshot) => {
-                const tbody = document.getElementById('inquiryTableBody');
-                if (!tbody) return;
-
-                tbody.innerHTML = '';
-                let unread = 0;
-                let items = [];
-
-                if (!snapshot.exists()) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="p-20 text-center text-neutral-600 italic">No inquiries found in database.</td></tr>';
-                    return;
-                }
-
-                snapshot.forEach(c => {
-                    const d = c.val();
-                    if (d.read === false || d.read === undefined) unread++;
-                    items.push({ key: c.key, ...d });
-                });
-
-                document.getElementById('unreadCount').innerText = unread + " NEW";
-
-                items.reverse().forEach(item => {
-                    const isRead = item.read === true || item.read === "true";
-                    const isProcessing = item.read === "processing";
-
-                    let statusHtml = `<div class="flex items-center gap-2 text-amber-500 font-black text-[10px]"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping"></span>NEW</div>`;
-                    if (isProcessing) statusHtml = `<div class="text-cyan-400 font-black italic text-[10px]">● PROCESSING</div>`;
-                    else if (isRead) statusHtml = `<div class="text-neutral-600 font-bold text-[10px]">COMPLETED</div>`;
-
-                    const row = document.createElement('tr');
-                    row.className = `hover:bg-white/[0.03] transition border-b border-white/5 cursor-pointer ${(!isRead && !isProcessing) ? 'unread-row' : ''}`;
-                    row.onclick = () => openModal(item);
-                    row.innerHTML = `
-                        <td class="p-5">${statusHtml}</td>
-                        <td class="p-5">
-                            <div class="text-white font-bold tracking-tight">${item.company || 'N/A'}</div>
-                            <div class="text-[10px] text-neutral-500 font-mono mt-1">${item.date || '-'}</div>
-                        </td>
-                        <td class="p-5">
-                            <div class="text-cyan-400 font-bold text-xs bg-cyan-400/5 px-2 py-1 rounded inline-block mb-1">${item.product || '-'}</div>
-                            <div class="text-neutral-500 text-[11px] italic block">${item.email || ''}</div>
-                        </td>
-                        <td class="p-5 text-right" onclick="event.stopPropagation()">
-                            <button onclick="deleteMsg('${item.key}')" class="text-neutral-700 hover:text-red-500 text-[10px] font-black uppercase transition-colors">Delete</button>
-                        </td>`;
-                    tbody.appendChild(row);
-                });
-            });
-        }
-
-        async function updateInquiry() {
-            if (!currentInquiryKey) return;
-            const status = document.getElementById('modalStatus').value;
-            const memo = document.getElementById('modalMemo').value;
-            let valToSave = status === "true" ? true : (status === "false" ? false : status);
-
-            try {
-                await database.ref('messages/' + currentInquiryKey).update({
-                    read: valToSave,
-                    adminMemo: memo
-                });
-                closeModal();
-            } catch (e) { alert("Error: " + e.message); }
-        }
-
-        function deleteMsg(key) {
-            if (confirm("Permanently delete this inquiry?")) {
-                database.ref('messages/' + key).remove();
-            }
-        }
-
-        function openModal(item) {
-            currentInquiryKey = item.key;
-            document.getElementById('modalName').innerText = item.company || 'N/A';
-            document.getElementById('modalEmail').innerText = item.email || '-';
-            document.getElementById('modalCompany').innerText = item.product || '-';
-            document.getElementById('modalMessage').innerText = item.details || '';
-            document.getElementById('modalStatus').value = (item.read === true || item.read === "true") ? "true" : (item.read === "processing" ? "processing" : "false");
-            document.getElementById('modalMemo').value = item.adminMemo || '';
-
-            const modal = document.getElementById('detailModal');
-            modal.classList.remove('invisible', 'opacity-0');
-            modal.querySelector('div').classList.remove('scale-95');
-            modal.querySelector('div').classList.add('scale-100');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('detailModal');
-            modal.querySelector('div').classList.remove('scale-100');
-            modal.querySelector('div').classList.add('scale-95');
-            modal.classList.add('invisible', 'opacity-0');
-        }
+    } catch (error) { console.error('Sidebar error:', error); }
+}
+document.addEventListener('DOMContentLoaded', includeSidebar);
 
 function logout() {
     if (confirm("Do you want to log out?")) {
-        auth.signOut().then(() => { 
-            window.location.href = "login.html"; 
-        }).catch((error) => {
-            console.error("Logout Error:", error);
-        });
+        auth.signOut().then(() => { window.location.href = "login.html"; })
+            .catch((error) => { console.error("Logout Error:", error); });
     }
 }
 
-    </script>
-</body>
 
+let currentInquiryKey = null;
+let inqItems = [], inqFilter = 'all';
+
+auth.onAuthStateChanged((user) => {
+    if (user) {
+        document.getElementById('authOverlay').style.display = 'none';
+        startInquiryLoad();
+    } else {
+        window.location.href = "login.html";
+    }
+});
+
+document.getElementById('inqFilter').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    inqFilter = b.dataset.f;
+    document.querySelectorAll('#inqFilter .chip').forEach(c => c.classList.toggle('on', c === b));
+    renderInquiries();
+});
+document.getElementById('inqSearch').addEventListener('input', renderInquiries);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+const stateOf = item => (item.read === true || item.read === "true") ? 'done' : (item.read === "processing" ? 'processing' : 'new');
+
+function startInquiryLoad() {
+    database.ref('messages').on('value', (snapshot) => {
+        inqItems = [];
+        let unread = 0;
+        snapshot.forEach(c => {
+            const d = c.val();
+            if (d.read === false || d.read === undefined) unread++;
+            inqItems.push({ key: c.key, ...d });
+        });
+        inqItems.reverse();
+        document.getElementById('unreadCount').innerHTML = `<span class="dot${unread ? ' live' : ''}"></span>${unread} NEW`;
+        renderInquiries();
+    });
+}
+
+function renderInquiries() {
+    const tbody = document.getElementById('inquiryTableBody');
+    if (!tbody) return;
+    if (!inqItems.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">No inquiries found in database.</td></tr>';
+        return;
+    }
+    const q = document.getElementById('inqSearch').value.trim().toLowerCase();
+    const list = inqItems.filter(it => (inqFilter === 'all' || stateOf(it) === inqFilter) &&
+        (!q || [it.company, it.email, it.product, it.details].join(' ').toLowerCase().includes(q)));
+
+    tbody.innerHTML = '';
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">No matching inquiries.</td></tr>'; return; }
+
+    list.forEach(item => {
+        const st = stateOf(item);
+        const statusHtml = st === 'processing' ? '<span class="badge c"><span class="dot"></span>Processing</span>'
+            : st === 'done' ? '<span class="badge m">Completed</span>'
+            : '<span class="badge a"><span class="dot live"></span>New</span>';
+        const row = document.createElement('tr');
+        row.className = `click ${st === 'new' ? 'unread' : ''}`;
+        row.onclick = () => openModal(item);
+        row.innerHTML = `
+            <td>${statusHtml}</td>
+            <td><div class="t-main">${esc(item.company || 'N/A')}</div><div class="t-sub">${esc(item.date || '-')}</div></td>
+            <td><span class="badge c" style="text-transform:none;letter-spacing:.04em">${esc(item.product || '-')}</span><div class="t-sub">${esc(item.email || '')}</div></td>
+            <td class="r" onclick="event.stopPropagation()"><button onclick="deleteMsg('${esc(item.key)}')" class="lnk del">Delete</button></td>`;
+        tbody.appendChild(row);
+    });
+}
+
+async function updateInquiry() {
+    if (!currentInquiryKey) return;
+    const status = document.getElementById('modalStatus').value;
+    const memo = document.getElementById('modalMemo').value;
+    let valToSave = status === "true" ? true : (status === "false" ? false : status);
+    try {
+        await database.ref('messages/' + currentInquiryKey).update({ read: valToSave, adminMemo: memo });
+        closeModal();
+    } catch (e) { alert("Error: " + e.message); }
+}
+
+function deleteMsg(key) {
+    if (confirm("Permanently delete this inquiry?")) {
+        database.ref('messages/' + key).remove();
+    }
+}
+
+function openModal(item) {
+    currentInquiryKey = item.key;
+    const email = item.email || '';
+    document.getElementById('modalName').innerText = item.company || 'N/A';
+    const em = document.getElementById('modalEmail');
+    em.innerText = email || '-';
+    em.href = email ? 'mailto:' + encodeURIComponent(email).replace(/%40/g, '@') : '#';
+    document.getElementById('modalReply').href = email
+        ? 'mailto:' + encodeURIComponent(email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Re: Inquiry to TDL Energy Indonesia' + (item.product ? ' — ' + item.product : ''))
+        : '#';
+    document.getElementById('modalCompany').innerText = item.product || '-';
+    document.getElementById('modalDate').innerText = item.date || '-';
+    document.getElementById('modalMessage').innerText = item.details || '';
+    document.getElementById('modalStatus').value = stateOf(item) === 'done' ? "true" : (stateOf(item) === 'processing' ? "processing" : "false");
+    document.getElementById('modalMemo').value = item.adminMemo || '';
+
+    const modal = document.getElementById('detailModal');
+    modal.classList.remove('invisible', 'opacity-0');
+}
+
+function closeModal() {
+    const modal = document.getElementById('detailModal');
+    modal.classList.add('invisible', 'opacity-0');
+}
+
+</script>
+</body>
 </html>
