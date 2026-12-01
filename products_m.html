@@ -1,420 +1,321 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>Products | TDL Energy Indonesia</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#04080a">
     <meta name="description" content="TDLiD - High-density lithium battery packs for electric motorcycles.">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ════ DAY THEME — same tokens as the PC pages ════ -->
+    <script>
+        (function(){
+            var d = new Date().getDay();
+            var map = {0:7,1:1,2:2,3:3,4:4,5:5,6:6};
+            var forced = parseInt(new URLSearchParams(location.search).get('day'), 10);
+            document.documentElement.setAttribute('data-day', (forced >= 1 && forced <= 7) ? forced : map[d]);
+        })();
+    </script>
+
+    <!-- Tailwind only serves header_m / footer_m → deferred so it never blocks first paint -->
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <link rel="stylesheet" href="css/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" as="image" href="images/products/image-1.webp" fetchpriority="high">
 
     <style>
-        body {
-            -webkit-user-select: none;
-            user-select: none;
-            overflow-x: hidden;
-        }
+    /* ═══════════════════════════════════════════════════════════
+       TDLiD — PRODUCTS (Deck Viewer Edition, Mobile / Tablet)
+       Same chapters as products.html. Swipe the slide, tap to open
+       full screen, chapter chips + chapter thumbnails. Fits one
+       screen. Original behaviour kept: 3.5 s auto-advance, prev/next,
+       swipe, popup, catalog links.
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+        --bg: #04080a; --cyan: #22d3ee; --glow: rgba(34,211,238,.22);
+        --chrome: #e8eef3; --text: #9aa7b6; --dim: #5b6b7c; --line: rgba(255,255,255,.08);
+        --f-imp: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; --f-ui: 'Syne', system-ui, sans-serif;
+        --f-mono: 'Space Mono', ui-monospace, monospace; --f-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --ease: cubic-bezier(.16,1,.3,1); --pad: clamp(18px, 5.5vw, 40px);
+        --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    }
+    [data-day="1"]{--cyan:#22d3ee;--glow:rgba(34,211,238,.24);}
+    [data-day="2"]{--cyan:#d4af6a;--glow:rgba(212,175,106,.22);}
+    [data-day="3"]{--cyan:#c9b06a;--glow:rgba(201,176,106,.22);}
+    [data-day="4"]{--cyan:#3fae6a;--glow:rgba(63,174,106,.22);}
+    [data-day="5"]{--cyan:#ff3fb0;--glow:rgba(255,63,176,.26);}
+    [data-day="6"]{--cyan:#5aa9e6;--glow:rgba(90,169,230,.22);}
+    [data-day="7"]{--cyan:#ff7a45;--glow:rgba(255,122,69,.26);}
 
-        #productContentWrapper {
-            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.8s ease-out;
-            will-change: transform, opacity;
-        }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg) !important; -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg) !important; color: var(--chrome); font-family: var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+        -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    button { font: inherit; color: inherit; background: none; border: 0; touch-action: manipulation; }
+    a { color: inherit; text-decoration: none; }
+    #header-placeholder { position: fixed; top: 0; left: 0; width: 100%; z-index: 10001; }
 
-        #galleryImageContainer {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
+    /* ═════ ONE-SCREEN VIEWER ═════ */
+    .viewer { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding: calc(80px + var(--sat)) var(--pad) calc(20px + var(--sab)); max-width: 980px; margin: 0 auto; }
+    .viewer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 45svh; pointer-events: none; z-index: -1; background: radial-gradient(ellipse 90% 70% at 50% 0%, var(--glow), transparent 70%); opacity: .7; }
+    .label { display: flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    .label::before { content: ''; width: 22px; height: 1px; background: var(--cyan); }
+    h1 { font-family: var(--f-imp); font-weight: 400; font-size: clamp(2.5rem, min(12vw, 7svh), 4.2rem); line-height: .92; letter-spacing: .02em; }
+    h1 span { color: var(--cyan); }
+    .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .doc { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16);
+        font-family: var(--f-ui); font-weight: 800; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    .doc.pri { background: var(--cyan); border-color: var(--cyan); color: #000; }
+    .doc:active { transform: scale(.97); }
 
-        #galleryImageContainer img {
-            max-width: 100%;
-            height: auto;
-            object-fit: contain;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
-        }
+    /* Chapter chips */
+    .chips { display: flex; gap: 8px; margin: 16px calc(var(--pad) * -1) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; scroll-snap-align: start; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--f-ui); font-weight: 700; font-size: 12px; color: var(--text); white-space: nowrap; transition: all .3s; }
+    .chip small { font-family: var(--f-mono); font-size: 10px; margin-right: 6px; opacity: .8; }
+    .chip.on { background: var(--chrome); color: #000; border-color: var(--chrome); }
 
-        /* [추가] 모바일 전용 팝업 모달 스타일 */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.95);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10002;
-            padding: 20px;
-            backdrop-filter: blur(5px);
-        }
+    /* Slide */
+    .stage { position: relative; margin-top: 14px; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+    .slide { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px var(--line); }
+    .slide img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+    .slide .zoom { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; }
 
-        .modal-content {
-            background: #111;
-            color: #ddd;
-            padding: 24px;
-            border-radius: 24px;
-            max-width: 100%;
-            width: 100%;
-            max-height: 85vh;
-            text-align: center;
-            border: 1px solid #333;
-            position: relative;
-            overflow-y: auto;
-        }
+    /* Caption + controls */
+    .cap { margin-top: 14px; }
+    .cap small { display: block; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); }
+    .cap b { display: block; margin-top: 4px; font-family: var(--f-ui); font-weight: 700; font-size: 15px; line-height: 1.35; min-height: 2.7em; }
+    .ctrl { display: grid; grid-template-columns: 52px 1fr 44px 52px; align-items: center; gap: 10px; margin-top: 10px; }
+    .nav { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; font-size: 18px; }
+    .nav:active { background: var(--cyan); color: #000; border-color: var(--cyan); transform: scale(.94); }
+    .mid { display: flex; flex-direction: column; gap: 8px; }
+    .count { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; color: var(--text); text-align: center; }
+    .count b { color: var(--chrome); }
+    .prog { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .prog i { display: block; height: 100%; background: var(--cyan); transform-origin: left; transform: scaleX(0); }
+    .prog i.run { animation: prog var(--dur, 3.5s) linear forwards; }
+    @keyframes prog { to { transform: scaleX(1); } }
+    .play { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; font-size: 12px; }
 
-        .modal-image {
-            max-width: 100%;
-            max-height: 50vh;
-            object-fit: contain;
-            border-radius: 12px;
-            margin: 0 auto;
-        }
+    /* Chapter thumbnails */
+    .thumbs { display: flex; gap: 8px; margin: 14px calc(var(--pad) * -1) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
+    .thumbs::-webkit-scrollbar { display: none; }
+    .th { flex: 0 0 auto; width: 92px; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; position: relative; background: #fff; opacity: .45; outline: 1px solid var(--line); transition: opacity .3s; }
+    .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .th span { position: absolute; left: 4px; bottom: 3px; font-family: var(--f-mono); font-size: 9px; padding: 0 4px; border-radius: 3px; background: rgba(0,0,0,.7); color: #fff; }
+    .th.on { opacity: 1; outline: 2px solid var(--cyan); }
+    .hint { margin-top: 12px; text-align: center; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
 
-        .modal-close-btn {
-            margin-top: 24px;
-            width: 100%;
-            padding: 14px;
-            background: #06b6d4;
-            color: black;
-            font-weight: 700;
-            border-radius: 12px;
-            transition: all 0.2s;
-        }
+    /* Full-screen popup (원본 openImagePopup 계승: swipe + prev/next) */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,0,.96); display: flex; flex-direction: column; justify-content: center; padding: calc(20px + var(--sat)) 12px calc(20px + var(--sab)); animation: fade .25s ease; touch-action: pan-y; }
+    @keyframes fade { from { opacity: 0; } }
+    .modal-image { width: 100%; max-height: 72svh; object-fit: contain; border-radius: 10px; background: #fff; }
+    .m-title { margin-top: 16px; text-align: center; font-family: var(--f-ui); font-weight: 700; font-size: 15px; color: var(--chrome); }
+    .m-sub { margin-top: 4px; text-align: center; font-family: var(--f-mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--text); }
+    .m-row { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; margin-top: 18px; }
+    .modal-close-btn { min-height: 52px; border-radius: 999px; background: var(--cyan); color: #000; font-family: var(--f-ui); font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    .modal-close-x { position: absolute; top: calc(14px + var(--sat)); right: 16px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 18px; background: rgba(255,255,255,.08); }
 
-        .modal-close-x {
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            color: #fff;
-            font-size: 24px;
-            opacity: 0.5;
-        }
-
-        #productGallery {
-            touch-action: pan-y;
-        }
-
-        .gallery-nav-btn {
-            width: 56px;
-            height: 56px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(23, 23, 23, 0.8);
-            border: 1px solid rgba(34, 211, 238, 0.3);
-            border-radius: 50%;
-            color: #22d3ee;
-            backdrop-filter: blur(8px);
-            transition: all 0.2s ease;
-        }
-
-        .gallery-nav-btn:active {
-            transform: scale(0.9);
-            background: #22d3ee;
-            color: #000;
-        }
-
-        .dropdown-link {
-            padding: 16px 20px;
-            display: block;
-            color: #ccc;
-            border-bottom: 1px solid #262626;
-        }
-
-        .dropdown-quote-btn {
-            padding: 16px 20px;
-            display: block;
-            background: #22d3ee;
-            color: #000;
-            font-weight: 700;
-            text-align: center;
-            border-radius: 0 0 11px 11px;
-        }
-
-        .hero-slogan-gradient {
-            display: inline-block !important;
-            font-weight: 900 !important;
-            line-height: 1.2 !important;
-            padding-bottom: 0.1em;
-
-            /* contact.html과 동일한 반전 그라데이션 설정 */
-            background: linear-gradient(to right, #0891b2 0%, #22d3ee 50%, #ffffff 100%) !important;
-            -webkit-background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
-            background-clip: text !important;
-
-            /* 안전장치 */
-            color: transparent !important;
-        }
+    /* Tablet */
+    @media (min-width: 600px) {
+        .docs { display: flex; } .doc { padding: 0 22px; }
+        .cap b { font-size: 17px; min-height: 0; } .th { width: 120px; }
+    }
+    /* Landscape phones: the slide is the point — hide the extras */
+    @media (orientation: landscape) and (max-height: 500px) {
+        .viewer { padding-top: calc(54px + var(--sat)); padding-bottom: calc(10px + var(--sab)); } h1 { font-size: 1.7rem; }
+        .label, .docs, .chips, .thumbs, .hint { display: none; }
+        .stage { flex: none; margin-top: 8px; } .slide { width: min(100%, calc(46svh * 16 / 9)); }
+        .cap { margin-top: 8px; text-align: center; } .cap b { min-height: 0; }
+        .ctrl { max-width: 520px; width: 100%; margin: 6px auto 0; }
+    }
+    @media (max-height: 700px) and (orientation: portrait) { .thumbs { display: none; } .hint { margin-top: 8px; } }
     </style>
 </head>
-
-<body class="bg-neutral-950 text-neutral-100 font-[Pretendard] flex flex-col min-h-screen">
+<body>
 
     <div id="header-placeholder"></div>
 
-    <main class="flex-grow pt-24 pb-12 px-5 flex flex-col justify-center">
-        <div class="max-w-full mx-auto w-full">
-            <div class="flex flex-col items-center mb-8">
-                <h3 class="text-4xl md:text-5xl font-black tracking-tight hero-slogan-gradient">
-                    TDLiD Products</h3>
+    <main>
+        <section class="viewer">
+            <div class="label">Products &amp; Programs</div>
+            <h1>TDLiD <span>Products</span></h1>
+            <div class="docs">
+                <a href="data/catalog/comparison.pdf" target="_blank" rel="noopener" class="doc">Compare Models</a>
+                <a href="data/catalog/tei-catalog-2025.pdf" target="_blank" rel="noopener" class="doc pri">View Catalog</a>
+            </div>
 
-                <div class="grid grid-cols-2 gap-3 w-full max-w-sm">
-                    <a href="data/catalog/comparison.pdf" target="_blank"
-                        class="flex items-center justify-center py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-semibold active:bg-neutral-800 transition shadow-lg">
-                        Compare Models
-                    </a>
-                    <a href="data/catalog/tei-catalog-2025.pdf" target="_blank"
-                        class="flex items-center justify-center py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-semibold active:bg-neutral-800 transition shadow-lg">
-                        View Catalog
-                    </a>
+            <nav class="chips" id="chips" aria-label="Chapters"></nav>
+
+            <div class="stage" id="productGallery">
+                <div class="slide" id="productContentWrapper" role="button" aria-label="Open slide full screen">
+                    <img id="slideImg" src="images/products/image-1.webp" alt="" decoding="async">
+                    <span class="zoom" aria-hidden="true">⤢</span>
                 </div>
             </div>
 
-            <div id="productGallery"
-                class="relative w-full max-w-md mx-auto aspect-[4/5] bg-neutral-900/50 rounded-3xl border border-neutral-800/50 shadow-2xl flex flex-col overflow-hidden">
-                <div class="flex-grow flex items-center justify-center p-8 overflow-hidden">
-                    <div id="productContentWrapper" class="w-full h-full flex items-center justify-center">
-                        <div id="galleryImageContainer" class="w-full h-full">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="absolute top-6 left-1/2 -translate-x-1/2">
-                    <span id="galleryStatus"
-                        class="px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/5 text-cyan-400 font-mono text-[10px] tracking-[0.2em] uppercase"></span>
-                </div>
-
-                <div class="flex justify-between items-center px-6 pb-8">
-                    <button id="galleryPrevBtn" class="gallery-nav-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-
-                    <div class="text-neutral-500 text-[10px] uppercase tracking-widest font-bold">Battery Pack Archive
-                    </div>
-
-                    <button id="galleryNextBtn" class="gallery-nav-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
+            <div class="cap"><small id="capCh"></small><b id="capTitle"></b></div>
+            <div class="ctrl">
+                <button class="nav" id="galleryPrevBtn" aria-label="Previous">←</button>
+                <div class="mid"><span class="count" id="galleryStatus"></span><div class="prog"><i id="progBar"></i></div></div>
+                <button class="play" id="playBtn" aria-label="Pause autoplay">❚❚</button>
+                <button class="nav" id="galleryNextBtn" aria-label="Next">→</button>
             </div>
-
-            <p class="text-center text-neutral-600 text-[11px] mt-8 tracking-tighter">
-                Swipe or tap image to enlarge 32 battery models.
-            </p>
-        </div>
+            <div class="thumbs" id="thumbs"></div>
+            <p class="hint">Swipe · Tap slide to enlarge</p>
+        </section>
     </main>
 
     <div id="footer-placeholder"></div>
 
     <script>
+        /* 레이아웃 로드 — 원본 그대로 (header_m / footer_m, admin 링크 제거, BGM 스크립트 실행, 메뉴 토글) */
         async function loadLayout() {
             try {
-                // 1. 헤더와 푸터를 동시에 불러오기
-                const [headerRes, footerRes] = await Promise.all([
-                    fetch('components/header_m.html'),
-                    fetch('components/footer_m.html')
-                ]);
-
-                // 2. 헤더 처리: 관리자 링크(admin.html) 제거
-                const headerText = await headerRes.text();
+                const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
                 const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = headerText;
-
-                const adminLink = tempDiv.querySelector('a[href="admin.html"]');
-                if (adminLink) adminLink.remove();
-
+                tempDiv.innerHTML = await headerRes.text();
+                const adminLink = tempDiv.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
                 document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
-
-                // 3. 푸터 처리
-                const footerPlaceholder = document.getElementById('footer-placeholder');
-                footerPlaceholder.innerHTML = await footerRes.text();
-
-                // 4. [핵심] 푸터 내 BGM 스크립트 추출 및 수동 실행
-                const scripts = footerPlaceholder.querySelectorAll("script");
-                scripts.forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    if (oldScript.src) {
-                        newScript.src = oldScript.src;
-                    } else {
-                        newScript.text = oldScript.text;
-                    }
-                    document.body.appendChild(newScript).parentNode.removeChild(newScript);
-                });
-
-                // 5. 메뉴 토글 기능 초기화
+                const fp = document.getElementById('footer-placeholder');
+                fp.innerHTML = await footerRes.text();
+                fp.querySelectorAll("script").forEach(old => { const s = document.createElement("script"); if (old.src) s.src = old.src; else s.text = old.text; document.body.appendChild(s).parentNode.removeChild(s); });
                 if (typeof initMenuToggle === 'function') initMenuToggle();
-
-            } catch (err) {
-                console.error("Layout load failed:", err);
-            }
+                document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'products_m.html') l.classList.add('active-m'); });
+            } catch (err) { console.error("Layout load failed:", err); }
         }
-
-        const productsData = [];
-        for (let i = 1; i <= 32; i++) {
-            productsData.push({ image: `images/products/image-${i}.webp` });
-        }
-
-        const productContentWrapper = document.getElementById('productContentWrapper');
-        const galleryImageContainer = document.getElementById('galleryImageContainer');
-        const galleryStatus = document.getElementById('galleryStatus');
-        const galleryPrevBtn = document.getElementById('galleryPrevBtn');
-        const galleryNextBtn = document.getElementById('galleryNextBtn');
-        const productGallery = document.getElementById('productGallery');
-
-        let currentProductIndex = 0;
-        let isAnimating = false;
-        let autoChangeInterval;
-        const AUTO_CHANGE_TIME = 3500;
-        const transitionDuration = 600;
-        const slideDistance = 50;
-
-        // [수정] 렌더링 시 클릭 이벤트(모달) 추가
-        function renderProduct(product, index) {
-            galleryImageContainer.innerHTML = `
-            <img src="${product.image}" 
-                 alt="Battery Pack ${index + 1}" 
-                 class="max-h-full cursor-pointer"
-                 onclick="openImagePopup('${product.image}', ${index + 1})">`;
-            galleryStatus.textContent = `${(index + 1).toString().padStart(2, '0')} / ${productsData.length}`;
-        }
-
-        // [추가] 모바일 팝업 열기 함수
-        function openImagePopup(src, num) {
-            stopAutoChange(); // 팝업 시 자동 슬라이드 정지
-
-            const modal = document.createElement('div');
-            modal.className = 'modal-backdrop';
-            modal.innerHTML = `
-            <div class="modal-content">
-                <span class="modal-close-x">✕</span>
-                <img src="${src}" class="modal-image">
-                <h4 class="text-cyan-400 mt-6 text-xl font-bold">Battery Pack Technology#${num}</h4>
-                <p class="text-neutral-500 mt-1 text-[10px] uppercase tracking-widest">Next-Gen Energy Solution</p>
-                <button class="modal-close-btn">Close</button>
-            </div>`;
-
-            const close = () => {
-                if (document.body.contains(modal)) document.body.removeChild(modal);
-                startAutoChange();
+        function initMenuToggle() {
+            const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
+            if (!menuBtn || !dropdown) return;
+            const close = () => { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible"); if (menuIcon) menuIcon.innerText = "☰"; };
+            menuBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (dropdown.classList.contains("opacity-100")) close();
+                else { dropdown.classList.remove("opacity-0", "invisible"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; }
             };
-
-            modal.querySelector('.modal-close-btn').onclick = close;
-            modal.querySelector('.modal-close-x').onclick = close;
-            modal.onclick = (e) => { if (e.target === modal) close(); };
-
-            document.body.appendChild(modal);
+            document.addEventListener('click', (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) close(); });
         }
 
-        function stopAutoChange() { if (autoChangeInterval) clearInterval(autoChangeInterval); }
-        function startAutoChange() {
-            stopAutoChange();
-            autoChangeInterval = setInterval(() => changeProduct((currentProductIndex + 1) % productsData.length, true), AUTO_CHANGE_TIME);
+        /* Deck data — same 32 images & chapters as products.html */
+        const CHAPTERS = [
+            { n: '01', name: 'Company', from: 1, to: 6 },
+            { n: '02', name: 'Products & Service', from: 7, to: 13 },
+            { n: '03', name: 'Business Model', from: 14, to: 22 },
+            { n: '04', name: 'Partners', from: 23, to: 32 }
+        ];
+        const TITLES = ['TDLiD · No More Carbon', 'No More Fossil Fuel · No More Purchasement', 'Company Introduction', 'Holding Structure', 'Vision & Mission Statement', 'Milestones',
+            'Products and Service Program', 'TDLiD Battery Pack', 'TDLiD Battery Pack · Specifications', 'TDLiD Charger', 'Conversion Kit', 'TDLiD Electric Motorcycle', 'After Sales & Operations (Motoriz)',
+            'Business Model', 'Employee Ownership Program Business', 'Employee Ownership Program Business', 'Lease and Rental', 'Lease and Rental Financing Program', 'Lease and Rental Financing Program', 'Lease and Rental Financing Program', 'Solar Home Charging', 'Battery Recycling',
+            'Strategic Partners', 'BBSP KEBTKE · Conversion Partner and R&D', 'Strategic Partner Network', 'BTI · Packaging Partner', 'SMI (Motoriz) · Aftersales Partner', 'Sinarmas Hana Finance · Financing Partner', 'LG Energy Solution · Battery Cell Provider', 'Strategic EV Motorcycles Partner', 'Thank You', 'TDLiD · No More Carbon'];
+        const productsData = TITLES.map((t, i) => ({ image: `images/products/image-${i + 1}.webp`, title: t, ch: CHAPTERS.findIndex(c => i + 1 >= c.from && i + 1 <= c.to) }));
+
+        const AUTO_CHANGE_TIME = 3500, transitionDuration = 360, slideDistance = 50;   // 원본 값 유지
+        const $ = id => document.getElementById(id);
+        const wrap = $('productContentWrapper'), img = $('slideImg'), prog = $('progBar'), playBtn = $('playBtn');
+        let currentProductIndex = 0, isAnimating = false, playing = true, timer = null, shownCh = -1;
+        prog.style.setProperty('--dur', AUTO_CHANGE_TIME + 'ms');
+
+        function buildChips() {
+            $('chips').innerHTML = CHAPTERS.map((c, k) => `<button class="chip" data-k="${k}"><small>${c.n}</small>${c.name}</button>`).join('');
+            $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => changeProduct(CHAPTERS[+b.dataset.k].from - 1));
+        }
+        function buildThumbs(ch) {
+            if (ch === shownCh) return; shownCh = ch;
+            const c = CHAPTERS[ch]; let h = '';
+            for (let i = c.from; i <= c.to; i++) h += `<button class="th" data-i="${i - 1}" aria-label="Slide ${i}"><img src="images/products/image-${i}.webp" alt="" loading="lazy" decoding="async"><span>${String(i).padStart(2, '0')}</span></button>`;
+            $('thumbs').innerHTML = h;
+            $('thumbs').querySelectorAll('.th').forEach(b => b.onclick = () => changeProduct(+b.dataset.i));
+        }
+        function renderProduct(product, index) {
+            img.src = product.image; img.alt = product.title;
+            $('galleryStatus').innerHTML = `<b>${String(index + 1).padStart(2, '0')}</b> / ${productsData.length}`;
+            $('capCh').textContent = `Chapter ${CHAPTERS[product.ch].n} · ${CHAPTERS[product.ch].name}`;
+            $('capTitle').textContent = product.title;
+            document.querySelectorAll('.chip').forEach((c, k) => { const on = k === product.ch; c.classList.toggle('on', on); if (on) c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+            buildThumbs(product.ch);
+            document.querySelectorAll('.th').forEach(t => { const on = +t.dataset.i === index; t.classList.toggle('on', on); if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+            const nx = new Image(); nx.src = productsData[(index + 1) % productsData.length].image;
         }
 
-        function changeProduct(newIndex, isAutomatic = false) {
-            if (isAnimating) return;
+        /* 원본 전환 효과 계승 (왼쪽으로 빠지고 오른쪽에서 들어옴; 이전 방향은 반대) */
+        function changeProduct(newIndex) {
+            if (isAnimating || newIndex === currentProductIndex) { restart(); return; }
             isAnimating = true;
-            if (!isAutomatic) stopAutoChange();
-
-            productContentWrapper.style.transition = `transform ${transitionDuration}ms cubic-bezier(0.23, 1, 0.32, 1), opacity ${transitionDuration}ms ease-out`;
-            productContentWrapper.style.transform = `translateX(-${slideDistance}px)`;
-            productContentWrapper.style.opacity = '0';
-
+            const dir = (newIndex > currentProductIndex || (currentProductIndex === productsData.length - 1 && newIndex === 0)) ? 1 : -1;
+            wrap.style.transition = `transform ${transitionDuration}ms cubic-bezier(0.23, 1, 0.32, 1), opacity ${transitionDuration}ms ease-out`;
+            wrap.style.transform = `translateX(${-slideDistance * dir}px)`; wrap.style.opacity = '0';
             setTimeout(() => {
                 currentProductIndex = newIndex;
-                const newProduct = productsData[currentProductIndex];
-                productContentWrapper.style.transition = 'none';
-                productContentWrapper.style.transform = `translateX(${slideDistance}px)`;
-                renderProduct(newProduct, currentProductIndex);
-                void productContentWrapper.offsetWidth;
-                productContentWrapper.style.transition = `transform ${transitionDuration}ms cubic-bezier(0.23, 1, 0.32, 1), opacity ${transitionDuration}ms ease-out`;
-                productContentWrapper.style.transform = 'translateX(0)';
-                productContentWrapper.style.opacity = '1';
-                isAnimating = false;
-                if (!isAutomatic) startAutoChange();
+                renderProduct(productsData[currentProductIndex], currentProductIndex);
+                wrap.style.transition = 'none'; wrap.style.transform = `translateX(${slideDistance * dir}px)`;
+                const show = () => { void wrap.offsetWidth;
+                    wrap.style.transition = `transform 500ms cubic-bezier(0.23, 1, 0.32, 1), opacity 500ms ease-out`;
+                    wrap.style.transform = 'translateX(0)'; wrap.style.opacity = '1'; isAnimating = false; };
+                img.decode ? img.decode().then(show, show) : show();
             }, transitionDuration);
+            restart();
         }
+        const next = () => changeProduct((currentProductIndex + 1) % productsData.length);
+        const prev = () => changeProduct((currentProductIndex - 1 + productsData.length) % productsData.length);
 
-        function initSwipeEvents() {
-            let touchStartX = 0;
-            let touchEndX = 0;
+        function restart() {
+            clearTimeout(timer); prog.classList.remove('run'); void prog.offsetWidth;
+            if (!playing || document.querySelector('.modal-backdrop')) return;
+            prog.classList.add('run'); timer = setTimeout(() => { if (!document.hidden) next(); else restart(); }, AUTO_CHANGE_TIME);
+        }
+        function stopAutoChange() { clearTimeout(timer); prog.classList.remove('run'); }
+        function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚' : '▶'; playBtn.setAttribute('aria-label', p ? 'Pause autoplay' : 'Play autoplay'); restart(); }
 
-            productGallery.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                stopAutoChange();
-            }, { passive: true });
-
-            productGallery.addEventListener('touchend', (e) => {
-                touchEndX = e.changedTouches[0].screenX;
-                const swipeThreshold = 50;
-
-                if (touchEndX < touchStartX - swipeThreshold) {
-                    changeProduct((currentProductIndex + 1) % productsData.length);
-                } else if (touchEndX > touchStartX + swipeThreshold) {
-                    changeProduct((currentProductIndex - 1 + productsData.length) % productsData.length);
-                } else {
-                    startAutoChange();
-                }
+        /* Swipe helper (원본 initSwipeEvents 계승: 50px 기준) */
+        function onSwipe(el, left, right) {
+            let x0 = 0, y0 = 0;
+            el.addEventListener('touchstart', e => { x0 = e.changedTouches[0].screenX; y0 = e.changedTouches[0].screenY; }, { passive: true });
+            el.addEventListener('touchend', e => {
+                const dx = e.changedTouches[0].screenX - x0, dy = e.changedTouches[0].screenY - y0;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { el.dataset.swiped = '1'; (dx < 0 ? left : right)(); setTimeout(() => delete el.dataset.swiped, 350); }
             }, { passive: true });
         }
 
-        galleryNextBtn.onclick = () => changeProduct((currentProductIndex + 1) % productsData.length);
-        galleryPrevBtn.onclick = () => changeProduct((currentProductIndex - 1 + productsData.length) % productsData.length);
-
-        function initMenuToggle() {
-            const menuBtn = document.getElementById("menuToggleBtn");
-            const dropdown = document.getElementById("dropdownMenu");
-            const menuIcon = document.getElementById("menuIcon");
-
-            if (menuBtn && dropdown) {
-                menuBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    const isOpen = dropdown.classList.contains("opacity-100");
-                    if (isOpen) {
-                        dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                        dropdown.classList.add("opacity-0", "invisible");
-                        if (menuIcon) menuIcon.innerText = "☰";
-                    } else {
-                        dropdown.classList.remove("opacity-0", "invisible");
-                        dropdown.classList.add("opacity-100", "visible", "translate-y-2");
-                        if (menuIcon) menuIcon.innerText = "✕";
-                    }
-                };
-                document.addEventListener('click', (e) => {
-                    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
-                        dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                        dropdown.classList.add("opacity-0", "invisible");
-                        if (menuIcon) menuIcon.innerText = "☰";
-                    }
-                });
-            }
+        /* Full-screen popup — 원본 openImagePopup 유지 + swipe / prev / next */
+        function openImagePopup(src, num) {
+            stopAutoChange();
+            let i = num - 1;
+            const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+            modal.innerHTML = `<button class="modal-close-x" aria-label="Close">✕</button>
+                <img class="modal-image" alt="">
+                <h4 class="m-title"></h4><p class="m-sub"></p>
+                <div class="m-row"><button class="nav m-prev" aria-label="Previous">←</button><button class="modal-close-btn">Close</button><button class="nav m-next" aria-label="Next">→</button></div>`;
+            const mi = modal.querySelector('.modal-image');
+            const show = k => { i = (k + productsData.length) % productsData.length; mi.src = productsData[i].image;
+                modal.querySelector('.m-title').textContent = productsData[i].title;
+                modal.querySelector('.m-sub').textContent = `${String(i + 1).padStart(2, '0')} / ${productsData.length} · Chapter ${CHAPTERS[productsData[i].ch].n}`; };
+            const close = () => { if (document.body.contains(modal)) document.body.removeChild(modal); if (i !== currentProductIndex) changeProduct(i); else restart(); };
+            modal.querySelector('.modal-close-btn').onclick = close;
+            modal.querySelector('.modal-close-x').onclick = close;
+            modal.querySelector('.m-prev').onclick = () => show(i - 1);
+            modal.querySelector('.m-next').onclick = () => show(i + 1);
+            modal.onclick = (e) => { if (e.target === modal) close(); };
+            onSwipe(modal, () => show(i + 1), () => show(i - 1));
+            document.body.appendChild(modal); show(i);
         }
+
+        $('galleryNextBtn').onclick = next;
+        $('galleryPrevBtn').onclick = prev;
+        playBtn.onclick = () => setPlaying(!playing);
+        wrap.onclick = () => { if (!$('productGallery').dataset.swiped) openImagePopup(productsData[currentProductIndex].image, currentProductIndex + 1); };
+        onSwipe($('productGallery'), next, prev);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) restart(); });
 
         document.addEventListener("DOMContentLoaded", () => {
             loadLayout();
-            if (productsData.length > 0) {
-                renderProduct(productsData[0], 0);
-                startAutoChange();
-                initSwipeEvents();
-            }
+            buildChips();
+            renderProduct(productsData[0], 0);
+            restart();
         });
-
         document.addEventListener('contextmenu', e => e.preventDefault());
     </script>
-
 </body>
-
-
 </html>
