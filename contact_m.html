@@ -1,354 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Request Quote | TDL Energy Indonesia</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
-            authDomain: "tdlid-107669.firebaseapp.com",
-            databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
-            projectId: "tdlid-107669",
-            storageBucket: "tdlid-107669.firebasestorage.app",
-            messagingSenderId: "604782345004",
-            appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
-        };
-
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-    </script>
-
+<meta charset="UTF-8">
+<script>
+    (function(){
+        var d = new Date().getDay(), map = {0:7,1:1,2:2,3:3,4:4,5:5,6:6};
+        var forced = parseInt(new URLSearchParams(window.location.search).get('day'), 10);
+        document.documentElement.setAttribute('data-day', (forced >= 1 && forced <= 7) ? forced : map[d]);
+        document.documentElement.classList.add('js');
+    })();
+</script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+</script>
+<title>Request Quote | TDL Energy Indonesia</title>
+<meta name="description" content="Contact TDL Energy Indonesia — request a quote.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04080a">
+<script src="https://cdn.tailwindcss.com" defer></script>
+<link rel="stylesheet" href="css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
-    body {
-        -webkit-user-select: auto;
-        user-select: auto;
-        overflow-x: hidden;
-    }
 
-    input, textarea, select {
-        user-select: auto !important;
-        -webkit-user-select: auto !important;
-        font-size: 16px !important; 
-    }
+:root {
+    --bg: #04080a; --panel: #0a1115;
+    --cyan: #22d3ee; --glow: rgba(34,211,238,.22);
+    --chrome: #e8eef3; --text: #9aa7b6; --dim: #5b6b7c; --line: rgba(255,255,255,.08);
+    --f-imp: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; --f-ui: 'Syne', system-ui, sans-serif;
+    --f-mono: 'Space Mono', ui-monospace, monospace; --f-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+[data-day="1"]{--cyan:#22d3ee;--glow:rgba(34,211,238,.24);}
+[data-day="2"]{--cyan:#d4af6a;--glow:rgba(212,175,106,.22);}
+[data-day="3"]{--cyan:#c9b06a;--glow:rgba(201,176,106,.22);}
+[data-day="4"]{--cyan:#3fae6a;--glow:rgba(63,174,106,.22);}
+[data-day="5"]{--cyan:#ff3fb0;--glow:rgba(255,63,176,.26);}
+[data-day="6"]{--cyan:#5aa9e6;--glow:rgba(90,169,230,.22);}
+[data-day="7"]{--cyan:#ff7a45;--glow:rgba(255,122,69,.26);}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg) !important; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg) !important; color: var(--chrome); font-family: var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+#page-reveal-overlay { position: fixed; inset: 0; z-index: 200000; background: #000; transform-origin: left; transition: transform 1s cubic-bezier(.7,0,.3,1); }
+#page-reveal-overlay.active { transform: translateX(-100%); }
+.glow-top::before { content: ''; position: absolute; left: 50%; top: 0; width: 80vw; height: 50vh; transform: translateX(-50%); pointer-events: none; z-index: -1;
+    background: radial-gradient(ellipse at 50% 0%, var(--glow), transparent 65%); opacity: .7; }
+.label { display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+.label::before { content: ''; width: 28px; height: 1px; background: var(--cyan); }
+.h1 { font-family: var(--f-imp); font-weight: 400; font-size: clamp(2.6rem, min(5vw, 8vh), 5.2rem); line-height: .92; letter-spacing: .02em; }
+.h1 span { color: var(--cyan); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; white-space: nowrap;
+    font-family: var(--f-ui); font-weight: 800; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; transition: transform .3s var(--ease), border-color .3s, color .3s, filter .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-pri { background: var(--cyan); color: #000; }
+.btn-line { border: 1px solid rgba(255,255,255,.18); color: var(--chrome); }
+.btn-line:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-wa { background: #25D366; color: #fff; }
+.btn-wa img { width: 20px; height: 20px; }
+html.js .rv { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+html.js .rv.in { opacity: 1; transform: none; }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--cyan); animation: spin 1s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 80px 0; color: var(--dim); font-family: var(--f-mono); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; }
 
-    .contact-form-container {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    
-    .form-card {
-        max-width: 100%;
-        width: 100%;
-        margin: 0 auto;
-    }
 
-    .stealth-link {
-        cursor: text !important;
-        -webkit-tap-highlight-color: transparent;
-        user-select: none;
-    }
+main { position: relative; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 110px); }
+.grid2 { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(36px, 5vw, 100px); align-items: center; }
+.desc { margin-top: 16px; color: var(--text); font-size: clamp(.95rem, .9rem + .2vw, 1.1rem); line-height: 1.8; font-weight: 300; max-width: 520px; }
+.stealth-link { cursor: text !important; user-select: none; -webkit-tap-highlight-color: transparent; }
+.wa-box { margin-top: 26px; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(37,211,102,.35); background: rgba(37,211,102,.06); }
+.wa-desc { font-size: .95rem; color: var(--chrome); margin-bottom: 12px; line-height: 1.55; }
+.wa-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: #25D366; color: #fff; font-family: var(--f-mono); font-weight: 700; letter-spacing: .03em; transition: filter .25s, transform .25s; }
+.wa-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.facts { list-style: none; margin-top: 22px; border-top: 1px solid var(--line); }
+.facts li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .92rem; color: var(--text); line-height: 1.5; }
+.facts li b { display: block; color: var(--chrome); font-family: var(--f-ui); font-size: .9rem; }
+.facts .n { font-family: var(--f-mono); font-size: .72rem; color: var(--cyan); padding-top: 2px; }
+.facts a { color: var(--cyan); }
+.form-card { position: relative; padding: clamp(24px, 3vw, 44px); border-radius: 26px; border: 1px solid var(--line); background: linear-gradient(165deg, rgba(255,255,255,.05), rgba(255,255,255,.012)); box-shadow: 0 40px 100px rgba(0,0,0,.5); }
+.form-card h2 { font-family: var(--f-imp); font-weight: 400; font-size: clamp(1.8rem, 2.4vw, 2.4rem); letter-spacing: .04em; margin-bottom: 18px; }
+#quoteForm { display: grid; gap: 14px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fld { position: relative; }
+.fld span { display: block; font-family: var(--f-mono); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.fld span em { font-style: normal; color: var(--cyan); }
+.qform-input { width: 100%; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); color: var(--chrome); font: inherit; font-size: 15px; outline: none;
+    transition: border-color .25s, box-shadow .25s; user-select: auto !important; -webkit-user-select: auto !important; }
+.qform-input::placeholder { color: var(--dim); }
+.qform-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--glow); }
+select.qform-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%); background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+select.qform-input option { background: #0a1115; color: var(--chrome); }
+textarea.qform-input { resize: vertical; min-height: 120px; }
+.qform-submit { width: 100%; min-height: 54px; margin-top: 4px; border-radius: 999px; background: var(--cyan); color: #000; font-family: var(--f-ui); font-weight: 800; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; transition: filter .25s, transform .25s; }
+.qform-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.qform-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+#formStatus { margin-top: 14px; text-align: center; font-size: .98rem; min-height: 1.4em; }
+#formStatus.ok { color: #22c55e; font-weight: 700; } #formStatus.err { color: #ef4444; } #formStatus.busy { color: var(--cyan); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.privacy { margin-top: 10px; text-align: center; font-size: .74rem; color: var(--dim); }
 
-    .hero-slogan-gradient {
-        display: inline-block !important;
-        font-weight: 900 !important;
-        line-height: 1.2 !important;
-        padding-bottom: 0.1em;
-        background: linear-gradient(to right, #0891b2 0%, #22d3ee 50%, #ffffff 100%) !important;
-        -webkit-background-clip: text !important;
-        -webkit-text-fill-color: transparent !important;
-        background-clip: text !important;
-        color: transparent !important; 
-    }
+body { -webkit-user-select: auto; user-select: auto; }
+#header-placeholder { position: fixed; top: 0; left: 0; width: 100%; z-index: 10001; }
+main { padding: calc(88px + env(safe-area-inset-top, 0px)) 0 calc(56px + env(safe-area-inset-bottom, 0px)); }
+.wrap { padding: 0 clamp(18px, 5.5vw, 40px); max-width: 980px; }
+.label { font-size: 10px; letter-spacing: .26em; }
+.h1 { font-size: clamp(2.4rem, 11vw, 4rem); }
+.grid2 { grid-template-columns: 1fr; gap: 26px; }
+.desc { font-size: .94rem; }
+.wa-box { padding: 18px; } .wa-btn { width: 100%; justify-content: center; min-height: 50px; }
+.facts { display: none; }
+.form-card { padding: 20px; border-radius: 20px; }
+.row2 { grid-template-columns: 1fr; }
+.qform-input, select.qform-input, textarea.qform-input { font-size: 16px !important; }
+@media (min-width: 700px) { .row2 { grid-template-columns: 1fr 1fr; } .facts { display: block; } }
+
 </style>
 </head>
-
-<body class="bg-neutral-950 text-neutral-100 font-[Pretendard]">
-
+<body>
 <div id="header-placeholder"></div>
-
-<main class="pt-24 pb-12 px-5 contact-form-container">
-    <div class="form-card bg-neutral-900/80 border border-neutral-800 p-6 rounded-2xl shadow-2xl relative">
-        <h2 data-i18n="hero_title" class="text-5xl font-black tracking-tight hero-slogan-gradient mb-4">
-            Talk to us about your goals
-        </h2>
-		        <div class="mb-6">
-            <p data-i18n="wa_desc" class="text-sm text-neutral-200 mb-3">For a real-time response, please contact us on WhatsApp.</p>
-            <a id="waLink" href="https://wa.me/821077140910" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#25D366] active:brightness-90 text-white font-bold text-sm shadow-lg">
-                <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="WhatsApp" width="20" height="20">
-                <span id="waNum">+82 10-7714-0910</span>
+<main class="glow-top">
+  <div class="wrap grid2">
+    <div class="intro">
+        <div class="label">Request a Quote</div>
+        <h1 data-i18n="hero_title" class="h1">Talk to us about your goals</h1>
+        <p class="desc"><span data-i18n="hero_desc">Complete the form below and discover how we can help</span> <span id="triggerOur" class="stealth-link">you</span>.</p>
+        <div class="wa-box">
+            <p data-i18n="wa_desc" class="wa-desc">For a real-time response, please contact us on WhatsApp.</p>
+            <a id="waLink" href="https://wa.me/821077140910" target="_blank" rel="noopener" class="wa-btn">
+                <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="WhatsApp" width="20" height="20"> <span id="waNum">+82 10-7714-0910</span>
             </a>
         </div>
-        <p class="text-sm text-neutral-400 mb-8 leading-relaxed">
-            <span data-i18n="hero_desc">Complete the form below and discover how we can help</span> <span id="triggerOur" class="stealth-link">you</span>.
-        </p>
-
-        <form id="quoteForm" class="flex flex-col gap-4">
-            <div class="space-y-4">
-                <input name="company" class="w-full p-4 rounded-xl bg-neutral-800/50 border border-neutral-700 focus:border-cyan-500 outline-none transition placeholder:text-neutral-500" required>
-                <input name="email" type="email" class="w-full p-4 rounded-xl bg-neutral-800/50 border border-neutral-700 focus:border-cyan-500 outline-none transition placeholder:text-neutral-500" required>
-                <input name="phone" class="w-full p-4 rounded-xl bg-neutral-800/50 border border-neutral-700 focus:border-cyan-500 outline-none transition placeholder:text-neutral-500">
-
-                <div class="relative">
-                    <select name="product" id="quoteProductSelect" class="w-full p-4 rounded-xl bg-neutral-800/50 border border-neutral-700 focus:border-cyan-500 outline-none transition text-neutral-300 appearance-none">
-                        </select>
-                </div>
-
-                <textarea name="details" rows="5" class="w-full p-4 rounded-xl bg-neutral-800/50 border border-neutral-700 focus:border-cyan-500 outline-none transition placeholder:text-neutral-500"></textarea>
-            </div>
-            
-            <button type="submit" id="submitBtn" data-i18n="submit_btn" class="w-full mt-2 py-4 rounded-xl bg-cyan-500 active:bg-cyan-600 text-black font-bold transition-all shadow-lg shadow-cyan-500/20">
-                Submit Request
-            </button>
-        </form>
-
-        <p id="formStatus" class="mt-4 text-center text-sm font-medium"></p>
+        <ul class="facts">
+            <li><span class="n">01</span><div><b>Battery packs &amp; chargers</b>72V 20Ah · 72V 30Ah · 72V-5A charger</div></li>
+            <li><span class="n">02</span><div><b>Programs &amp; solutions</b>EV conversion · lease &amp; rental · solar charging · recycling</div></li>
+        </ul>
     </div>
+    <div class="form-card">
+        <form id="quoteForm">
+            <div class="row2">
+                <input name="company" class="qform-input" autocomplete="organization" required>
+                <input name="email" type="email" class="qform-input" autocomplete="email" required>
+            </div>
+            <div class="row2">
+                <input name="phone" class="qform-input" type="tel" autocomplete="tel">
+                <select name="product" id="quoteProductSelect" class="qform-input"></select>
+            </div>
+            <textarea name="details" rows="5" class="qform-input"></textarea>
+            <button type="submit" id="submitBtn" data-i18n="submit_btn" class="qform-submit">Submit Request</button>
+        </form>
+        <p id="formStatus" role="status"></p>
+    </div>
+  </div>
 </main>
-
 <div id="footer-placeholder"></div>
-
 <script>
-    // [다국어 데이터 설정]
-    const translations = {
-        en: {
-            hero_title: "Talk to us about your goals",
-            hero_desc: "Complete the form below and discover how we can help",
-            company_ph: "Company / Name",
-            email_ph: "Email Address",
-            phone_ph: "Phone / WhatsApp (Optional)",
-            details_ph: "Project details, required quantity, etc.",
-            select_opt: ["-- Select Product (Optional) --", "72V 20Ah Battery Pack", "EV Conversion Kit", "Solar Home Charging Solution", "Battery Recycling Program", "Other / General Inquiry"],
-            submit_btn: "Submit Request",
-            status_storing: "Storing Request...",
-            status_success: "✅ Submitted successfully!<br><span class='text-sm font-normal'>We will get back to you shortly.</span>",
-			            wa_desc: "For a real-time response, please contact us on WhatsApp.",
 
-            status_error: "❌ Error saving data."
-        },
-        id: {
-            hero_title: "Bicarakan tujuan Anda",
-            hero_desc: "Isi formulir di bawah ini dan temukan bagaimana kami dapat membantu Anda",
-            company_ph: "Perusahaan / Nama",
-            email_ph: "Alamat Email",
-            phone_ph: "Telepon / WhatsApp (Opsional)",
-            details_ph: "Rincian proyek, jumlah yang dibutuhkan, dll.",
-            select_opt: ["-- Pilih Produk (Opsional) --", "Paket Baterai 72V 20Ah", "Kit Konversi EV", "Solusi Pengisian Daya Rumah Tenaga Surya", "Program Daur Ulang Baterai", "Pertanyaan Lain / Umum"],
-            submit_btn: "Kirim Permintaan",
-            status_storing: "Menyimpan Permintaan...",
-            status_success: "✅ Berhasil dikirim!<br><span class='text-sm font-normal'>Kami akan segera menghubungi Anda.</span>",
-			            wa_desc: "Untuk respons cepat secara langsung, silakan hubungi kami melalui WhatsApp.",
-
-            status_error: "❌ Gagal menyimpan data."
-        }
-    };
-
-    function applyLanguage(lang) {
-        const t = translations[lang] || translations.en;
-        
-        // 텍스트 변경
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (t[key]) el.innerHTML = t[key];
-        });
-
-        // 플레이스홀더 변경
-        document.querySelector('[name="company"]').placeholder = t.company_ph;
-        document.querySelector('[name="email"]').placeholder = t.email_ph;
-        document.querySelector('[name="phone"]').placeholder = t.phone_ph;
-        document.querySelector('[name="details"]').placeholder = t.details_ph;
-
-        // 셀렉트 박스 옵션 변경
-        const select = document.getElementById('quoteProductSelect');
-        const values = ["", "72V 20Ah Battery Pack", "EV Conversion Kit", "Solar Home Charging Solution", "Battery Recycling Program", "Other / General Inquiry"];
-        select.innerHTML = '';
-        t.select_opt.forEach((text, i) => {
-            const opt = document.createElement('option');
-            opt.value = values[i];
-            opt.innerText = text;
-            select.appendChild(opt);
-        });
-    }
-
-    async function loadLayout() {
-        try {
-            const [headerRes, footerRes] = await Promise.all([
-                fetch('components/header_m.html'),
-                fetch('components/footer_m.html')
-            ]);
-
-            const headerText = await headerRes.text();
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = headerText;
-            const adminLink = tempDiv.querySelector('a[href="admin.html"]');
-            if(adminLink) adminLink.remove();
-            document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
-
-            const footerPlaceholder = document.getElementById('footer-placeholder');
-            footerPlaceholder.innerHTML = await footerRes.text();
-
-            // 헤더 로드 후 스크립트 실행
-            const headerScripts = document.getElementById('header-placeholder').querySelectorAll("script");
-            headerScripts.forEach(oldScript => {
-                const newScript = document.createElement("script");
-                newScript.text = oldScript.text;
-                document.body.appendChild(newScript).parentNode.removeChild(newScript);
-            });
-
-            // 초기 언어 적용 (localStorage 확인)
-            const savedLang = localStorage.getItem('selectedLang') || 'en';
-            applyLanguage(savedLang);
-
-            // 페이지 전용 초기화
-            if (typeof initMenuToggle === 'function') initMenuToggle();
-            if (typeof initFormHandler === 'function') initFormHandler();
-            if (typeof initEeggTrigger === 'function') initEeggTrigger();
-            
-        } catch (err) {
-            console.error("Layout load failed:", err);
-        }
-    }
-
-
-    function formatWa(n) {
-        const rules = { '82': /^(\d{2})(\d{3,4})(\d{4})$/, '62': /^(\d{3})(\d{3,4})(\d{4,5})$/ };
-        for (const cc in rules) {
-            if (n.startsWith(cc)) {
-                const g = n.slice(cc.length).match(rules[cc]);
-                if (g) return `+${cc} ${g.slice(1).join('-')}`;
-            }
-        }
-        return '+' + n;
-    }
-    function loadWhatsApp() {
-        if (typeof database === 'undefined') return;
-        database.ref('siteSettings/whatsapp').once('value').then(snap => {
-            const num = String(snap.val() || '').replace(/\D/g, '');
-            if (!num) return;
-            const link = document.getElementById('waLink'), label = document.getElementById('waNum');
-            if (link) link.href = 'https://wa.me/' + num;
-            if (label) label.textContent = formatWa(num);
-        }).catch(err => console.warn('WhatsApp number load failed:', err));
-    }
-	
-    function initEeggTrigger() {
-        const trigger = document.getElementById('triggerOur');
-        if (trigger) {
-            trigger.onclick = () => { window.location.href = 'e-egg_m.html'; };
-        }
-    }
-
-    function initMenuToggle() {
-        const menuBtn = document.getElementById("menuToggleBtn");
-        const dropdown = document.getElementById("dropdownMenu");
-        const menuIcon = document.getElementById("menuIcon");
-        if (menuBtn && dropdown) {
-            menuBtn.onclick = (e) => {
-                e.stopPropagation();
-                const isOpen = dropdown.classList.contains("opacity-100");
-                if (!isOpen) {
-                    dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]");
-                    dropdown.classList.add("opacity-100", "visible", "translate-y-2");
-                    if(menuIcon) menuIcon.innerText = "✕";
-                } else { closeMenu(); }
-            };
-            function closeMenu() {
-                dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]");
-                if(menuIcon) menuIcon.innerText = "☰";
-            }
-            document.addEventListener("click", (e) => {
-                if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
-            });
-        }
-    }
-
-function initFormHandler() {
-    const form = document.getElementById('quoteForm');
-    const formStatus = document.getElementById('formStatus');
-    
-    if(form) {
-        form.onsubmit = async (e) => {
-            e.preventDefault();
-            
-            // 현재 설정된 언어 가져오기
-            const currentLang = localStorage.getItem('selectedLang') || 'en';
-            const t = translations[currentLang];
-
-            // 제출 버튼 비활성화 (모바일은 id가 'submitBtn'으로 설정된 경우 대응)
-            const submitBtn = document.getElementById('submitBtn') || form.querySelector('button[type="submit"]');
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            }
-
-            // 로딩 메시지 다국어 적용
-            formStatus.innerHTML = t.status_storing;
-            formStatus.className = 'mt-6 text-center text-lg text-cyan-400 animate-pulse';
-
-            try {
-                const formData = new FormData(form);
-                const msgData = {
-                    timestamp: Date.now(),
-                    date: new Date().toLocaleString(),
-                    company: formData.get('company'),
-                    email: formData.get('email'),
-                    phone: formData.get('phone') || 'N/A',
-                    product: formData.get('product') || 'None Selected',
-                    details: formData.get('details') || '',
-                    read: false,
-                    status: 'new'
-                };
-
-                const timeoutPromise = new Promise((_, reject) => 
-                    setTimeout(() => reject(new Error('Timeout')), 10000)
-                );
-                
-                await Promise.race([
-                    database.ref('messages').push(msgData),
-                    timeoutPromise
-                ]);
-
-                // ✅ 성공 메시지 + 하단 안내 문구 다국어 적용
-                const subText = currentLang === 'id' 
-                    ? 'Kami akan segera menghubungi Anda.' 
-                    : 'We will get back to you shortly.';
-                
-                formStatus.innerHTML = `${t.status_success}<br><span class="text-sm font-normal">${subText}</span>`;
-                formStatus.className = 'mt-6 text-center text-lg text-green-500 font-bold';
-                form.reset();
-
-            } catch (error) {
-                console.error("Submission Error:", error);
-                // ❌ 에러 메시지 다국어 적용
-                formStatus.innerHTML = t.status_error;
-                formStatus.className = 'mt-6 text-center text-lg text-red-500 font-medium';
-            } finally {
-                // 버튼 복구
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                }
-            }
-        };
+/* 다국어 데이터 — 원본 그대로 (header_m 언어 전환 → localStorage 'selectedLang') */
+const translations = {
+    en: { hero_title: "Talk to us about your goals", hero_desc: "Complete the form below and discover how we can help", company_ph: "Company / Name", email_ph: "Email Address", phone_ph: "Phone / WhatsApp (Optional)", details_ph: "Project details, required quantity, etc.",
+          select_opt: ["-- Select Product (Optional) --", "72V 20Ah Battery Pack", "EV Conversion Kit", "Solar Home Charging Solution", "Battery Recycling Program", "Other / General Inquiry"],
+          submit_btn: "Submit Request", status_storing: "Storing Request...", status_success: "✅ Submitted successfully!<br><span style='font-size:.85em;font-weight:400'>We will get back to you shortly.</span>",
+          wa_desc: "For a real-time response, please contact us on WhatsApp.", status_error: "❌ Error saving data." },
+    id: { hero_title: "Bicarakan tujuan Anda", hero_desc: "Isi formulir di bawah ini dan temukan bagaimana kami dapat membantu Anda", company_ph: "Perusahaan / Nama", email_ph: "Alamat Email", phone_ph: "Telepon / WhatsApp (Opsional)", details_ph: "Rincian proyek, jumlah yang dibutuhkan, dll.",
+          select_opt: ["-- Pilih Produk (Opsional) --", "Paket Baterai 72V 20Ah", "Kit Konversi EV", "Solusi Pengisian Daya Rumah Tenaga Surya", "Program Daur Ulang Baterai", "Pertanyaan Lain / Umum"],
+          submit_btn: "Kirim Permintaan", status_storing: "Menyimpan Permintaan...", status_success: "✅ Berhasil dikirim!<br><span style='font-size:.85em;font-weight:400'>Kami akan segera menghubungi Anda.</span>",
+          wa_desc: "Untuk respons cepat secara langsung, silakan hubungi kami melalui WhatsApp.", status_error: "❌ Gagal menyimpan data." }
+};
+function applyLanguage(lang) {
+    const t = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if (t[key]) el.innerHTML = t[key]; });
+    document.querySelector('[name="company"]').placeholder = t.company_ph;
+    document.querySelector('[name="email"]').placeholder = t.email_ph;
+    document.querySelector('[name="phone"]').placeholder = t.phone_ph;
+    document.querySelector('[name="details"]').placeholder = t.details_ph;
+    const select = document.getElementById('quoteProductSelect'), prev = select.value;
+    const values = ["", "72V 20Ah Battery Pack", "EV Conversion Kit", "Solar Home Charging Solution", "Battery Recycling Program", "Other / General Inquiry"];
+    select.innerHTML = ''; t.select_opt.forEach((text, i) => { const opt = document.createElement('option'); opt.value = values[i]; opt.innerText = text; select.appendChild(opt); });
+    select.value = prev || '';
+}
+/* 레이아웃 로드 — 원본 그대로 (header 스크립트 실행 포함) */
+async function loadLayout() {
+    try {
+        const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
+        const tempDiv = document.createElement('div'); tempDiv.innerHTML = await headerRes.text();
+        const adminLink = tempDiv.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
+        document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
+        document.getElementById('footer-placeholder').innerHTML = await footerRes.text();
+        document.getElementById('header-placeholder').querySelectorAll("script").forEach(oldScript => { const s = document.createElement("script"); s.text = oldScript.text; document.body.appendChild(s).parentNode.removeChild(s); });
+        applyLanguage(localStorage.getItem('selectedLang') || 'en');
+        if (typeof initMenuToggle === 'function') initMenuToggle();
+        document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'contact_m.html') l.classList.add('active-m'); });
+    } catch (err) { console.error("Layout load failed:", err); }
+}
+function formatWa(n) { const rules = { '82': /^(\d{2})(\d{3,4})(\d{4})$/, '62': /^(\d{3})(\d{3,4})(\d{4,5})$/ }; for (const cc in rules) { if (n.startsWith(cc)) { const g = n.slice(cc.length).match(rules[cc]); if (g) return `+${cc} ${g.slice(1).join('-')}`; } } return '+' + n; }
+function loadWhatsApp() { if (typeof database === 'undefined') return; database.ref('siteSettings/whatsapp').once('value').then(snap => { const num = String(snap.val() || '').replace(/\D/g, ''); if (!num) return; const link = document.getElementById('waLink'), label = document.getElementById('waNum'); if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num); }).catch(err => console.warn('WhatsApp number load failed:', err)); }
+function initEeggTrigger() { const trigger = document.getElementById('triggerOur'); if (trigger) trigger.onclick = () => { window.location.href = 'e-egg_m.html'; }; }
+function initMenuToggle() {
+    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
+    if (menuBtn && dropdown) {
+        menuBtn.onclick = (e) => { e.stopPropagation(); if (!dropdown.classList.contains("opacity-100")) { dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; } else { closeMenu(); } };
+        function closeMenu() { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]"); if (menuIcon) menuIcon.innerText = "☰"; }
+        document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
     }
 }
+/* Form → Firebase 'messages' (원본 데이터 구조·10초 타임아웃·다국어 메시지 그대로) */
+function initFormHandler() {
+    const form = document.getElementById('quoteForm'), formStatus = document.getElementById('formStatus');
+    if (!form || form.dataset.bound) return; form.dataset.bound = '1';
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const t = translations[localStorage.getItem('selectedLang') || 'en'] || translations.en;
+        const submitBtn = document.getElementById('submitBtn'); submitBtn.disabled = true;
+        formStatus.innerHTML = t.status_storing; formStatus.className = 'busy';
+        try {
+            const formData = new FormData(form);
+            const msgData = { timestamp: Date.now(), date: new Date().toLocaleString(), company: formData.get('company'), email: formData.get('email'), phone: formData.get('phone') || 'N/A', product: formData.get('product') || 'None Selected', details: formData.get('details') || '', read: false, status: 'new' };
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 10000));
+            await Promise.race([database.ref('messages').push(msgData), timeoutPromise]);
+            formStatus.innerHTML = t.status_success; formStatus.className = 'ok'; form.reset();
+        } catch (error) { console.error("Submission Error:", error); formStatus.innerHTML = t.status_error; formStatus.className = 'err'; }
+        finally { submitBtn.disabled = false; }
+    };
+}
 
-    document.addEventListener("DOMContentLoaded", () => { loadWhatsApp(); loadLayout(); });
-	
-	</script>
+document.addEventListener("DOMContentLoaded", () => { applyLanguage(localStorage.getItem('selectedLang') || 'en'); initFormHandler(); initEeggTrigger(); loadWhatsApp(); loadLayout(); });
 
+</script>
 </body>
 </html>

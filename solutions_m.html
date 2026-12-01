@@ -1,491 +1,356 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Solutions | TDLiD</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<script>
+    (function(){
+        var d = new Date().getDay(), map = {0:7,1:1,2:2,3:3,4:4,5:5,6:6};
+        var forced = parseInt(new URLSearchParams(window.location.search).get('day'), 10);
+        document.documentElement.setAttribute('data-day', (forced >= 1 && forced <= 7) ? forced : map[d]);
+        document.documentElement.classList.add('js');
+    })();
+</script>
+<link rel="preload" as="image" href="images/solutions/solution1.webp" fetchpriority="high">
+<title>Solutions | TDLiD</title>
+<meta name="description" content="TDLiD solutions — EV conversion, employee ownership, lease & rental, solar home charging and battery recycling in Indonesia.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04080a">
+<script src="https://cdn.tailwindcss.com" defer></script>
+<link rel="stylesheet" href="css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<style>
 
-    <style>
-        /* 드래그 및 우클릭 방지 */
-        body {
-            -webkit-user-select: none;
-            user-select: none;
-            overflow-x: hidden;
-        }
+:root {
+    --bg: #04080a; --panel: #0a1115;
+    --cyan: #22d3ee; --glow: rgba(34,211,238,.22);
+    --chrome: #e8eef3; --text: #9aa7b6; --dim: #5b6b7c; --line: rgba(255,255,255,.08);
+    --f-imp: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; --f-ui: 'Syne', system-ui, sans-serif;
+    --f-mono: 'Space Mono', ui-monospace, monospace; --f-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+[data-day="1"]{--cyan:#22d3ee;--glow:rgba(34,211,238,.24);}
+[data-day="2"]{--cyan:#d4af6a;--glow:rgba(212,175,106,.22);}
+[data-day="3"]{--cyan:#c9b06a;--glow:rgba(201,176,106,.22);}
+[data-day="4"]{--cyan:#3fae6a;--glow:rgba(63,174,106,.22);}
+[data-day="5"]{--cyan:#ff3fb0;--glow:rgba(255,63,176,.26);}
+[data-day="6"]{--cyan:#5aa9e6;--glow:rgba(90,169,230,.22);}
+[data-day="7"]{--cyan:#ff7a45;--glow:rgba(255,122,69,.26);}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg) !important; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg) !important; color: var(--chrome); font-family: var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+#page-reveal-overlay { position: fixed; inset: 0; z-index: 200000; background: #000; transform-origin: left; transition: transform 1s cubic-bezier(.7,0,.3,1); }
+#page-reveal-overlay.active { transform: translateX(-100%); }
+.glow-top::before { content: ''; position: absolute; left: 50%; top: 0; width: 80vw; height: 50vh; transform: translateX(-50%); pointer-events: none; z-index: -1;
+    background: radial-gradient(ellipse at 50% 0%, var(--glow), transparent 65%); opacity: .7; }
+.label { display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+.label::before { content: ''; width: 28px; height: 1px; background: var(--cyan); }
+.h1 { font-family: var(--f-imp); font-weight: 400; font-size: clamp(2.6rem, min(5vw, 8vh), 5.2rem); line-height: .92; letter-spacing: .02em; }
+.h1 span { color: var(--cyan); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; white-space: nowrap;
+    font-family: var(--f-ui); font-weight: 800; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; transition: transform .3s var(--ease), border-color .3s, color .3s, filter .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-pri { background: var(--cyan); color: #000; }
+.btn-line { border: 1px solid rgba(255,255,255,.18); color: var(--chrome); }
+.btn-line:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-wa { background: #25D366; color: #fff; }
+.btn-wa img { width: 20px; height: 20px; }
+html.js .rv { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+html.js .rv.in { opacity: 1; transform: none; }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--cyan); animation: spin 1s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 80px 0; color: var(--dim); font-family: var(--f-mono); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; }
 
-        /* 1. 팝업 모달 스타일 (모바일 최적화) */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.95);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10002;
-            padding: 20px;
-        }
 
-        .modal-content {
-            background: #111;
-            color: #ddd;
-            padding: 24px;
-            border-radius: 20px;
-            max-width: 100%;
-            width: 100%;
-            max-height: 85vh;
-            text-align: center;
-            border: 1px solid #333;
-            position: relative;
-            overflow-y: auto;
-        }
+.spot { position: relative; max-width: 1760px; margin: 0 auto; display: flex; flex-direction: column; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.arrows { display: flex; gap: 10px; }
+.nav-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; font-size: 1.1rem; transition: background .3s, color .3s, border-color .3s; }
+.nav-btn:hover { background: var(--cyan); border-color: var(--cyan); color: #000; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; padding: 12px 16px 14px; font-family: var(--f-ui); font-weight: 700; font-size: .84rem; color: var(--dim); white-space: nowrap; transition: color .3s; flex: 0 0 auto; }
+.tab small { font-family: var(--f-mono); font-size: .66rem; margin-right: 8px; }
+.tab i { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: left; }
+.tab.on { color: var(--chrome); } .tab.on i { transform: scaleX(1); }
+.tab.on.run i { transform: scaleX(0); animation: tprog var(--dur, 6s) linear forwards; }
+.tab.on.paused i { animation-play-state: paused; }
+@keyframes tprog { to { transform: scaleX(1); } }
+.tab:hover { color: var(--chrome); }
+#solutionsContainer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+.solution-card { grid-area: 1 / 1; min-width: 0; opacity: 0; pointer-events: none; transform: translateX(40px); transition: transform .7s var(--ease), opacity .6s ease; }
+.solution-card.is-active { opacity: 1; pointer-events: auto; transform: none; }
+.solution-card.leave-l { opacity: 0; transform: translateX(-40px); } .solution-card.leave-r { opacity: 0; transform: translateX(40px); }
+.solution-card.enter-l { transform: translateX(-40px); transition: none; }
+.shot { position: relative; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px var(--line); cursor: zoom-in; }
+.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; transition: opacity .45s ease; }
+.shot img.off { opacity: 0; }
+.shot .zoom { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; z-index: 2; pointer-events: none; }
+.info .k { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .24em; color: var(--cyan); text-transform: uppercase; }
+.info h2 { margin-top: 10px; font-family: var(--f-imp); font-weight: 400; font-size: clamp(2.2rem, min(3.4vw, 6.4vh), 4rem); line-height: .95; letter-spacing: .03em; }
+.info p { margin-top: 14px; color: var(--text); font-size: clamp(.92rem, .85rem + .2vw, 1.05rem); line-height: 1.75; font-weight: 300; }
+.pts { list-style: none; margin-top: 18px; border-top: 1px solid var(--line); }
+.pts li { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-family: var(--f-ui); font-weight: 600; font-size: .92rem; line-height: 1.4; }
+.pts li::before { content: ''; flex: 0 0 6px; height: 6px; margin-top: .45em; border-radius: 50%; background: var(--cyan); }
+.views { display: flex; gap: 10px; margin-top: 18px; }
+.view { width: 112px; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; background: #fff; outline: 1px solid var(--line); opacity: .5; transition: opacity .3s, outline-color .3s; position: relative; }
+.view img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.view span { position: absolute; left: 4px; bottom: 3px; font-family: var(--f-mono); font-size: .56rem; padding: 0 5px; border-radius: 3px; background: rgba(0,0,0,.7); color: #fff; }
+.view.on { opacity: 1; outline: 2px solid var(--cyan); }
+.cta { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+/* popup (원본 openPopup 계승) */
+.modal-backdrop { position: fixed; inset: 0; z-index: 10002; display: flex; align-items: center; justify-content: center; padding: 30px; background: rgba(0,0,0,.94); backdrop-filter: blur(8px); animation: fade .3s ease; }
+@keyframes fade { from { opacity: 0; } }
+.modal-content { max-width: min(1200px, 94vw); max-height: 92vh; overflow-y: auto; text-align: center; }
+.modal-image { max-width: 100%; max-height: calc(92vh - 150px); object-fit: contain; border-radius: 12px; background: #fff; display: block; margin: 0 auto; }
+.modal-detail { margin: 16px auto 0; max-width: 760px; color: var(--text); line-height: 1.7; }
+.modal-close-btn { margin-top: 16px; padding: 11px 28px; border-radius: 999px; background: var(--cyan); color: #000; font-family: var(--f-ui); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+.modal-close-x { position: fixed; top: 20px; right: 26px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; font-size: 1.2rem; }
 
-        .modal-image {
-            max-width: 100%;
-            height: auto;
-            object-fit: contain;
-            border-radius: 12px;
-            margin-bottom: 16px;
-        }
+#header-placeholder { position: fixed; top: 0; left: 0; width: 100%; z-index: 10001; }
+.spot { padding: calc(80px + env(safe-area-inset-top, 0px)) clamp(18px, 5.5vw, 40px) calc(50px + env(safe-area-inset-bottom, 0px)); max-width: 980px; }
+.label { font-size: 10px; letter-spacing: .26em; }
+.h1 { font-size: clamp(2.5rem, 12vw, 4.2rem); }
+.tabs { margin: 14px calc(clamp(18px, 5.5vw, 40px) * -1) 0; padding: 0 clamp(18px, 5.5vw, 40px); border: 0; gap: 8px; }
+.tab { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; overflow: hidden; }
+.tab.on { background: var(--chrome); color: #000; border-color: var(--chrome); }
+#solutionsContainer { margin-top: 16px; touch-action: pan-y; }
+.shot { width: 100%; aspect-ratio: 1.85; border-radius: 14px; }
+.ctrl { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 10px; margin-top: 12px; }
+.ctrl .nav-btn { width: 48px; height: 48px; font-size: 17px; }
+.ctrl .nav-btn:active { background: var(--cyan); color: #000; }
+.dots { display: flex; justify-content: center; gap: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.2); transition: width .3s, background .3s; }
+.dots i.on { width: 22px; background: var(--cyan); }
+.info { margin-top: 16px; }
+.info h2 { font-size: clamp(2.1rem, 9.5vw, 3.2rem); }
+.info p { font-size: .92rem; word-break: keep-all; }
+.pts li { font-size: .88rem; }
+.views { margin: 14px 0 0; } .view { width: 46%; max-width: 170px; }
+.cta .btn { flex: 1; min-width: 140px; }
+.modal-backdrop { flex-direction: column; padding: 20px 12px; }
+.modal-image { width: 100%; max-height: 62svh; }
+.modal-detail { text-align: left; font-size: .9rem; }
+.modal-close-btn { width: 100%; min-height: 50px; }
+.modal-close-x { top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
+@media (min-width: 760px) { .solution-card { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; align-items: start; } .info { margin-top: 0; } }
 
-        .modal-close-btn {
-            margin-top: 20px;
-            padding: 12px 32px;
-            background: #06b6d4;
-            color: black;
-            font-weight: 700;
-            border-radius: 50px;
-            width: 100%;
-        }
-
-        .modal-close-x {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            color: #fff;
-            font-size: 24px;
-            opacity: 0.5;
-        }
-
-        /* 2. 캐러셀 구조 (모바일 가로폭 꽉 차게) */
-        .carousel-wrapper {
-            position: relative;
-            width: 100%;
-            overflow: hidden;
-            padding: 10px 0;
-        }
-
-        #solutionsContainer {
-            perspective: 1000px;
-            width: 100%;
-            margin: 0 auto;
-            position: relative;
-            display: grid;
-            touch-action: pan-y;
-            /* 수직 스크롤은 허용, 수평 스와이프는 JS가 제어 */
-        }
-
-        .solution-card {
-            grid-area: 1 / 1 / 2 / 2;
-            width: 100%;
-            height: auto;
-            padding: 1.5rem;
-            background-color: #0a0a0a;
-            border: 1px solid #1f1f1f;
-            border-radius: 1.5rem;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 5;
-            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s ease-out;
-        }
-
-        .solution-card.is-active {
-            position: relative;
-            opacity: 1;
-            pointer-events: auto;
-            z-index: 10;
-            transform: translateX(0);
-            border-color: #06b6d4;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-        }
-
-        .solution-card img {
-            height: 180px;
-            width: 100%;
-            object-fit: contain;
-            border-radius: 12px;
-        }
-
-        /* 3. 내비게이션 버튼 (터치 영역 확대) */
-        .nav-btn {
-            position: absolute;
-            top: 40%;
-            transform: translateY(-50%);
-            z-index: 100;
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            color: #06b6d4;
-            backdrop-filter: blur(5px);
-        }
-
-        #prevBtn {
-            left: 10px;
-        }
-
-        #nextBtn {
-            right: 10px;
-        }
-
-        .nav-btn:active {
-            background: #06b6d4;
-            color: #000;
-            transform: translateY(-50%) scale(0.9);
-        }
-
-        /* 하단 스택 내비게이션 (모바일 스크롤 강화) */
-        #stackContainer::-webkit-scrollbar {
-            display: none;
-        }
-
-        #stackContainer {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-            scroll-snap-type: x mandatory;
-        }
-
-        .stack-item {
-            scroll-snap-align: center;
-            flex-shrink: 0;
-        }
-
-        /* 드롭다운 스타일 */
-        .dropdown-link {
-            padding: 16px 20px;
-            display: block;
-            color: #ccc;
-            border-bottom: 1px solid #222;
-        }
-
-        .dropdown-quote-btn {
-            padding: 16px 20px;
-            display: block;
-            background-color: #22d3ee;
-            color: #000;
-            font-weight: 700;
-            text-align: center;
-            border-radius: 0 0 11px 11px;
-        }
-
-        /* [수정] 타이틀 그라데이션 및 중앙 정렬 강화 */
-        .hero-slogan-gradient {
-            display: inline-block !important;
-            font-weight: 900 !important;
-            /* font-black과 동일 */
-            line-height: 1.2 !important;
-            padding-bottom: 0.1em;
-            /* pb-1과 유사한 효과 */
-            margin: 0 auto;
-            background: linear-gradient(to right, #0891b2 0%, #22d3ee 50%, #ffffff 100%) !important;
-            -webkit-background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
-            background-clip: text !important;
-            color: transparent !important;
-        }
-    </style>
+</style>
 </head>
+<body>
+<div id="bgm-placeholder"></div>
+<div id="header-placeholder"></div>
+<main>
+<section class="spot glow-top">
+    <div class="label">Innovation for Sustainable Mobility</div>
+    <h1 class="h1">Custom <span>Solutions</span></h1>
+    <nav class="tabs" id="tabs" aria-label="Solutions"></nav>
+    <div id="solutionsContainer"></div>
+</section>
+</main>
+<div id="footer-placeholder"></div>
+<script>
 
-<body class="bg-neutral-950 text-neutral-100 font-[Pretendard] flex flex-col min-h-screen">
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function initReveal(){const els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -20px 0px'});els.forEach(e=>io.observe(e))}
+window.addEventListener('load',()=>{const o=document.getElementById('page-reveal-overlay');if(o)setTimeout(()=>o.classList.add('active'),200)});
+const solutionsData = [
+ {
+  "id": "A",
+  "title": "EV Motorcycle Conversion",
+  "full": "A. EV Motorcycle Conversion Business",
+  "desc": "TDLID supplies electric motorcycle conversion kits and battery packs to local governments and universities in Indonesia.",
+  "pts": [
+   "Conversion kit + 72V battery pack supply",
+   "BLDC motor, controller, display & wiring set",
+   "Converted through partner workshops (bengkel)",
+   "For local governments & universities"
+  ],
+  "images": [
+   "images/solutions/solution1.webp",
+   "images/solutions/solution1-1.webp"
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Employee Ownership",
+  "full": "B. Employee Ownership",
+  "desc": "TDLID announced the 'Employee Ownership Program' with GESITS and MOTORIZ on April 30, 2024.",
+  "pts": [
+   "Electric motorcycles for civil servants & SOE employees",
+   "Program partners: GESITS · MOTORIZ",
+   "Financing by Sinarmas Hana Finance",
+   "Announced April 30, 2024"
+  ],
+  "images": [
+   "images/solutions/solution2.webp",
+   "images/solutions/solution2-1.webp"
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Lease and Rental",
+  "full": "C. Lease and Rental",
+  "desc": "TDLiD offers leasing and rental financing solutions to accelerate the adoption of electric motorcycles.",
+  "pts": [
+   "Electric motorcycle lease & rental",
+   "Battery pack lease & rental",
+   "Financing partner: Sinarmas Hana Finance",
+   "Lower upfront cost for riders and fleets"
+  ],
+  "images": [
+   "images/solutions/solution3.webp",
+   "images/solutions/solution3-1.webp"
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Solar Home Charging",
+  "full": "D. Solar home charging",
+  "desc": "TDLiD offers solar power generation systems that can be utilized by individual households and small businesses.",
+  "pts": [
+   "Solar panels + storage for homes & small businesses",
+   "Lower fuel costs for island residents",
+   "Less diesel & gasoline transport cost",
+   "Reduced carbon emissions"
+  ],
+  "images": [
+   "images/solutions/solution4.webp",
+   "images/solutions/solution4-1.webp"
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Battery Recycling",
+  "full": "E. Battery Recycling",
+  "desc": "TDLiD contributes to building a virtuous cycle ecosystem for raw materials of Indonesian nickel and recycled batteries.",
+  "pts": [
+   "Packs recovered after ~4 years of riding",
+   "Second life as stationary storage (BESS)",
+   "Then recycling & raw-material extraction",
+   "Closing the loop on Indonesian nickel"
+  ],
+  "images": [
+   "images/solutions/solution5.webp",
+   "images/solutions/solution5-1.webp"
+  ]
+ }
+];
+const AUTO = 5000;
+let currentIndex = 0, isAnimating = false, autoTimer = null, hover = false, swiped = false;
+document.documentElement.style.setProperty('--dur', AUTO + 'ms');
+const tabsEl = () => [...document.querySelectorAll('.tab')];
+const cardsEl = () => [...document.querySelectorAll('.solution-card')];
 
-    <div id="bgm-placeholder"></div>
+/* 팝업 — 원본 openPopup 계승 */
+function openPopup(imgSrc, detail) {
+    stopAuto(); tabsEl().forEach(t => t.classList.remove('run'));
+    const modal = document.createElement('div'); modal.className = 'modal-backdrop';
+    modal.innerHTML = `<span class="modal-close-x">✕</span><div class="modal-content"><img src="${imgSrc}" class="modal-image" alt=""><p class="modal-detail">${detail}</p><button class="modal-close-btn">Close</button></div>`;
+    const close = () => { if (modal.parentNode) document.body.removeChild(modal); startAuto(); };
+    modal.querySelector('.modal-close-btn').onclick = close; modal.querySelector('.modal-close-x').onclick = close;
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+    document.body.appendChild(modal);
+}
 
-    <div id="header-placeholder"></div>
-
-    <main class="flex-grow pt-24 pb-12">
-        <div class="px-6 mb-6">
-            <h3 class="text-4xl md:text-5xl font-black tracking-tight hero-slogan-gradient pb-1">
-                Custom Solutions</h3>
-            <p class="text-neutral-500 text-xs">Innovation for Sustainable Mobility</p>
-        </div>
-
-        <div class="carousel-wrapper px-4">
-            <button id="prevBtn" class="nav-btn">❮</button>
-            <button id="nextBtn" class="nav-btn">❯</button>
-
-            <div id="solutionsContainer">
+function initSolutions() {
+    document.getElementById('tabs').innerHTML = solutionsData.map((s, i) => `<button class="tab" data-i="${i}"><small>${s.id}</small>${esc(s.title)}<i></i></button>`).join('');
+    document.getElementById('solutionsContainer').innerHTML = solutionsData.map((s, i) => `<article class="solution-card ${i === currentIndex ? 'is-active' : ''}" data-index="${i}">
+        <div class="shot-wrap"><div>
+            <div class="shot popup-trigger" data-desc="${esc(s.desc)}" role="button" tabindex="0" aria-label="Enlarge">
+                <span class="zoom">⤢</span>
+                ${s.images.map((img, k) => `<img src="${img}" alt="${esc(s.full)} ${k + 1}" class="${k ? 'off' : ''}" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('')}
             </div>
+            <div class="ctrl"><button class="nav-btn" data-d="-1" aria-label="Previous">←</button><div class="dots">${solutionsData.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><button class="nav-btn" data-d="1" aria-label="Next">→</button></div>
+        </div></div>
+        <div class="info">
+            <span class="k">${s.id} · ${String(i + 1).padStart(2, '0')} / ${String(solutionsData.length).padStart(2, '0')}</span>
+            <h2>${esc(s.title)}</h2>
+            <p>${esc(s.desc)}</p>
+            <ul class="pts">${s.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+            <div class="views">${s.images.map((img, k) => `<button class="view ${k ? '' : 'on'}" data-k="${k}" aria-label="View ${k + 1}"><img src="${img}" alt="" loading="lazy"><span>0${k + 1}</span></button>`).join('')}</div>
+            <div class="cta"><a href="contact_m.html" class="btn btn-pri">Inquire →</a><a href="products_m.html" class="btn btn-line">Products</a></div>
         </div>
+    </article>`).join('');
+    tabsEl().forEach(t => t.onclick = () => jumpTo(+t.dataset.i));
+    cardsEl().forEach(card => {
+        const shot = card.querySelector('.shot'), imgs = [...shot.querySelectorAll('img')], views = [...card.querySelectorAll('.view')];
+        let k = 0;
+        const setView = n => { k = n; imgs.forEach((im, j) => im.classList.toggle('off', j !== k)); views.forEach((v, j) => v.classList.toggle('on', j === k)); };
+        views.forEach(v => v.onclick = () => { setView(+v.dataset.k); startAuto(); });
+        shot.onclick = () => { if (!swiped) openPopup(imgs[k].getAttribute('src'), shot.getAttribute('data-desc')); };
+        shot.onkeydown = e => { if (e.key === 'Enter') shot.onclick(); };
+        card._setView = setView;
+    });
+    document.querySelectorAll('.ctrl .nav-btn').forEach(b => b.onclick = () => go(+b.dataset.d));
+    mark();
+}
+function mark() {
+    tabsEl().forEach((t, k) => { t.classList.toggle('on', k === currentIndex); t.classList.remove('run'); if (k === currentIndex) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    const t = tabsEl()[currentIndex]; void t.offsetWidth;
+    if (!hover && !document.querySelector('.modal-backdrop')) t.classList.add('run');
+}
+function showCard(newIndex, direction) {
+    if (isAnimating || newIndex === currentIndex) return;
+    isAnimating = true;
+    const cards = cardsEl(), pC = cards[currentIndex], cC = cards[newIndex];
+    if (direction === 'prev') { cC.classList.add('enter-l'); void cC.offsetWidth; cC.classList.remove('enter-l'); }
+    pC.classList.add(direction === 'next' ? 'leave-l' : 'leave-r'); pC.classList.remove('is-active');
+    cC.classList.add('is-active'); if (cC._setView) cC._setView(0);
+    currentIndex = newIndex; mark();
+    setTimeout(() => { pC.classList.remove('leave-l', 'leave-r'); isAnimating = false; }, 700);
+}
+function jumpTo(idx) { if (idx === currentIndex) return; showCard(idx, idx > currentIndex ? 'next' : 'prev'); startAuto(); }
+function go(d) { showCard((currentIndex + d + solutionsData.length) % solutionsData.length, d > 0 ? 'next' : 'prev'); startAuto(); }
+/* 자동 전환: 각 솔루션의 두 번째 이미지를 중간에 보여 주고 다음 솔루션으로 */
+const stopAuto = () => clearTimeout(autoTimer);
+function startAuto() {
+    stopAuto(); mark(); if (hover || document.querySelector('.modal-backdrop')) return;
+    const card = cardsEl()[currentIndex];
+    autoTimer = setTimeout(() => { if (card && card._setView) card._setView(1);
+        autoTimer = setTimeout(() => { if (!document.hidden) showCard((currentIndex + 1) % solutionsData.length, 'next'); startAuto(); }, AUTO / 2); }, AUTO / 2);
+}
+document.getElementById('prevBtn') && (document.getElementById('prevBtn').onclick = () => go(-1));
+document.getElementById('nextBtn') && (document.getElementById('nextBtn').onclick = () => go(1));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) startAuto(); });
+async function loadLayout() {
+    try {
+        const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = await headerRes.text();
+        const adminLink = tempDiv.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
+        document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
+        const fp = document.getElementById('footer-placeholder');
+        fp.innerHTML = await footerRes.text();
+        fp.querySelectorAll("script").forEach(old => { const s = document.createElement("script"); if (old.src) s.src = old.src; else s.text = old.text; document.body.appendChild(s).parentNode.removeChild(s); });
+        if (typeof initMenuToggle === 'function') initMenuToggle();
+        document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'solutions_m.html') l.classList.add('active-m'); });
+    } catch (err) { console.error("Layout load failed:", err); }
+}
+function initMenuToggle() {
+    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
+    if (!menuBtn || !dropdown) return;
+    const closeMenu = () => { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]"); if (menuIcon) menuIcon.innerText = "☰"; };
+    menuBtn.onclick = (e) => { e.stopPropagation();
+        if (!dropdown.classList.contains("opacity-100")) { dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; }
+        else closeMenu(); };
+    document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
+}
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener("DOMContentLoaded", () => { loadLayout(); initSolutions(); 
+/* 스와이프 (원본 계승: 수평 이동이 수직보다 크고 50px 이상일 때만) */
+(function () {
+    let x0 = 0, y0 = 0; const c = document.getElementById('solutionsContainer');
+    c.addEventListener('touchstart', e => { if (!e.target.closest('.shot')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; stopAuto(); }, { passive: true });
+    c.addEventListener('touchend', e => { if (!e.target.closest('.shot')) return; const dx = x0 - e.changedTouches[0].clientX, dy = y0 - e.changedTouches[0].clientY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) { swiped = true; go(dx > 0 ? 1 : -1); setTimeout(() => swiped = false, 350); } else startAuto(); }, { passive: true });
+})(); startAuto(); });
 
-        <div id="stackContainer" class="flex gap-3 overflow-x-auto pb-6 mt-10 px-6">
-        </div>
-    </main>
-
-    <div id="footer-placeholder"></div>
-
-    <script>
-        /**
-             * 1. 레이아웃 로드 및 메뉴 초기화 (BGM 및 관리자 링크 처리 포함)
-             */
-        async function loadLayout() {
-            try {
-                // 헤더와 푸터를 병렬로 로드
-                const [headerRes, footerRes] = await Promise.all([
-                    fetch('components/header_m.html'),
-                    fetch('components/footer_m.html')
-                ]);
-
-                // 1. 헤더 처리: 관리자용 admin.html 링크가 있다면 제거
-                const headerText = await headerRes.text();
-                const headerTemp = document.createElement('div');
-                headerTemp.innerHTML = headerText;
-
-                const adminLink = headerTemp.querySelector('a[href="admin.html"]');
-                if (adminLink) adminLink.remove();
-
-                document.getElementById('header-placeholder').innerHTML = headerTemp.innerHTML;
-
-                // 2. 푸터 처리
-                const footerPlaceholder = document.getElementById('footer-placeholder');
-                footerPlaceholder.innerHTML = await footerRes.text();
-
-                // 3. [중요] 푸터 내 BGM 관련 script 수동 추출 및 실행
-                // (모바일에서 페이지 이동 시 BGM 연속성을 유지하기 위함)
-                const scripts = footerPlaceholder.querySelectorAll("script");
-                scripts.forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    if (oldScript.src) {
-                        newScript.src = oldScript.src;
-                    } else {
-                        newScript.text = oldScript.text;
-                    }
-                    document.body.appendChild(newScript).parentNode.removeChild(newScript);
-                });
-
-                // 4. 상단 메뉴 토글 기능 초기화
-                initMenuToggle();
-
-            } catch (err) {
-                console.error("Layout load failed:", err);
-            }
-        }
-
-        function initMenuToggle() {
-            const menuBtn = document.getElementById("menuToggleBtn");
-            const dropdown = document.getElementById("dropdownMenu");
-            const menuIcon = document.getElementById("menuIcon");
-
-            if (menuBtn && dropdown) {
-                menuBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    const isOpen = dropdown.classList.contains("opacity-100");
-                    if (isOpen) {
-                        dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                        dropdown.classList.add("opacity-0", "invisible");
-                        if (menuIcon) menuIcon.innerText = "☰";
-                    } else {
-                        dropdown.classList.remove("opacity-0", "invisible");
-                        dropdown.classList.add("opacity-100", "visible", "translate-y-2");
-                        if (menuIcon) menuIcon.innerText = "✕";
-                    }
-                };
-                document.addEventListener('click', (e) => {
-                    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
-                        dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                        dropdown.classList.add("opacity-0", "invisible");
-                        if (menuIcon) menuIcon.innerText = "☰";
-                    }
-                });
-            }
-        }
-
-        /**
-         * 2. 솔루션 데이터 및 로직
-         */
-        const solutionsData = [
-            { id: 'A', title: 'A. EV Motorcycle Conversion', desc: 'TDLID supplies electric motorcycle conversion kits and battery packs to local governments and universities in Indonesia.', images: ['images/solutions/solution1.webp', 'images/solutions/solution1-1.webp'] },
-            {
-                id: 'B',
-                title: 'B. Employee Ownership',
-                desc: "TDLID announced the 'Employee Ownership Program' with GESITS and MOTORIZ on April 30, 2024.",
-                images: ['images/solutions/solution2.webp', 'images/solutions/solution2-1.webp']
-            },
-
-            { id: 'C', title: 'C. Lease and Rental', desc: 'TDLiD offers leasing and rental financing solutions to accelerate the adoption of electric motorcycles.', images: ['images/solutions/solution3.webp', 'images/solutions/solution3-1.webp'] },
-            { id: 'D', title: 'D. Solar home charging', desc: 'TDLiD offers solar power generation systems that can be utilized by individual households and small businesses.', images: ['images/solutions/solution4.webp', 'images/solutions/solution4-1.webp'] },
-            { id: 'E', title: 'E. Battery Recycling', desc: 'TDLiD contributes to building a virtuous cycle ecosystem for raw materials of Indonesian nickel and recycled batteries.', images: ['images/solutions/solution5.webp', 'images/solutions/solution5-1.webp'] }
-        ];
-
-        let currentIndex = 0;
-        let isAnimating = false;
-        let autoTimer;
-
-        function openPopup(imgSrc, detail) {
-            stopAuto();
-            const modal = document.createElement('div');
-            modal.className = 'modal-backdrop';
-            modal.innerHTML = `
-            <div class="modal-content">
-                <span class="modal-close-x">✕</span>
-                <img src="${imgSrc}" class="modal-image">
-                <p class="text-sm text-neutral-400 leading-relaxed text-left">${detail}</p>
-                <button class="modal-close-btn">CLOSE</button>
-            </div>`;
-            const close = () => { document.body.removeChild(modal); startAuto(); };
-            modal.querySelector('.modal-close-btn').onclick = close;
-            modal.querySelector('.modal-close-x').onclick = close;
-            modal.onclick = (e) => { if (e.target === modal) close(); };
-            document.body.appendChild(modal);
-        }
-
-        function initSolutions() {
-            const container = document.getElementById('solutionsContainer');
-            container.innerHTML = solutionsData.map((s, idx) => `
-            <div class="solution-card ${idx === currentIndex ? 'is-active' : ''}" data-index="${idx}">
-                <h4 class="text-2xl md:text-3xl font-bold mb-6 md:mb-10 text-cyan-400 text-center">${s.title}</h4>
-                <div class="grid md:grid-cols-2 gap-6 md:gap-10 mb-10">
-                    ${s.images.map(img => `
-                        <img src="${img}" 
-                             class="popup-trigger w-full h-64 md:h-80 object-contain bg-neutral-800/20 rounded-2xl cursor-pointer hover:scale-105 transition-all duration-500 hover:rotate-1"
-                             data-desc="${s.desc.replace(/"/g, '&quot;')}">
-                    `).join('')}
-                </div>
-                <p class="text-lg md:text-xl text-neutral-300 text-center max-w-3xl mx-auto leading-relaxed font-light">${s.desc}</p>
-            </div>
-        `).join('');
-
-            renderStack();
-            initPopupEvents(); // [추가] 팝업 이벤트 바인딩 호출
-        }
-
-        // [추가] 팝업 이벤트를 따로 관리하여 따옴표 충돌 방지
-        function initPopupEvents() {
-            document.querySelectorAll('.popup-trigger').forEach(img => {
-                img.onclick = function () {
-                    const imgSrc = this.getAttribute('src');
-                    const detail = this.getAttribute('data-desc');
-                    openPopup(imgSrc, detail);
-                };
-            });
-        }
-
-        function renderStack() {
-            const stackContainer = document.getElementById('stackContainer');
-            stackContainer.innerHTML = solutionsData.map((s, idx) => `
-            <div class="stack-item p-3 bg-neutral-900 border ${idx === currentIndex ? 'border-cyan-500 bg-neutral-800' : 'border-neutral-800'} rounded-2xl cursor-pointer w-28 text-center transition-all duration-300" onclick="jumpTo(${idx})">
-                <h5 class="text-[9px] mb-2 font-bold ${idx === currentIndex ? 'text-cyan-400' : 'text-neutral-600'} line-clamp-1 uppercase tracking-tighter">${s.id} Solution</h5>
-                <div class="flex flex-col gap-1">
-                    <img src="${s.images[0]}" class="w-full h-8 object-cover rounded ${idx === currentIndex ? 'opacity-100' : 'opacity-20'} transition-opacity">
-                </div>
-            </div>
-        `).join('');
-        }
-
-        function showCard(newIndex, direction) {
-            if (isAnimating || newIndex === currentIndex) return;
-            isAnimating = true;
-
-            const cards = document.querySelectorAll('.solution-card');
-            const prevCard = cards[currentIndex];
-            const nextCard = cards[newIndex];
-            const slideDistance = window.innerWidth;
-
-            nextCard.style.transition = 'none';
-            nextCard.style.opacity = '0';
-            nextCard.classList.add('is-active');
-            void nextCard.offsetWidth;
-
-            nextCard.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s ease-out';
-            prevCard.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.6s ease-out';
-
-            requestAnimationFrame(() => {
-                prevCard.style.transform = `translateX(${direction === 'next' ? -slideDistance : slideDistance}px)`;
-                prevCard.style.opacity = '0';
-                nextCard.style.transform = 'translateX(0)';
-                nextCard.style.opacity = '1';
-            });
-
-            currentIndex = newIndex;
-            renderStack();
-
-            setTimeout(() => {
-                prevCard.classList.remove('is-active');
-                prevCard.style.transform = 'translateX(0)';
-                isAnimating = false;
-            }, 600);
-        }
-
-        function jumpTo(idx) {
-            if (idx === currentIndex) return;
-            stopAuto();
-            showCard(idx, idx > currentIndex ? 'next' : 'prev');
-            startAuto();
-        }
-
-        /**
-             * 3. [수정] 스와이프 로직 (아이패드 호환성 강화)
-             */
-        function initSwipeEvents() {
-            let touchStartX = 0;
-            let touchStartY = 0; // 수직 스크롤 감지용 추가
-            const container = document.getElementById('solutionsContainer');
-
-            // 터치 시작
-            container.addEventListener('touchstart', (e) => {
-                touchStartX = e.touches[0].clientX; // screenX 대신 clientX 사용
-                touchStartY = e.touches[0].clientY;
-                stopAuto();
-            }, { passive: true });
-
-            // 터치 종료
-            container.addEventListener('touchend', (e) => {
-                const touchEndX = e.changedTouches[0].clientX;
-                const touchEndY = e.changedTouches[0].clientY;
-
-                const dx = touchStartX - touchEndX;
-                const dy = touchStartY - touchEndY;
-
-                const swipeThreshold = 50; // 최소 50px 이상 밀어야 작동
-
-                // 수직 스크롤보다 수평 스와이프가 더 클 때만 작동 (아이패드 오작동 방지)
-                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > swipeThreshold) {
-                    if (dx > 0) {
-                        // 왼쪽으로 밀기 -> 다음 카드로
-                        showCard((currentIndex + 1) % solutionsData.length, 'next');
-                    } else {
-                        // 오른쪽으로 밀기 -> 이전 카드로
-                        showCard((currentIndex - 1 + solutionsData.length) % solutionsData.length, 'prev');
-                    }
-                }
-                startAuto();
-            }, { passive: true });
-        }
-
-        const startAuto = () => { stopAuto(); autoTimer = setInterval(() => showCard((currentIndex + 1) % solutionsData.length, 'next'), 5000); };
-        const stopAuto = () => clearInterval(autoTimer);
-
-        document.getElementById('prevBtn').onclick = () => { stopAuto(); showCard((currentIndex - 1 + solutionsData.length) % solutionsData.length, 'prev'); startAuto(); };
-        document.getElementById('nextBtn').onclick = () => { stopAuto(); showCard((currentIndex + 1) % solutionsData.length, 'next'); startAuto(); };
-
-        // 보안: 우클릭 방지
-        document.addEventListener('contextmenu', e => e.preventDefault());
-
-        document.addEventListener("DOMContentLoaded", () => {
-            loadLayout();
-            initSolutions();
-            initSwipeEvents(); // [추가] 스와이프(밀기) 이벤트 활성화
-            startAuto();
-        });
-    </script>
-
+</script>
 </body>
-
-
 </html>

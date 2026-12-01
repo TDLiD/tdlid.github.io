@@ -1,288 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Latest News | TDL Energy Indonesia</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<script>
+    (function(){
+        var d = new Date().getDay(), map = {0:7,1:1,2:2,3:3,4:4,5:5,6:6};
+        var forced = parseInt(new URLSearchParams(window.location.search).get('day'), 10);
+        document.documentElement.setAttribute('data-day', (forced >= 1 && forced <= 7) ? forced : map[d]);
+        document.documentElement.classList.add('js');
+    })();
+</script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<title>Latest News | TDL Energy Indonesia</title>
+<meta name="description" content="TDL Energy Indonesia news and press coverage.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04080a">
+<script src="https://cdn.tailwindcss.com" defer></script>
+<link rel="stylesheet" href="css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<style>
 
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+:root {
+    --bg: #04080a; --panel: #0a1115;
+    --cyan: #22d3ee; --glow: rgba(34,211,238,.22);
+    --chrome: #e8eef3; --text: #9aa7b6; --dim: #5b6b7c; --line: rgba(255,255,255,.08);
+    --f-imp: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; --f-ui: 'Syne', system-ui, sans-serif;
+    --f-mono: 'Space Mono', ui-monospace, monospace; --f-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --ease: cubic-bezier(.16,1,.3,1);
+}
+[data-day="1"]{--cyan:#22d3ee;--glow:rgba(34,211,238,.24);}
+[data-day="2"]{--cyan:#d4af6a;--glow:rgba(212,175,106,.22);}
+[data-day="3"]{--cyan:#c9b06a;--glow:rgba(201,176,106,.22);}
+[data-day="4"]{--cyan:#3fae6a;--glow:rgba(63,174,106,.22);}
+[data-day="5"]{--cyan:#ff3fb0;--glow:rgba(255,63,176,.26);}
+[data-day="6"]{--cyan:#5aa9e6;--glow:rgba(90,169,230,.22);}
+[data-day="7"]{--cyan:#ff7a45;--glow:rgba(255,122,69,.26);}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg) !important; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg) !important; color: var(--chrome); font-family: var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+#page-reveal-overlay { position: fixed; inset: 0; z-index: 200000; background: #000; transform-origin: left; transition: transform 1s cubic-bezier(.7,0,.3,1); }
+#page-reveal-overlay.active { transform: translateX(-100%); }
+.glow-top::before { content: ''; position: absolute; left: 50%; top: 0; width: 80vw; height: 50vh; transform: translateX(-50%); pointer-events: none; z-index: -1;
+    background: radial-gradient(ellipse at 50% 0%, var(--glow), transparent 65%); opacity: .7; }
+.label { display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+.label::before { content: ''; width: 28px; height: 1px; background: var(--cyan); }
+.h1 { font-family: var(--f-imp); font-weight: 400; font-size: clamp(2.6rem, min(5vw, 8vh), 5.2rem); line-height: .92; letter-spacing: .02em; }
+.h1 span { color: var(--cyan); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; white-space: nowrap;
+    font-family: var(--f-ui); font-weight: 800; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; transition: transform .3s var(--ease), border-color .3s, color .3s, filter .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-pri { background: var(--cyan); color: #000; }
+.btn-line { border: 1px solid rgba(255,255,255,.18); color: var(--chrome); }
+.btn-line:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-wa { background: #25D366; color: #fff; }
+.btn-wa img { width: 20px; height: 20px; }
+html.js .rv { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+html.js .rv.in { opacity: 1; transform: none; }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--cyan); animation: spin 1s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 80px 0; color: var(--dim); font-family: var(--f-mono); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; }
 
-    <style>
-        /* 전체 페이지 드래그 및 선택 방지 */
-        body {
-            -webkit-user-select: none;
-            user-select: none;
-            overflow-x: hidden;
-            background-color: #050505;
-            color: #f5f5f5;
-            font-family: 'Pretendard', sans-serif;
-        }
 
-        /* 데스크톱 버전에서 가져온 그래디언트 스타일 */
-        .hero-slogan-gradient {
-            background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-            padding-right: 0.15em;
-        }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 60px); position: relative; }
+main { position: relative; min-height: 100vh; padding: clamp(130px, 17vh, 180px) 0 100px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+.count { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text); white-space: nowrap; }
+.count b { color: var(--chrome); }
+.lead { margin-top: 14px; color: var(--text); font-size: 1rem; line-height: 1.7; font-weight: 300; max-width: 560px; }
+.list { margin-top: 6px; }
+.row { display: grid; grid-template-columns: 56px 1fr auto 40px; align-items: center; gap: 20px; padding: 24px 6px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .3s, padding .4s var(--ease); }
+.row:hover { background: rgba(255,255,255,.025); padding-left: 16px; }
+.row .n { font-family: var(--f-mono); font-size: .78rem; color: var(--cyan); }
+.row h2 { font-family: var(--f-ui); font-weight: 700; font-size: clamp(1rem, .95rem + .3vw, 1.2rem); line-height: 1.45; letter-spacing: .005em; }
+.row .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-family: var(--f-mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.row .meta b { color: var(--cyan); font-weight: 400; }
+.row .go { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--text); transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease); }
+.row:hover .go { background: var(--cyan); color: #000; border-color: var(--cyan); transform: rotate(-45deg); }
+.back { display: flex; justify-content: center; margin-top: 60px; }
+/* Notice accordion */
+.notice-item { border-bottom: 1px solid var(--line); }
+.notice-item .row { grid-template-columns: 56px 1fr auto 40px; }
+.notice-item.active .row { background: rgba(255,255,255,.025); }
+.notice-item.active .go { background: var(--cyan); color: #000; border-color: var(--cyan); transform: rotate(180deg); }
+.notice-item .row { border-bottom: 0; }
+.notice-item .row:hover .go { transform: none; }
+.notice-item.active .row:hover .go { transform: rotate(180deg); }
+.notice-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.notice-item.active .notice-content { grid-template-rows: 1fr; }
+.notice-content > div { overflow: hidden; }
+.notice-content-inner { margin: 0 6px 28px 82px; padding: 4px 0 4px 22px; border-left: 2px solid var(--cyan); color: #c9d2dc; font-size: 1rem; line-height: 1.85; user-select: text; -webkit-user-select: text; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.notice-content-inner img { max-width: 100%; height: auto; border-radius: 10px; margin: 14px 0; display: block; }
+.notice-content-inner a { color: var(--cyan); text-decoration: underline; }
+@media (max-width: 760px) {
+    .head { flex-direction: column; align-items: flex-start; }
+    .row, .notice-item .row { grid-template-columns: 34px 1fr 36px; gap: 12px; padding: 18px 2px; }
+    .row .meta { grid-column: 2; grid-row: 2; flex-direction: row; gap: 10px; align-items: center; }
+    .row .go { grid-column: 3; grid-row: 1 / span 2; width: 36px; height: 36px; }
+    .row:hover { padding-left: 2px; }
+    .notice-content-inner { margin: 0 2px 22px 0; padding-left: 16px; font-size: .94rem; }
+}
 
-        /* 드롭다운 스타일 (모바일 최적화) */
-        .dropdown-link {
-            padding: 16px 20px;
-            display: block;
-            color: #ccc;
-            border-bottom: 1px solid #262626;
-        }
+#header-placeholder { position: fixed; top: 0; left: 0; width: 100%; z-index: 10001; }
+main { padding: calc(92px + env(safe-area-inset-top, 0px)) 0 calc(60px + env(safe-area-inset-bottom, 0px)); }
+.wrap { padding: 0 clamp(18px, 5.5vw, 40px); }
+.label { font-size: 10px; letter-spacing: .26em; }
+.h1 { font-size: clamp(2.6rem, 12vw, 4.4rem); }
+.lead { font-size: .92rem; }
+.back { margin-top: 40px; } .back .btn { width: 100%; max-width: 420px; }
 
-        .dropdown-quote-btn {
-            padding: 16px 20px;
-            display: block;
-            background: #22d3ee;
-            color: #000;
-            font-weight: 700;
-            text-align: center;
-            border-radius: 0 0 11px 11px;
-        }
-
-        /* 뉴스 리스트 아이템 스타일 (데스크톱 스타일 이식 및 모바일 최적화) */
-        .news-list-item {
-            background-color: rgba(23, 23, 23, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 0.75rem;
-            transition: all 0.3s ease;
-            margin-bottom: 0.5rem;
-        }
-
-        .news-list-item:active {
-            background-color: rgba(23, 23, 23, 0.8);
-            border-color: rgba(6, 182, 212, 0.4);
-            transform: scale(0.98);
-        }
-
-        .arrow-icon {
-            color: rgba(6, 182, 212, 0.5);
-        }
-
-        /* [수정] Core Technology와 동일한 폰트 효과 적용 */
-        .hero-slogan-gradient {
-            display: inline-block !important;
-            font-weight: 900 !important;
-            /* font-black 효과 */
-            line-height: 1.2 !important;
-            padding-bottom: 0.1em;
-
-            /* 타 페이지와 동일한 청록-화이트 그라데이션 */
-            background: linear-gradient(to right, #0891b2 0%, #22d3ee 50%, #ffffff 100%) !important;
-            -webkit-background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
-            background-clip: text !important;
-
-            color: transparent !important;
-        }
-    </style>
+</style>
 </head>
-
-<body class="bg-neutral-950 text-neutral-100 font-[Pretendard]">
-
-    <div id="header-placeholder"></div>
-
-    <main class="pt-24 pb-12 px-5 min-h-screen">
-        <div class="max-w-full mx-auto pt-6 text-left">
-            <h2 class="text-4xl md:text-5xl font-black tracking-tight hero-slogan-gradient mb-16">
-                Latest News
-            </h2>
-
-            <div id="newsListContainer" class="flex flex-col gap-1">
-                <div class="flex flex-col items-center justify-center py-20 space-y-4">
-                    <div class="w-8 h-8 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin"></div>
-                    <p class="text-neutral-500 font-medium tracking-widest text-sm uppercase">Fetching News...</p>
-                </div>
+<body>
+<div id="header-placeholder"></div>
+<main class="glow-top">
+    <div class="wrap">
+        <div class="head">
+            <div>
+                <div class="label">Press</div>
+                <h1 class="h1">Latest <span>News</span></h1>
+                <p class="lead">TDLiD in the media — factory openings, partnerships and Indonesia’s EV transition.</p>
             </div>
-
-            <div class="mt-12 text-center pb-10">
-                <a href="index.html"
-                    class="inline-block px-8 py-3 rounded-xl border border-neutral-800 bg-neutral-900/50 text-neutral-400 text-sm font-medium active:scale-95 transition-all">
-                    &larr; Back to Home
-                </a>
-            </div>
+            <span class="count"><b id="cnt">—</b> articles</span>
         </div>
-    </main>
+        <div id="newsListContainer" class="list"><div class="empty"><div class="spin"></div>Fetching News...</div></div>
+        <div class="back"><a href="index_m.html" class="btn btn-line">← Back to Home</a></div>
+    </div>
+</main>
+<div id="footer-placeholder"></div>
+<script>
 
-    <div id="footer-placeholder"></div>
+const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
+let database = null;
+try { if (typeof firebase !== 'undefined') { if (!firebase.apps.length) firebase.initializeApp(firebaseConfig); database = firebase.database(); } } catch (e) { console.warn(e); }
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function initReveal(){const els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -20px 0px'});els.forEach(e=>io.observe(e))}
+window.addEventListener('load',()=>{const o=document.getElementById('page-reveal-overlay');if(o)setTimeout(()=>o.classList.add('active'),200)});
 
-    <script>
-        /**
-         * Firebase 설정 (news.html과 동일)
-         */
-        const firebaseConfig = {
-            apiKey: "AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",
-            authDomain: "tdlid-107669.firebaseapp.com",
-            databaseURL: "https://tdlid-107669-default-rtdb.firebaseio.com",
-            projectId: "tdlid-107669",
-            storageBucket: "tdlid-107669.firebasestorage.app",
-            messagingSenderId: "604782345004",
-            appId: "1:604782345004:web:029aeaa81f4d11c2254a89"
-        };
+/* goToLink — 원본 그대로 */
+function goToLink(url) { if (!url) return; const targetUrl = (url.startsWith('http://') || url.startsWith('https://')) ? url : 'https://' + url; try { window.open(targetUrl, '_blank'); } catch (e) { alert("Invalid Link."); } }
 
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
+function hostOf(u) { try { return new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function renderNews(items) {
+    const c = document.getElementById('newsListContainer');
+    if (!items.length) { c.innerHTML = '<p class="empty">No news articles found.</p>'; document.getElementById('cnt').textContent = '0'; return; }
+    items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    document.getElementById('cnt').textContent = items.length;
+    c.innerHTML = items.map((item, i) => {
+        const linkUrl = String(item.content || '').replace(/<[^>]*>?/gm, '').trim();
+        return `<div class="row rv" style="--d:${Math.min(i, 8) * 0.04}s" data-url="${esc(linkUrl)}" role="link" tabindex="0">
+            <span class="n">${String(i + 1).padStart(2, '0')}</span>
+            <h2>${esc(item.title)}</h2>
+            <span class="meta"><b>${esc(hostOf(linkUrl)) || 'News'}</b>${esc(item.date)}</span>
+            <span class="go" aria-hidden="true">→</span></div>`;
+    }).join('');
+    c.querySelectorAll('.row').forEach(r => { r.onclick = () => goToLink(r.dataset.url); r.onkeydown = e => { if (e.key === 'Enter') goToLink(r.dataset.url); }; });
+    initReveal();
+}
+/* Firebase 'notices' → category 'news' (원본 로직). Firebase가 응답하지 않으면 data/news.json으로 대체 */
+function loadNewsFromFirebase() {
+    let done = false;
+    const fallback = () => { if (done) return; done = true; fetch('data/news.json').then(r => r.json()).then(d => renderNews(Object.values(d.notices || {}).filter(n => n.category === 'news'))).catch(() => renderNews([])); };
+    if (!database) return fallback();
+    const t = setTimeout(fallback, 8000);
+    database.ref('notices').on('value', snapshot => {
+        clearTimeout(t); done = true;
+        const items = []; snapshot.forEach(ch => { const d = ch.val(); if (d && d.category === 'news') items.push({ id: ch.key, ...d }); });
+        renderNews(items);
+    }, err => { clearTimeout(t); console.warn(err); fallback(); });
+}
+async function loadLayout() {
+    try {
+        const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = await headerRes.text();
+        const adminLink = tempDiv.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
+        document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
+        const fp = document.getElementById('footer-placeholder');
+        fp.innerHTML = await footerRes.text();
+        fp.querySelectorAll("script").forEach(old => { const s = document.createElement("script"); if (old.src) s.src = old.src; else s.text = old.text; document.body.appendChild(s).parentNode.removeChild(s); });
+        if (typeof initMenuToggle === 'function') initMenuToggle();
+        document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'news_m.html') l.classList.add('active-m'); });
+    } catch (err) { console.error("Layout load failed:", err); }
+}
+function initMenuToggle() {
+    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
+    if (!menuBtn || !dropdown) return;
+    const closeMenu = () => { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]"); if (menuIcon) menuIcon.innerText = "☰"; };
+    menuBtn.onclick = (e) => { e.stopPropagation();
+        if (!dropdown.classList.contains("opacity-100")) { dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; }
+        else closeMenu(); };
+    document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
+}
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener("DOMContentLoaded", () => { loadLayout(); loadNewsFromFirebase(); });
 
-        /**
-         * 뉴스 데이터 로드 로직 (news.html의 로직 이식)
-         */
-        function loadNewsFromFirebase() {
-            const container = document.getElementById('newsListContainer');
-            database.ref('notices').on('value', (snapshot) => {
-                if (!snapshot.exists()) {
-                    container.innerHTML = '<p class="text-center text-neutral-600 py-20">No news articles found.</p>';
-                    return;
-                }
-
-                let newsItems = [];
-                snapshot.forEach(child => {
-                    const data = child.val();
-                    if (data.category === 'news') {
-                        newsItems.push({ id: child.key, ...data });
-                    }
-                });
-
-                if (newsItems.length === 0) {
-                    container.innerHTML = '<p class="text-center text-neutral-600 py-20">No news articles found.</p>';
-                    return;
-                }
-
-                newsItems.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-                container.innerHTML = newsItems.map((item, index) => {
-                    const num = index + 1;
-                    const displayNum = num < 10 ? '0' + num : num;
-                    // HTML 태그 제거 후 URL 추출
-                    const linkUrl = item.content.replace(/<[^>]*>?/gm, '').trim();
-
-                    return `
-                <div class="news-list-item cursor-pointer" onclick="goToLink('${linkUrl}')">
-                    <div class="flex flex-col px-5 py-4 gap-2">
-                        <div class="flex items-start gap-3 overflow-hidden">
-                            <span class="text-cyan-500 font-mono text-xs font-bold shrink-0 mt-1">${displayNum}.</span>
-                            <h2 class="text-white font-bold text-base tracking-tight leading-tight">
-                                ${item.title}
-                            </h2>
-                        </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-white/5">
-                            <div class="flex items-center gap-3">
-                                <span class="text-neutral-500 font-mono text-[10px] uppercase">${item.date}</span>
-                                <span class="text-neutral-700 text-[10px]">|</span>
-                                <span class="text-cyan-500/80 font-mono text-[10px] font-bold tracking-widest uppercase">News</span>
-                            </div>
-                            <svg class="arrow-icon w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>`;
-                }).join('');
-            });
-        }
-
-        function goToLink(url) {
-            if (!url) return;
-            const targetUrl = (url.startsWith('http://') || url.startsWith('https://')) ? url : 'https://' + url;
-            try { window.open(targetUrl, '_blank'); } catch (e) { alert("Invalid Link."); }
-        }
-
-        /**
-         * 레이아웃 로드 및 메뉴 초기화
-         */
-        async function loadLayout() {
-            try {
-                // 1. 헤더와 푸터를 동시에 불러오기
-                const [headerRes, footerRes] = await Promise.all([
-                    fetch('components/header_m.html'),
-                    fetch('components/footer_m.html')
-                ]);
-
-                // 2. 헤더 처리: 관리자 링크(admin.html) 제거 로직 적용
-                const headerText = await headerRes.text();
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = headerText;
-
-                const adminLink = tempDiv.querySelector('a[href="admin.html"]');
-                if (adminLink) adminLink.remove();
-
-                document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
-
-                // 3. 푸터 처리
-                const footerPlaceholder = document.getElementById('footer-placeholder');
-                footerPlaceholder.innerHTML = await footerRes.text();
-
-                // 4. [중요] 푸터 내 BGM 스크립트 추출 및 강제 실행
-                const scripts = footerPlaceholder.querySelectorAll("script");
-                scripts.forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    if (oldScript.src) {
-                        newScript.src = oldScript.src;
-                    } else {
-                        newScript.text = oldScript.text;
-                    }
-                    document.body.appendChild(newScript).parentNode.removeChild(newScript);
-                });
-
-                // 5. 공통 초기화 함수 실행 (메뉴 토글 등)
-                if (typeof initMenuToggle === 'function') initMenuToggle();
-
-            } catch (err) {
-                console.error("Layout Load Error:", err);
-            }
-        }
-
-        function initMenuToggle() {
-            const menuBtn = document.getElementById("menuToggleBtn");
-            const dropdown = document.getElementById("dropdownMenu");
-            const menuIcon = document.getElementById("menuIcon");
-
-            if (menuBtn && dropdown) {
-                menuBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const isOpen = dropdown.classList.contains("opacity-100");
-                    if (!isOpen) {
-                        dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]");
-                        dropdown.classList.add("opacity-100", "visible", "translate-y-2");
-                        if (menuIcon) menuIcon.innerText = "✕";
-                    } else {
-                        closeMenu();
-                    }
-                });
-
-                function closeMenu() {
-                    dropdown.classList.remove("opacity-100", "visible", "translate-y-2");
-                    dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]");
-                    if (menuIcon) menuIcon.innerText = "☰";
-                }
-
-                document.addEventListener("click", (e) => {
-                    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
-                });
-            }
-        }
-
-        // 보안: 우클릭 방지
-        document.addEventListener('contextmenu', e => e.preventDefault());
-
-        // 초기 실행: 레이아웃 로드 후 뉴스 로드
-        document.addEventListener("DOMContentLoaded", () => {
-            loadLayout();
-            loadNewsFromFirebase();
-        });
-    </script>
-
+</script>
 </body>
-
 </html>
