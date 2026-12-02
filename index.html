@@ -160,11 +160,26 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     .btn-wa:hover { transform: translateY(-3px); filter: brightness(1.06); } .btn-wa img { width: 20px; height: 20px; }
 
     /* ═════════════════ HERO ═════════════════ */
-    .hero { position: relative; height: 100vh; min-height: 780px; max-height: 1200px; overflow: hidden; display: flex; flex-direction: column; z-index: 5; }
+    /* ① Showcase — the daily background photo (battery × scooter) stands alone, nothing on top of it */
+    .hero-show { position: relative; z-index: 5; height: 100vh; height: 100svh; min-height: 620px; max-height: 1200px; }
+    .hero-show::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
+        background: linear-gradient(180deg, transparent, rgba(0,4,5,.9)); }
+    .show-cue { position: absolute; left: 50%; bottom: clamp(22px, 4.5vh, 44px); transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px;
+        font-family: var(--font-mono); font-size: .62rem; letter-spacing: .32em; text-transform: uppercase; color: var(--chrome); text-decoration: none; opacity: .8; transition: opacity .3s, color .3s;
+        animation: up 1.2s var(--ease) 1.2s both; }
+    .show-cue:hover { opacity: 1; color: var(--cyan); }
+    .show-cue i { position: relative; width: 1px; height: 48px; background: color-mix(in srgb, var(--chrome) 20%, transparent); overflow: hidden; }
+    .show-cue i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: cue-run 2s var(--ease) infinite; }
+    @keyframes cue-run { to { top: 100%; } }
+
+    /* ② Content block — text (left) + charging graphic (right), on a dark veil so the photo reads as "above" */
+    .hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; z-index: 5; }
     .hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none;
-        background: radial-gradient(ellipse 55% 60% at 70% 48%, color-mix(in srgb, var(--cyan) 16%, transparent) 0%, transparent 60%),
-                    radial-gradient(ellipse 40% 50% at 12% 18%, color-mix(in srgb, var(--lime) 7%, transparent) 0%, transparent 70%),
-                    linear-gradient(180deg, rgba(0,4,5,.55) 0%, rgba(0,4,5,.25) 40%, rgba(0,4,5,.92) 100%); }
+        background: radial-gradient(ellipse 50% 55% at 74% 46%, color-mix(in srgb, var(--cyan) 13%, transparent) 0%, transparent 62%),
+                    radial-gradient(ellipse 40% 50% at 10% 20%, color-mix(in srgb, var(--lime) 6%, transparent) 0%, transparent 70%),
+                    linear-gradient(180deg, rgba(0,4,5,.9) 0%, rgba(0,4,5,.9) 55%, rgba(0,4,5,.96) 100%); }
+    /* entrance plays when the block scrolls into view, not on page load */
+    .js .hero:not(.in) :is(.hero-copy > *, .stage, .stage *) { animation-play-state: paused; }
     .hero-grid { position: absolute; left: -10%; right: -10%; bottom: -6%; height: 46%; z-index: 0; pointer-events: none;
         background-image: linear-gradient(color-mix(in srgb, var(--cyan) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--cyan) 12%, transparent) 1px, transparent 1px);
         background-size: 70px 70px; transform: perspective(700px) rotateX(64deg); transform-origin: 50% 100%;
@@ -182,7 +197,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
         text-transform: uppercase; color: var(--cyan); opacity: .55; pointer-events: none; }
     .day-badge::before { content: var(--day-name); }
 
-    .hero-main { position: relative; z-index: 5; flex: 1; width: 100%; max-width: 1680px; margin: 0 auto; padding: 104px var(--pad) 18px; min-height: 0;
+    .hero-main { position: relative; z-index: 5; flex: 1; width: 100%; max-width: 1680px; margin: 0 auto; padding: clamp(92px, 12vh, 128px) var(--pad) 18px; min-height: 0;
         display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: clamp(20px, 3vw, 60px); }
     .pill { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border: 1px solid var(--border-2); border-radius: 999px;
         background: color-mix(in srgb, var(--cyan) 6%, transparent); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: .7rem;
@@ -209,7 +224,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     .hero-trust i { font-style: normal; color: var(--chrome); padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.02); }
 
     /* Product stage — depth parallax by translate only (photo stays undistorted) */
-    .stage { --sh: clamp(480px, calc(100vh - 250px), 820px); position: relative; height: var(--sh); display: grid; place-items: center; animation: up 1.4s var(--ease) .6s both; }
+    .stage { --sh: clamp(420px, calc(100vh - 290px), 720px); position: relative; height: var(--sh); display: grid; place-items: center; animation: up 1.4s var(--ease) .6s both; }
     .ring-text { position: absolute; width: min(48vw, calc(var(--sh) * 1.16)); aspect-ratio: 1; left: 50%; top: 48%; transform: translate(-50%,-50%); pointer-events: none; opacity: .4; }
     .ring-text svg { width: 100%; height: 100%; animation: spin 60s linear infinite; overflow: visible; }
     .ring-text text { font-family: var(--font-mono); font-size: 13px; letter-spacing: 6px; fill: var(--text); text-transform: uppercase; }
@@ -494,7 +509,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
         .rail-in { grid-template-columns: repeat(4, 1fr); } .rail-scroll { display: none; }
     }
     @media (max-width: 1100px) {
-        .hero { height: auto; max-height: none; } .hero-main { grid-template-columns: 1fr; padding-top: 130px; }
+        .hero { min-height: 0; } .hero-main { grid-template-columns: 1fr; padding-top: 56px; }
         .stage { --sh: 640px; } .callout { display: none; }
         .story, .apps, .anatomy, .cta-grid { grid-template-columns: 1fr; }
         .story-pin { position: relative; top: 0; height: 640px; }
@@ -529,12 +544,16 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     <main class="flex-grow">
 
         <!-- ═══════════ HERO ═══════════ -->
+        <section class="hero-show" id="top" aria-label="TDLiD — 72V battery pack and electric scooter">
+            <div class="hud hud-tl"></div><div class="hud hud-tr"></div>
+            <div class="day-badge"></div>
+            <a href="#hero" class="show-cue">Discover TDLiD<i></i></a>
+        </section>
+
         <section class="hero" id="hero">
             <div class="hero-bg"></div>
             <div id="bg-stars"></div>
             <div class="hero-grid"></div>
-            <div class="hud hud-tl"></div><div class="hud hud-tr"></div>
-            <div class="day-badge"></div>
 
             <div class="hero-main">
                 <div class="hero-copy">
@@ -982,7 +1001,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
 
     /* ── Scroll reveal + anatomy explode ── */
     function initReveal() {
-        const els = document.querySelectorAll('.reveal, #anatomy');
+        const els = document.querySelectorAll('.reveal, #anatomy, #hero');
         if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in', 'open')); return; }
         const io = new IntersectionObserver((entries) => entries.forEach(en => {
             if (!en.isIntersecting) return;
