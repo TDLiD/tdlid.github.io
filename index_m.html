@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="description" id="metaDescription" content="">
-<meta name="keywords" id="metaKeywords" content="">
+<meta name="description" id="metaDescription" content="TDL Energy Indonesia (TDLiD) — 72V lithium battery packs, EV conversion and renewable energy solutions for electric motorbikes in Indonesia. Established by Enchem Group.">
+<meta name="keywords" id="metaKeywords" content="TDLiD, TDL Energy Indonesia, 72V battery pack, electric motorcycle battery, EV conversion Indonesia, motor listrik, Enchem">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#030a0d">
 <title>TDL Energy Indonesia — Battery Packs for Electric Scooters</title>
@@ -35,29 +35,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://tdlid-107669-default-rtdb.firebaseio.com">
 <!-- Fonts: only the weights actually used, swap = text visible immediately -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
 
-<!-- ════ 4) FIREBASE — loaded ASYNC (no render blocking). All DB work waits on fbReady ════ -->
+<!-- ════ 4) PAGE SCRIPT — Firebase·방문기록·레이아웃은 js/tdl-core.js (defer, 캐시됨) ════ -->
+<script src="js/tdl-core.js" defer></script>
+<link rel="preload" as="image" href="images/logo/logo-m.webp">
 <script>
-const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-let database=null;
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
-const fbReady=(async()=>{
-    await loadScript('https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js');
-    await loadScript('https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js');
-    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    database=firebase.database();
-    return database;
-})();
-fbReady.catch(e=>console.warn('Firebase load failed:',e));
-
-/* ── Live settings: SEO + popup + banner (원본 로직 그대로) ── */
+/* ── SEO + 공지 팝업 + 긴급 배너: 1회 조회 (예전: 실시간 구독 → 방문자마다 DB 연결 유지) ── */
 function initLiveSettings(){
-    fbReady.then(()=>{
-    database.ref('siteSettings/seo').on('value',(snapshot)=>{const data=snapshot.val();if(data){if(data.description)document.getElementById('metaDescription').content=data.description;if(data.keywords)document.getElementById('metaKeywords').content=data.keywords}});
-    database.ref('siteSettings/popups').on('value',(snapshot)=>{
+    TDL.read('siteSettings/seo').then(snapshot=>{const data=snapshot.val();if(data){if(data.description)document.getElementById('metaDescription').content=data.description;if(data.keywords)document.getElementById('metaKeywords').content=data.keywords}}).catch(()=>{});
+    TDL.read('siteSettings/popups').then((snapshot)=>{
         const popupElement=document.getElementById('mainPopup');
         const popupBox=popupElement.querySelector('.popup-box');
         const popupText=document.getElementById('popupText');
@@ -79,37 +67,13 @@ function initLiveSettings(){
         }else{popupElement.style.display='none'}
         if(activeBannerData&&bannerElement&&bannerText){bannerElement.style.display='block';bannerText.innerHTML=activeBannerData.text||activeBannerData.bannerContent||'Notice'}
         else if(bannerElement){bannerElement.style.display='none'}
-    });
     }).catch(()=>{});
 }
 function closePopupManually(){document.getElementById('mainPopup').style.display='none'}
-function openAdminAuth(){const modal=document.getElementById('adminAuthModal');modal.classList.remove('hidden');document.getElementById('adminPasswordInput').focus();document.body.style.overflow='hidden'}
-function closeAdminAuth(){const modal=document.getElementById('adminAuthModal');modal.classList.add('hidden');document.getElementById('adminPasswordInput').value='';document.body.style.overflow=''}
-async function verifyAdminPassword(){const inputPw=document.getElementById('adminPasswordInput').value;if(inputPw.length>0){sessionStorage.setItem('admin_pre_auth','true');window.location.href="admin/login.html"}else{alert("Please enter password.")}}
-
-/* ── Visit logging: same data as before, but runs when the browser is idle ── */
-async function recordVisit(){
-    try{
-        await fbReady;
-        let geoData={ip:"0.0.0.0",country:"Unknown",city:"Unknown"};
-        try{
-            const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),3000);
-            const response=await fetch('https://ipapi.co/json/',{signal:ctrl.signal}); clearTimeout(to);
-            const data=await response.json(); geoData={ip:data.ip,country:data.country_name,city:data.city};
-        }catch(e){console.warn("Geo API skipped:",e.name)}
-        const ua=navigator.userAgent,now=new Date();
-        database.ref('visits').push({timestamp:now.getTime(),timeStr:now.toLocaleString(),page:location.pathname.split('/').pop()||'index_m.html',ip:geoData.ip,country:geoData.country,city:geoData.city,device:"Mobile",os:getOS(ua),browser:getBrowser(ua),sid:getSessionId(),referrer:document.referrer||"Direct"});
-    }catch(e){console.error("History error:",e)}
-}
-function getOS(ua){if(ua.indexOf("Windows")!==-1)return"Windows";if(ua.indexOf("Mac")!==-1)return"macOS";if(ua.indexOf("Android")!==-1)return"Android";if(ua.indexOf("iPhone")!==-1||ua.indexOf("iPad")!==-1)return"iOS";return"Unknown"}
-function getBrowser(ua){if(ua.indexOf("Edge")!==-1||ua.indexOf("Edg")!==-1)return"Edge";if(ua.indexOf("Chrome")!==-1)return"Chrome";if(ua.indexOf("Safari")!==-1)return"Safari";if(ua.indexOf("Firefox")!==-1)return"Firefox";return"Others"}
-function getSessionId(){if(!sessionStorage.getItem('session_id')){sessionStorage.setItem('session_id','s_'+Math.random().toString(36).substr(2,9))}return sessionStorage.getItem('session_id')}
-(window.requestIdleCallback||function(f){return setTimeout(f,1200)})(recordVisit,{timeout:4000});
+/* 🛡️ 관리자 → 로그인 페이지로 바로 이동 (예전 모달은 어떤 값을 넣어도 로그인 페이지로 보내기만 했음) */
+function openAdminAuth(){window.location.href='admin/login.html'}
 </script>
 
-<!-- Tailwind: still needed by header_m / footer_m components, but deferred so it never blocks first paint -->
-<script src="https://cdn.tailwindcss.com" defer></script>
-<link rel="stylesheet" href="css/main.css">
 
 <style>
 /* ══════════════════════════════════════════════════════════════
@@ -401,15 +365,6 @@ main{overflow-x:clip}
 .effect-rotation{animation:rotateIn .7s cubic-bezier(.34,1.56,.64,1) forwards}.effect-slide{animation:slideInCenter .6s ease-out forwards}
 .effect-classic{animation:fadeIn .4s ease-in forwards}.popup-exit-active{opacity:0;transform:scale(.9);transition:all .5s ease-in}
 
-#adminAuthModal{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.92)}
-#adminAuthModal.hidden{display:none!important}
-.auth-box{width:100%;max-width:360px;background:#0b1116;border:1px solid var(--b2);border-radius:20px;padding:30px 24px;text-align:center}
-.auth-box h3{color:var(--cy);font:400 1.6rem var(--f-imp);letter-spacing:.14em}
-.auth-box p{color:var(--text);font:400 10px var(--f-mono);letter-spacing:.14em;margin:4px 0 20px}
-.auth-box input{width:100%;min-height:48px;background:#000;border:1px solid #1f2933;border-radius:12px;color:#fff;text-align:center;letter-spacing:.3em;font-size:16px;outline:none;margin-bottom:18px}
-.auth-box input:focus{border-color:var(--cy)}
-.auth-row{display:flex;gap:10px}.auth-row button{flex:1;min-height:46px;border:0;border-radius:12px;font:800 12px var(--f-ui);letter-spacing:.1em}
-.auth-cancel{background:#1f2933;color:var(--text)}.auth-ok{background:var(--cy);color:#000}
 
 #imageModal{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:10000;display:none}
 .im-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:16px}
@@ -601,20 +556,20 @@ main{overflow-x:clip}
             <img src="images/home/oyika.webp" alt="OYIKA" loading="lazy" decoding="async">
             <img src="images/home/GESITS.webp" alt="GESITS" loading="lazy" decoding="async">
             <img src="images/home/yadea.png" alt="YADEA" loading="lazy" decoding="async">
-            <img src="images/home/tws.png" alt="TWS" loading="lazy" decoding="async">
+            <img src="images/home/tws.webp" alt="TWS" loading="lazy" decoding="async">
             <img src="images/home/ALESSA.webp" alt="ALESSA" loading="lazy" decoding="async">
         </div></div>
         <div class="wrap">
             <div class="eyebrow rv" style="color:var(--lime)">International Standards</div>
             <h2 class="h2 rv" style="--d:.06s">GLOBAL <em>COMPLIANCE</em> &amp; SAFETY</h2>
             <div id="certifications-inside-hero" class="interactive-certs">
-                <a href="#" class="cert-link" data-original-src="images/certification/CE-EMC-TEST.webp"><img src="images/certification/CE-EMC-TEST.webp" alt="CE" loading="lazy" decoding="async"><span>CE · EMC</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/CB-TEST.webp"><img src="images/certification/CB-TEST.webp" alt="CB" loading="lazy" decoding="async"><span>CB Test</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/EMC-COMPLIANCE.webp"><img src="images/certification/EMC-COMPLIANCE.webp" alt="EMC" loading="lazy" decoding="async"><span>EMC</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/IEC-62619.webp"><img src="images/certification/IEC-62619.webp" alt="IEC" loading="lazy" decoding="async"><span>IEC 62619</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/Material-Safety.webp"><img src="images/certification/Material-Safety.webp" alt="MSDS" loading="lazy" decoding="async"><span>MSDS</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/UN38.3.webp"><img src="images/certification/UN38.3.webp" alt="UN38.3" loading="lazy" decoding="async"><span>UN38.3</span></a>
-                <a href="#" class="cert-link" data-original-src="images/certification/Dangerous-Goods.webp"><img src="images/certification/Dangerous-Goods.webp" alt="Dangerous Goods" loading="lazy" decoding="async"><span>DG</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/CE-EMC-TEST.webp"><img src="images/certification/thumb/CE-EMC-TEST.webp" alt="CE" loading="lazy" decoding="async"><span>CE · EMC</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/CB-TEST.webp"><img src="images/certification/thumb/CB-TEST.webp" alt="CB" loading="lazy" decoding="async"><span>CB Test</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/EMC-COMPLIANCE.webp"><img src="images/certification/thumb/EMC-COMPLIANCE.webp" alt="EMC" loading="lazy" decoding="async"><span>EMC</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/IEC-62619.webp"><img src="images/certification/thumb/IEC-62619.webp" alt="IEC" loading="lazy" decoding="async"><span>IEC 62619</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/Material-Safety.webp"><img src="images/certification/thumb/Material-Safety.webp" alt="MSDS" loading="lazy" decoding="async"><span>MSDS</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/UN38.3.webp"><img src="images/certification/thumb/UN38.3.webp" alt="UN38.3" loading="lazy" decoding="async"><span>UN38.3</span></a>
+                <a href="#" class="cert-link" data-original-src="images/certification/Dangerous-Goods.webp"><img src="images/certification/thumb/Dangerous-Goods.webp" alt="Dangerous Goods" loading="lazy" decoding="async"><span>DG</span></a>
             </div>
         </div>
     </section>
@@ -641,19 +596,6 @@ main{overflow-x:clip}
     </section>
 
 </main>
-
-<!-- Admin auth modal (원본 기능 유지) -->
-<div id="adminAuthModal" class="hidden">
-    <div class="auth-box">
-        <h3>ADMIN ACCESS</h3>
-        <p>DATABASE AUTHENTICATION REQUIRED</p>
-        <input type="password" id="adminPasswordInput" placeholder="••••••••">
-        <div class="auth-row">
-            <button class="auth-cancel" onclick="closeAdminAuth()">Cancel</button>
-            <button class="auth-ok" onclick="verifyAdminPassword()">Verify</button>
-        </div>
-    </div>
-</div>
 
 <!-- Image modal (원본 유지) -->
 <div id="imageModal">
@@ -806,7 +748,7 @@ function initAnatomy() {
 /* ── Weekday bike (원본 규칙 bike1~7.gif) ── */
 function setWeekdayBike() {
     const img = $('#weekday-bike'); if (!img || img.dataset.set) return;
-    const d = new Date().getDay(); img.src = `images/bg/bike${d === 0 ? 7 : d}.gif`; img.dataset.set = '1';
+    const d = new Date().getDay(); img.src = `images/bg/bike${d === 0 ? 3 : d}.webp`; img.dataset.set = '1';   // 애니메이션 WebP (GIF 대비 약 95% 작음), 일요일=bike3
 }
 
 /* ── WhatsApp number from admin (siteSettings/whatsapp) ── */
@@ -816,40 +758,14 @@ function formatWa(n) {
     return '+' + n;
 }
 function loadWhatsApp() {
-    fbReady.then(db => db.ref('siteSettings/whatsapp').once('value')).then(snap => {
-        const num = String(snap.val() || '').replace(/\D/g, ''); if (!num) return;
+    TDL.whatsapp().then(num => {
+        if (!num) return;
         $('#ctaWaLink').href = 'https://wa.me/' + num; $('#ctaWaNum').textContent = formatWa(num);
     }).catch(() => {});
 }
 
-/* ── Layout loader (원본 로직 유지) ── */
-async function loadLayout() {
-    try {
-        const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = await headerRes.text();
-        const adminLink = tempDiv.querySelector('a[href="admin/admin.html"]');
-        if (adminLink) adminLink.remove();
-        $('#header-placeholder').innerHTML = tempDiv.innerHTML;
-        const fp = $('#footer-placeholder');
-        fp.innerHTML = await footerRes.text();
-        fp.querySelectorAll('script').forEach(s => { const ns = document.createElement('script'); ns.text = s.text; document.body.appendChild(ns).parentNode.removeChild(ns); });
-        initNavigation();
-        initAdminTrigger();
-        initCertModal();
-        initLiveSettings();
-    } catch (err) { console.error('Layout Load Error:', err); initCertModal(); initAdminTrigger(); initLiveSettings(); }
-}
-
-function initNavigation() {
-    const menuBtn = $('#menuToggleBtn'), dropdown = $('#dropdownMenu'), menuIcon = $('#menuIcon');
-    if (menuBtn && dropdown) menuBtn.onclick = (e) => {
-        e.stopPropagation();
-        const isHidden = dropdown.classList.contains('invisible');
-        if (isHidden) { dropdown.classList.remove('opacity-0', 'invisible'); dropdown.classList.add('opacity-100', 'visible', 'translate-y-2'); if (menuIcon) menuIcon.innerText = '✕'; }
-        else { dropdown.classList.remove('opacity-100', 'visible', 'translate-y-2'); dropdown.classList.add('opacity-0', 'invisible'); if (menuIcon) menuIcon.innerText = '☰'; }
-    };
-}
+/* ── Layout: 헤더/푸터 로드·메뉴·WhatsApp → js/tdl-core.js (헤더 스크립트도 이제 실행됨) ── */
+function loadLayout() { return TDL.layout().then(() => { initAdminTrigger(); initCertModal(); }); }
 function initAdminTrigger() { const tw = $('#triggerWord'); if (tw && !tw.dataset.bound) { tw.dataset.bound = '1'; tw.addEventListener('click', e => { e.preventDefault(); openAdminAuth(); }); } }
 function initCertModal() {
     $$('.cert-link').forEach(link => link.onclick = (e) => {
@@ -878,7 +794,6 @@ function createHeartFormation() {
 }
 
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.getElementById('adminPasswordInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') verifyAdminPassword(); });
 
 function safe(f) { try { f(); } catch (e) { console.error(f.name, e); } }
 document.addEventListener('DOMContentLoaded', () => {
@@ -886,8 +801,9 @@ document.addEventListener('DOMContentLoaded', () => {
     [initPageReveal, initStars, initUnionMotion, initObservers, initCertModal, initAdminTrigger].forEach(safe);
     // Network: start immediately but never blocks rendering
     loadLayout().then(() => safe(initPillarEgg));
-    // Non-critical: after first paint / when idle
-    idle(() => [initLoops, initAiTag, initCarousel, initAnatomy, loadWhatsApp].forEach(safe), { timeout: 1500 });
+    // Non-critical: after first paint / when idle (DB 작업 포함)
+    idle(() => [initLoops, initAiTag, initCarousel, initAnatomy].forEach(safe), { timeout: 1500 });
+    TDL.idle(() => [initLiveSettings, loadWhatsApp, TDL.logVisit].forEach(safe), 2500);
 });
 </script>
 <script>
@@ -911,7 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
     function fire() {
         if (anim || !atTop()) return;
-        if (document.hidden || visible('mainPopup') || visible('adminAuthModal') || visible('imageModal')) return arm();   // 대기 후 재시도
+        if (document.hidden || visible('mainPopup') || visible('imageModal')) return arm();   // 대기 후 재시도
         const from = scrollY, to = target();
         if (to - from < TOP_ZONE) return;
         const t0 = performance.now();

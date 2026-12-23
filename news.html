@@ -11,18 +11,15 @@
     })();
 </script>
 <script>(function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="news.html"){window.location.href="news_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();</script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-<title>Latest News | TDL Energy Indonesia</title>
+<script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
+    <title>Latest News | TDL Energy Indonesia</title>
 <meta name="description" content="TDL Energy Indonesia news and press coverage.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#04080a">
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="css/main.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
 <style>
 
 :root {
@@ -131,9 +128,9 @@ main { position: relative; min-height: 100vh; padding: clamp(130px, 17vh, 180px)
 <div id="footer-placeholder"></div>
 <script>
 
-const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-let database = null;
-try { if (typeof firebase !== 'undefined') { if (!firebase.apps.length) firebase.initializeApp(firebaseConfig); database = firebase.database(); } } catch (e) { console.warn(e); }
+
+
+
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function initReveal(){const els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
 const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -20px 0px'});els.forEach(e=>io.observe(e))}
@@ -163,17 +160,16 @@ function renderNews(items) {
 function loadNewsFromFirebase() {
     let done = false;
     const fallback = () => { if (done) return; done = true; fetch('data/news.json').then(r => r.json()).then(d => renderNews(Object.values(d.notices || {}).filter(n => n.category === 'news'))).catch(() => renderNews([])); };
-    if (!database) return fallback();
     const t = setTimeout(fallback, 8000);
-    database.ref('notices').on('value', snapshot => {
+    // 뉴스만 조회 (예전: notices 전체를 실시간 구독 → 공지·뉴스 전부를 계속 내려받고 연결 유지)
+    TDL.query('notices', r => r.orderByChild('category').equalTo('news')).then(snapshot => {
         clearTimeout(t); done = true;
         const items = []; snapshot.forEach(ch => { const d = ch.val(); if (d && d.category === 'news') items.push({ id: ch.key, ...d }); });
         renderNews(items);
-    }, err => { clearTimeout(t); console.warn(err); fallback(); });
+    }).catch(err => { clearTimeout(t); console.warn(err); fallback(); });
 }
-function initMenuToggle(){const menuBtn=document.getElementById("menuToggleBtn"),dropdown=document.getElementById("dropdownMenu"),menuIcon=document.getElementById("menuIcon");if(menuBtn&&dropdown){menuBtn.onclick=(e)=>{e.stopPropagation();if(!dropdown.classList.contains("opacity-100")){dropdown.classList.remove("opacity-0","invisible","-translate-y-2");dropdown.classList.add("opacity-100","visible","translate-y-0");if(menuIcon)menuIcon.innerText="✕"}else{closeMenu()}};const closeMenu=()=>{dropdown.classList.remove("opacity-100","visible","translate-y-0");dropdown.classList.add("opacity-0","invisible","-translate-y-2");if(menuIcon)menuIcon.innerText="☰"};document.addEventListener("click",(e)=>{if(!dropdown.contains(e.target)&&!menuBtn.contains(e.target))closeMenu()})}}
-async function loadLayout(){try{const hRes=await fetch('components/header.html'),hHTML=await hRes.text(),hPlace=document.getElementById('header-placeholder');hPlace.innerHTML=hHTML;hPlace.querySelectorAll("script").forEach(oldScript=>{const newScript=document.createElement("script");let txt=oldScript.text;if(txt.includes("admin.html")){txt=txt.replace(/admin\.html/g,"admin/admin.html")}newScript.text=txt;document.body.appendChild(newScript).parentNode.removeChild(newScript)});const aRes=await fetch('components/admin-auth.html'),aHTML=await aRes.text();let aDiv=document.getElementById('admin-auth-placeholder')||Object.assign(document.createElement('div'),{id:'admin-auth-placeholder'});if(!aDiv.parentNode)document.body.appendChild(aDiv);aDiv.innerHTML=aHTML;aDiv.querySelectorAll("script").forEach(s=>{const ns=document.createElement("script");if(s.src)ns.src=s.src;else ns.text=s.text;document.body.appendChild(ns).parentNode.removeChild(ns)});const fRes=await fetch('components/footer.html');document.getElementById('footer-placeholder').innerHTML=await fRes.text();const bRes=await fetch('components/bgm.html'),bPlace=document.getElementById('bgm-placeholder');if(bPlace){bPlace.innerHTML=await bRes.text();bPlace.querySelectorAll("script").forEach(s=>{const ns=document.createElement("script");ns.text=s.text;document.body.appendChild(ns).parentNode.removeChild(ns)})}initMenuToggle()}catch(err){console.error("Layout Error:",err)}}
 document.addEventListener('contextmenu', e => e.preventDefault());
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
 document.addEventListener("DOMContentLoaded", () => { loadLayout(); loadNewsFromFirebase(); });
 
 </script>

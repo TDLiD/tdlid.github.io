@@ -363,15 +363,21 @@ function selectEffect(effectId) {
     document.querySelectorAll('.effect-btn').forEach(btn => btn.classList.toggle('selected', btn.dataset.effect === effectId));
 }
 
+// 개수만 필요할 때: REST shallow 조회 (키 목록만 받음) — 예전처럼 visits 전체 데이터를 내려받지 않음
+async function countKeys(path) {
+    try {
+        const t = await auth.currentUser.getIdToken();
+        const r = await fetch(firebaseConfig.databaseURL + '/' + path + '.json?shallow=true&auth=' + encodeURIComponent(t));
+        const j = await r.json();
+        return j && typeof j === 'object' ? Object.keys(j).length : 0;
+    } catch (e) { console.warn('count failed', path, e); return null; }
+}
 function loadDashboardStats() {
-    // 방문자 경로: 방문 기록은 'visits' 에 저장됨 (기존 'visitorLogs' 는 존재하지 않아 0 으로 표시되던 문제 수정)
     const refs = { 'visits': 'stat-visitors', 'messages': 'stat-inquiries', 'notices': 'stat-posts', 'adminMemos': 'stat-memos' };
-    Object.keys(refs).forEach(path => {
-        database.ref(path).on('value', snap => {
-            const el = document.getElementById(refs[path]);
-            if (el) el.innerText = snap.numChildren().toLocaleString();
-        }, err => console.log(`${path} access pending...`));
-    });
+    Object.keys(refs).forEach(path => countKeys(path).then(n => {
+        const el = document.getElementById(refs[path]);
+        if (el && n !== null) el.innerText = n.toLocaleString();
+    }));
 }
 
 function markSlots() {

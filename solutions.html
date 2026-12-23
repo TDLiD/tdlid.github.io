@@ -10,20 +10,17 @@
         document.documentElement.classList.add('js');
     })();
 </script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
 <script>(function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="solutions.html"){window.location.href="solutions_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();</script>
 <link rel="preload" as="image" href="images/solutions/solution1.webp" fetchpriority="high">
-<title>Solutions | TDLiD</title>
+<script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
+    <title>Solutions | TDLiD</title>
 <meta name="description" content="TDLiD solutions — EV conversion, employee ownership, lease & rental, solar home charging and battery recycling in Indonesia.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#04080a">
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="css/main.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
 <style>
 
 :root {
@@ -144,39 +141,11 @@ html.js .rv.in { opacity: 1; transform: none; }
 </main>
 <div id="footer-placeholder"></div>
 <script>
-const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-if (typeof firebase !== 'undefined' && !firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-const auth = (typeof firebase !== 'undefined') ? firebase.auth() : null, database = (typeof firebase !== 'undefined') ? firebase.database() : null;
+
+
+
 const messages = ["Custom Solutions", "TDL Energy Indonesia", "Deliver the best products and services to our customers", "Promote leadership consistently", "Create and Innovate value"];
 let mi = 0; setInterval(() => { if (document.hidden) return; const e = document.getElementById('ai-msg'); if (!e) return; mi = (mi + 1) % messages.length; e.style.opacity = 0; setTimeout(() => { e.textContent = messages[mi]; e.style.opacity = 1; }, 300); }, 4000);
-async function loadLayout() {
-    try {
-        const headerRes = await fetch('components/header.html');
-        const headerPlaceholder = document.getElementById('header-placeholder');
-        headerPlaceholder.innerHTML = await headerRes.text();
-        headerPlaceholder.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); let scriptText = oldScript.text; if (scriptText.includes("admin.html")) scriptText = scriptText.replace(/admin\.html/g, "admin/admin.html"); newScript.text = scriptText; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const authRes = await fetch('components/admin-auth.html');
-        let authDiv = document.getElementById('admin-auth-placeholder') || document.createElement('div');
-        authDiv.id = 'admin-auth-placeholder';
-        if (!authDiv.parentNode) document.body.appendChild(authDiv);
-        authDiv.innerHTML = await authRes.text();
-        authDiv.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const footerRes = await fetch('components/footer.html');
-        const footerPlaceholder = document.getElementById('footer-placeholder');
-        footerPlaceholder.innerHTML = await footerRes.text();
-        footerPlaceholder.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const bgmRes = await fetch('components/bgm.html');
-        const bgmPlaceholder = document.getElementById('bgm-placeholder');
-        if (bgmPlaceholder) { bgmPlaceholder.innerHTML = await bgmRes.text(); bgmPlaceholder.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); }); }
-        initMenuToggle();
-    } catch (err) { console.error("Layout Load Error:", err); }
-}
-function initMenuToggle() {
-    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
-    if (menuBtn && dropdown) { menuBtn.onclick = (e) => { e.stopPropagation(); const isOpen = dropdown.classList.contains("visible");
-        if (isOpen) { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible"); if (menuIcon) menuIcon.innerText = "☰"; }
-        else { dropdown.classList.remove("opacity-0", "invisible"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; } }; }
-}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function initReveal(){const els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
 const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -20px 0px'});els.forEach(e=>io.observe(e))}
@@ -341,6 +310,7 @@ document.getElementById('nextBtn') && (document.getElementById('nextBtn').onclic
 document.addEventListener('visibilitychange', () => { if (!document.hidden) startAuto(); });
 
 document.addEventListener('contextmenu', e => e.preventDefault());
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
 document.addEventListener("DOMContentLoaded", () => { loadLayout(); initSolutions(); 
 const sc = document.getElementById('solutionsContainer');
 sc.addEventListener('mouseenter', () => { hover = true; stopAuto(); tabsEl()[currentIndex].classList.add('paused'); });

@@ -169,8 +169,8 @@ select.inp option { background:#0a1014; }
     </header>
 
     <section class="grid g-stats" style="margin-bottom:16px">
-        <div class="stat" style="cursor:default"><div class="stat-ic">👤</div><div><div class="stat-k">Unique Visitors</div><h2 id="uniqueCount" class="stat-v">0</h2></div></div>
-        <div class="stat" style="cursor:default;--c:#3b82f6"><div class="stat-ic">📈</div><div><div class="stat-k">Total Hits</div><h2 id="totalCount" class="stat-v">0</h2></div></div>
+        <div class="stat" style="cursor:default"><div class="stat-ic">👤</div><div><div class="stat-k">Unique Visitors · 90d</div><h2 id="uniqueCount" class="stat-v">0</h2></div></div>
+        <div class="stat" style="cursor:default;--c:#3b82f6"><div class="stat-ic">📈</div><div><div class="stat-k">Total Hits · All</div><h2 id="totalCount" class="stat-v">0</h2></div></div>
         <div class="stat" style="cursor:default;--c:var(--green)"><div class="stat-ic">☀️</div><div><div class="stat-k">Today</div><h2 id="todayCount" class="stat-v">0</h2></div></div>
         <div class="stat" style="cursor:default;--c:var(--violet)"><div class="stat-ic">🗓️</div><div><div class="stat-k">Last 7 Days</div><h2 id="weekCount" class="stat-v">0</h2></div></div>
     </section>
@@ -251,13 +251,24 @@ auth.onAuthStateChanged((user) => {
 
 const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
+// 개수만 필요할 때: REST shallow 조회 (키 목록만 받음) — 예전처럼 visits 전체 데이터를 내려받지 않음
+async function countKeys(path) {
+    try {
+        const t = await auth.currentUser.getIdToken();
+        const r = await fetch(firebaseConfig.databaseURL + '/' + path + '.json?shallow=true&auth=' + encodeURIComponent(t));
+        const j = await r.json();
+        return j && typeof j === 'object' ? Object.keys(j).length : 0;
+    } catch (e) { console.warn('count failed', path, e); return null; }
+}
+// 분석 범위: 최근 90일 (예전: 전체 방문 기록을 실시간 구독 → 기록이 쌓일수록 느려지고 메모리 사용 증가)
+const WINDOW_DAYS = 90;
 function startDataLoad() {
-    database.ref('visits').on('value', (snapshot) => {
+    countKeys('visits').then(n => { if (n !== null) document.getElementById('totalCount').innerText = n.toLocaleString(); });   // 전체 누적
+    database.ref('visits').orderByChild('timestamp').startAt(Date.now() - WINDOW_DAYS * 864e5).on('value', (snapshot) => {
         let rawData = [];
         snapshot.forEach(c => { if (c.val().timestamp) rawData.push(c.val()); });
         rawData.sort((a, b) => b.timestamp - a.timestamp);
 
-        document.getElementById('totalCount').innerText = rawData.length.toLocaleString();
         document.getElementById('uniqueCount').innerText = new Set(rawData.map(v => v.ip)).size.toLocaleString();
         const today = dayKey(Date.now()), weekAgo = Date.now() - 7 * 864e5;
         document.getElementById('todayCount').innerText = rawData.filter(v => dayKey(v.timestamp) === today).length.toLocaleString();

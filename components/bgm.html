@@ -20,7 +20,7 @@
 @media (prefers-reduced-motion: reduce) { #musicToggleBtn.is-playing .tdl-eq i { animation: none; } }
 </style>
 
-<audio id="bgm" src="mp3/tdlid.mp3" loop muted preload="auto" playsinline></audio>
+<audio id="bgm" src="mp3/tdlid.mp3" loop muted preload="none" playsinline></audio>
 
 <button id="musicToggleBtn" title="Play/Pause Music" aria-label="Background music">
     <span class="tdl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -86,14 +86,11 @@
             };
 
             // 3. 실시간 상태 저장 (1초 간격)
-            setInterval(() => {
-                if (bgm.currentTime > 0) {
-                    sessionStorage.setItem('bgmTime', bgm.currentTime);
-                }
-            }, 1000);
+            // 재생 중일 때만 2초 간격 저장 (preload="none": 음악을 켜기 전에는 MP3 를 내려받지 않음)
+            setInterval(() => { if (!bgm.paused) sessionStorage.setItem('bgmTime', bgm.currentTime); }, 2000);
 
             // 4. 페이지를 떠날 때 상태 확실히 저장
-            window.addEventListener('beforeunload', () => {
+            window.addEventListener('pagehide', () => {   // beforeunload 는 뒤로가기 캐시(bfcache)를 막으므로 pagehide 사용
                 sessionStorage.setItem('bgmTime', bgm.currentTime);
                 sessionStorage.setItem('bgmMuted', bgm.muted);
             });

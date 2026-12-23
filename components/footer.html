@@ -30,6 +30,7 @@
 .tdl-ft .wa-icon-link:hover { transform: translateY(-3px); }
 .tdl-ft-wa-note { margin-top: 12px; font-size: .8rem; line-height: 1.6; color: #5b6b7c; }
 .tdl-ft-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 22px; font-size: .78rem; color: #5b6b7c; }
+.tdl-ver { display: block; margin-top: 6px; font-family: 'Space Mono', ui-monospace, monospace; font-size: .64rem; letter-spacing: .08em; color: #3d4a57; }
 .tdl-ft-bottom a { color: #5b6b7c; text-decoration: none; } .tdl-ft-bottom a:hover { color: var(--cyan, #22d3ee); }
 .tdl-ft-top-btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Mono', ui-monospace, monospace; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; background: none; border: 0; color: #9aa7b6; cursor: pointer; }
 .tdl-ft-top-btn:hover { color: var(--cyan, #22d3ee); }
@@ -52,20 +53,20 @@
             <h6>Contact</h6>
             <div class="wa-contact-wrapper">
                 <div class="qr-container" onclick="window.open('https://wa.me/6281296075099','_blank')" title="WhatsApp QR">
-                    <img src="images/footer/qr.png" alt="WhatsApp QR" class="qr-image" loading="lazy">
+                    <img src="images/footer/qr-s.webp" alt="WhatsApp QR" class="qr-image" width="56" height="56" loading="lazy" decoding="async">
                 </div>
                 <a href="https://wa.me/6281296075099" target="_blank" rel="noopener" class="wa-icon-link" title="WhatsApp">
-                    <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image" loading="lazy">
+                    <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image" width="56" height="56" loading="lazy" decoding="async">
                 </a>
                 <div class="qr-container tdl-kr" onclick="window.open('http://tdl.co.kr','_blank')" title="TDL Korea">
-                    <img src="images/logo/logo-0.png" alt="TDL Korea" class="qr-image" loading="lazy">
+                    <img src="images/logo/logo-0.png" alt="TDL Korea" class="qr-image" width="56" height="56" loading="lazy" decoding="async">
                 </div>
             </div>
             <p class="tdl-ft-wa-note">Scan or tap to chat with us on WhatsApp.</p>
         </div>
     </div>
     <div class="tdl-ft-bottom">
-        <span class="copyright-text">© <span class="tdl-ft-year">2025</span> TDL Energy Indonesia. All rights reserved.</span>
+        <span class="copyright-text">© <span class="tdl-ft-year">2025</span> TDL Energy Indonesia. All rights reserved.<span class="tdl-ver" id="tdlVer"></span></span>
         <button class="tdl-ft-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
     </div>
   </div>
@@ -75,21 +76,8 @@
 // 1. Year
 document.querySelectorAll('.tdl-ft-year').forEach(e => e.textContent = new Date().getFullYear());
 
-// 2. Load WhatsApp number from Firebase — 원본 그대로
-(function() {
-    try {
-        const waRef = firebase.database().ref('siteSettings/whatsapp');
-        waRef.once('value').then(snap => {
-            if (!snap.exists()) return;
-            const number = String(snap.val()).replace(/\D/g, '');
-            if (!number) return;
-            const waUrl = 'https://wa.me/' + number;
-            const qrDiv = document.querySelector('.qr-container[onclick*="wa.me"]');
-            if (qrDiv) qrDiv.setAttribute('onclick', `window.open('${waUrl}','_blank')`);
-            document.querySelectorAll('.wa-icon-link, .tdl-ft-wa-text').forEach(a => a.setAttribute('href', waUrl));
-        }).catch(() => {});
-    } catch(e) { console.warn('WA load skipped:', e.message); }
-})();
+// 2. WhatsApp 번호 — tdl-core.js 가 세션당 1회만 조회해 모든 wa.me 링크에 반영 (Firebase SDK 를 여기서 직접 쓰지 않음)
+if (window.TDL) { TDL.applyWhatsApp(); TDL.showVersion(document.getElementById('tdlVer')); }
 
 // 3. Heart animation — 원본 그대로
 (function(){

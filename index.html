@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="description" id="metaDescription" content="">
-    <meta name="keywords" id="metaKeywords" content="">
+    <meta name="description" id="metaDescription" content="TDL Energy Indonesia (TDLiD) — 72V lithium battery packs, EV conversion and renewable energy solutions for electric motorbikes in Indonesia. Established by Enchem Group.">
+    <meta name="keywords" id="metaKeywords" content="TDLiD, TDL Energy Indonesia, 72V battery pack, electric motorcycle battery, EV conversion Indonesia, motor listrik, Enchem">
 
 <!-- ════ DAY THEME + BG — set BEFORE paint to avoid FOUC (원본 유지) ════ -->
 <script>
@@ -23,45 +23,28 @@
         (function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="index.html"){window.location.href="index_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();
     </script>
 
-    <!-- ════ FIREBASE — 원본 기능 유지 ════ -->
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    <!-- ════ PAGE SCRIPT (Firebase·방문기록·레이아웃은 js/tdl-core.js 가 담당) ════ -->
+    <script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
     <script>
-        const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-        if(typeof firebase!=='undefined'&&!firebase.apps.length){firebase.initializeApp(firebaseConfig)}
-        const auth=(typeof firebase!=='undefined')?firebase.auth():null,database=(typeof firebase!=='undefined')?firebase.database():null;
-        async function recordVisit(){if(!database)return;try{let geoData={ip:"0.0.0.0",country:"Unknown",city:"Unknown"};
-try{
-    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    if(!isLocal){
-        const response = await fetch('https://ipapi.co/json/');
-        const data = await response.json();
-        geoData = {ip:data.ip, country:data.country_name, city:data.city};
-    }
-}catch(e){console.error(e)}
-const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timestamp:now.getTime(),timeStr:now.toLocaleString(),page:window.location.pathname.split('/').pop()||'index.html',ip:geoData.ip,country:geoData.country,city:geoData.city,device:/iPhone|iPad|iPod|Android/i.test(ua)?"Mobile":"PC",os:getOS(ua),browser:getBrowser(ua),sid:getSessionId(),referrer:document.referrer||"Direct"})}catch(e){console.error(e)}}
-        function getOS(ua){if(ua.indexOf("Windows")!==-1)return"Windows";if(ua.indexOf("Mac")!==-1)return"macOS";if(ua.indexOf("Android")!==-1)return"Android";if(ua.indexOf("iPhone")!==-1||ua.indexOf("iPad")!==-1)return"iOS";return"Unknown"}
-        function getBrowser(ua){if(ua.indexOf("Edge")!==-1||ua.indexOf("Edg")!==-1)return"Edge";if(ua.indexOf("Chrome")!==-1)return"Chrome";if(ua.indexOf("Safari")!==-1)return"Safari";if(ua.indexOf("Firefox")!==-1)return"Firefox";return"Others"}
-        function getSessionId(){if(!sessionStorage.getItem('session_id')){sessionStorage.setItem('session_id','s_'+Math.random().toString(36).substr(2,9))}return sessionStorage.getItem('session_id')}
-        recordVisit();
-        function openAdminAuth(){const modal=document.getElementById('adminAuthModal');modal.classList.remove('hidden');document.getElementById('adminPasswordInput').focus();document.body.style.overflow='hidden'}
-        function closeAdminAuth(){const modal=document.getElementById('adminAuthModal');modal.classList.add('hidden');document.getElementById('adminPasswordInput').value='';document.body.style.overflow=''}
-        async function verifyAdminPassword(){const inputPassword=document.getElementById('adminPasswordInput').value;if(inputPassword.length>0){try{const snapshot=await database.ref('adminConfig/password').once('value'),correctPassword=snapshot.val();if(inputPassword===correctPassword){sessionStorage.setItem('admin_pre_auth','true');window.location.href="admin/login.html"}else{alert("Incorrect password.");document.getElementById('adminPasswordInput').value=''}}catch(error){console.error("Auth Error:",error);alert("Database connection error.")}}else{alert("Please enter password.")}}
-        function initLiveSettings(){if(!database)return;database.ref('siteSettings/popups').on('value',(snapshot)=>{const popupElement=document.getElementById('mainPopup'),popupBox=popupElement.querySelector('.popup-box'),popupText=document.getElementById('popupText'),bannerElement=document.getElementById('emergencyBanner'),bannerText=document.getElementById('bannerText');if(!snapshot.exists()){popupElement.style.display='none';if(bannerElement)bannerElement.style.display='none';return}const now=new Date().toISOString().split('T')[0];let isPopupFound=false,isBannerFound=false;snapshot.forEach((childSnapshot)=>{const data=childSnapshot.val(),isWithinDate=(!data.startDate||now>=data.startDate)&&(!data.endDate||now<=data.endDate);if(data.popupActive&&isWithinDate&&!isPopupFound){isPopupFound=true;popupElement.style.display='flex';popupElement.style.opacity='1';popupText.innerHTML=data.content;popupBox.className='popup-box';Object.assign(popupElement.style,{alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.8)',pointerEvents:'auto'});switch(data.effect){case'cleavage':popupBox.classList.add('effect-cleavage');setTimeout(()=>{popupBox.classList.add('exit');setTimeout(closePopup,800)},3000);break;case'wave':popupBox.classList.add('effect-wave');setTimeout(()=>{closeWithFade(popupElement)},3000);break;case'rotation':popupBox.classList.add('effect-rotation');setTimeout(()=>{popupBox.classList.add('exit');setTimeout(closePopup,800)},3000);break;case'slide':Object.assign(popupElement.style,{background:'transparent',alignItems:'flex-end',paddingBottom:'60px',pointerEvents:'none'});popupBox.style.pointerEvents='auto';popupBox.classList.add('effect-slide-center');setTimeout(()=>{closeWithFade(popupElement)},3000);break}}if(data.bannerActive&&isWithinDate&&!isBannerFound){isBannerFound=true;if(bannerElement&&bannerText){bannerText.innerText=data.text;bannerElement.style.display='block'}}});if(!isPopupFound)popupElement.style.display='none';if(!isBannerFound&&bannerElement)bannerElement.style.display='none'})}
+        /* 🛡️ 관리자 → 로그인 페이지 (공개 페이지에서 DB 비밀번호를 읽어 비교하던 방식 제거: 규칙상 읽기 불가 + 보안 위험) */
+        function openAdminAuth(){ window.location.href = 'admin/login.html'; }
+        /* 공지 팝업 / 긴급 배너 / SEO — 1회 조회 (예전: 실시간 구독으로 방문자마다 DB 연결을 계속 유지) */
+        function initLiveSettings(){
+            TDL.read('siteSettings/seo').then(s=>{const d=s.val();if(!d)return;if(d.description)document.getElementById('metaDescription').content=d.description;if(d.keywords)document.getElementById('metaKeywords').content=d.keywords}).catch(()=>{});
+            TDL.read('siteSettings/popups').then((snapshot)=>{const popupElement=document.getElementById('mainPopup'),popupBox=popupElement.querySelector('.popup-box'),popupText=document.getElementById('popupText'),bannerElement=document.getElementById('emergencyBanner'),bannerText=document.getElementById('bannerText');if(!snapshot.exists()){popupElement.style.display='none';if(bannerElement)bannerElement.style.display='none';return}const now=new Date().toISOString().split('T')[0];let isPopupFound=false,isBannerFound=false;snapshot.forEach((childSnapshot)=>{const data=childSnapshot.val(),isWithinDate=(!data.startDate||now>=data.startDate)&&(!data.endDate||now<=data.endDate);if(data.popupActive&&isWithinDate&&!isPopupFound){isPopupFound=true;popupElement.style.display='flex';popupElement.style.opacity='1';popupText.innerHTML=data.content;popupBox.className='popup-box';Object.assign(popupElement.style,{alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.8)',pointerEvents:'auto'});switch(data.effect){case'cleavage':popupBox.classList.add('effect-cleavage');setTimeout(()=>{popupBox.classList.add('exit');setTimeout(closePopup,800)},3000);break;case'wave':popupBox.classList.add('effect-wave');setTimeout(()=>{closeWithFade(popupElement)},3000);break;case'rotation':popupBox.classList.add('effect-rotation');setTimeout(()=>{popupBox.classList.add('exit');setTimeout(closePopup,800)},3000);break;case'slide':Object.assign(popupElement.style,{background:'transparent',alignItems:'flex-end',paddingBottom:'60px',pointerEvents:'none'});popupBox.style.pointerEvents='auto';popupBox.classList.add('effect-slide-center');setTimeout(()=>{closeWithFade(popupElement)},3000);break}}if(data.bannerActive&&isWithinDate&&!isBannerFound){isBannerFound=true;if(bannerElement&&bannerText){bannerText.innerText=data.text;bannerElement.style.display='block'}}});if(!isPopupFound)popupElement.style.display='none';if(!isBannerFound&&bannerElement)bannerElement.style.display='none'}).catch(e=>console.warn('popup settings:',e&&e.message));
+        }
         function closeWithFade(el){el.style.transition='opacity 0.8s ease';el.style.opacity='0';setTimeout(closePopup,800)}
         function closePopup(){const p=document.getElementById('mainPopup');if(p){p.style.display='none';p.style.opacity='1'}}
     </script>
 
     <title>TDL Energy Indonesia — 72V Lithium Battery Packs for Electric Mobility</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/main.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Google Fonts only (Pretendard is not on Google Fonts — keeping it out of this URL avoids breaking the whole request) -->
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
 
     <style>
@@ -493,7 +476,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     .dropdown-quote-btn:hover { filter: brightness(1.15); }
     .whitespace-nowrap { white-space: nowrap !important; }
     #triggerWord { color: inherit !important; font-weight: inherit !important; text-decoration: none !important; cursor: text !important; display: inline; position: relative; z-index: 9998; pointer-events: auto !important; }
-    #adminAuthModal.hidden, #imageModal.hidden { display: none !important; }
+    #imageModal.hidden { display: none !important; }
     #imageModal.flex { display: flex; }
     #imageModal { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 10000; backdrop-filter: blur(10px); align-items: center; justify-content: center; }
     #modalDetailImage { max-width: 90%; max-height: 90%; object-fit: contain; animation: zoom-in .5s var(--ease); }
@@ -522,7 +505,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     </style>
 </head>
 
-<body class="flex flex-col min-h-screen overflow-x-hidden">
+<body>
 
     <div class="progress" aria-hidden="true"></div>
     <div id="page-reveal-overlay"></div>
@@ -541,7 +524,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     <div id="bgm-placeholder"></div>
     <div id="header-placeholder"></div>
 
-    <main class="flex-grow">
+    <main>
 
         <!-- ═══════════ HERO ═══════════ -->
         <section class="hero-show" id="top" aria-label="TDLiD — 72V battery pack and electric scooter">
@@ -862,7 +845,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
             </div>
             <div class="logos reveal" style="--d:.14s">
                 <div class="logos-track" id="logosTrack">
-                    <img src="images/home/oyika.webp" alt="OYIKA"><img src="images/home/GESITS.webp" alt="GESITS"><img src="images/home/yadea.png" alt="YADEA"><img src="images/home/tws.png" alt="TWS"><img src="images/home/ALESSA.webp" alt="ALESSA">
+                    <img src="images/home/oyika.webp" alt="OYIKA"><img src="images/home/GESITS.webp" alt="GESITS"><img src="images/home/yadea.png" alt="YADEA"><img src="images/home/tws.webp" alt="TWS"><img src="images/home/ALESSA.webp" alt="ALESSA">
                 </div>
             </div>
             <div class="wrap">
@@ -874,13 +857,13 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
                     <p class="lead reveal" style="--d:.16s">Click any certificate to view it in full.</p>
                 </div>
                 <div id="certifications-inside-hero" class="interactive-certs">
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" data-tilt data-original-src="images/certification/CE-EMC-TEST.webp"><span class="zoom">⤢</span><img src="images/certification/CE-EMC-TEST.webp" alt="CE EMC TEST" loading="lazy"><span class="cap">CE · EMC Test</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.05s" data-tilt data-original-src="images/certification/CB-TEST.webp"><span class="zoom">⤢</span><img src="images/certification/CB-TEST.webp" alt="CB TEST" loading="lazy"><span class="cap">CB Test</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.10s" data-tilt data-original-src="images/certification/EMC-COMPLIANCE.webp"><span class="zoom">⤢</span><img src="images/certification/EMC-COMPLIANCE.webp" alt="EMC COMPLIANCE" loading="lazy"><span class="cap">EMC Compliance</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.15s" data-tilt data-original-src="images/certification/IEC-62619.webp"><span class="zoom">⤢</span><img src="images/certification/IEC-62619.webp" alt="IEC 62619" loading="lazy"><span class="cap">IEC 62619</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.20s" data-tilt data-original-src="images/certification/Material-Safety.webp"><span class="zoom">⤢</span><img src="images/certification/Material-Safety.webp" alt="Material Safety" loading="lazy"><span class="cap">Material Safety</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.25s" data-tilt data-original-src="images/certification/UN38.3.webp"><span class="zoom">⤢</span><img src="images/certification/UN38.3.webp" alt="UN38.3" loading="lazy"><span class="cap">UN38.3</span></a>
-                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.30s" data-tilt data-original-src="images/certification/Dangerous-Goods.webp"><span class="zoom">⤢</span><img src="images/certification/Dangerous-Goods.webp" alt="Dangerous Goods" loading="lazy"><span class="cap">Dangerous Goods</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" data-tilt data-original-src="images/certification/CE-EMC-TEST.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/CE-EMC-TEST.webp" alt="CE EMC TEST" loading="lazy"><span class="cap">CE · EMC Test</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.05s" data-tilt data-original-src="images/certification/CB-TEST.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/CB-TEST.webp" alt="CB TEST" loading="lazy"><span class="cap">CB Test</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.10s" data-tilt data-original-src="images/certification/EMC-COMPLIANCE.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/EMC-COMPLIANCE.webp" alt="EMC COMPLIANCE" loading="lazy"><span class="cap">EMC Compliance</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.15s" data-tilt data-original-src="images/certification/IEC-62619.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/IEC-62619.webp" alt="IEC 62619" loading="lazy"><span class="cap">IEC 62619</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.20s" data-tilt data-original-src="images/certification/Material-Safety.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/Material-Safety.webp" alt="Material Safety" loading="lazy"><span class="cap">Material Safety</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.25s" data-tilt data-original-src="images/certification/UN38.3.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/UN38.3.webp" alt="UN38.3" loading="lazy"><span class="cap">UN38.3</span></a>
+                    <a href="#" class="cert-link cert-zoom-wrapper tilt reveal" style="--d:.30s" data-tilt data-original-src="images/certification/Dangerous-Goods.webp"><span class="zoom">⤢</span><img src="images/certification/thumb/Dangerous-Goods.webp" alt="Dangerous Goods" loading="lazy"><span class="cap">Dangerous Goods</span></a>
                 </div>
             </div>
         </section>
@@ -912,19 +895,6 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
         </section>
 
     </main>
-
-    <!-- ═══════════ ADMIN AUTH (원본 유지) ═══════════ -->
-    <div id="adminAuthModal" class="hidden fixed inset-0 z-[30000] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.97);backdrop-filter:blur(12px);">
-        <div style="background:var(--bg-2);border:1px solid var(--border-2);padding:40px;border-radius:18px;max-width:360px;width:100%;text-align:center;box-shadow:0 0 80px rgba(0,0,0,0.8);">
-            <h3 style="color:var(--cyan);font-family:var(--font-impact);font-size:1.6rem;letter-spacing:0.15em;margin-bottom:6px;">ADMIN ACCESS</h3>
-            <p style="color:var(--text);font-size:0.72rem;font-family:var(--font-mono);letter-spacing:0.15em;margin-bottom:24px;">DATABASE AUTHENTICATION REQUIRED</p>
-            <input type="password" id="adminPasswordInput" style="width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border-2);border-radius:10px;padding:12px 16px;color:white;margin-bottom:24px;outline:none;text-align:center;letter-spacing:0.3em;font-family:var(--font-mono);font-size:0.9rem;" placeholder="••••••••">
-            <div style="display:flex;gap:12px;">
-                <button onclick="closeAdminAuth()" style="flex:1;padding:12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;font-weight:600;">Cancel</button>
-                <button onclick="verifyAdminPassword()" style="flex:1;padding:12px;background:var(--cyan);color:#000;border:none;border-radius:10px;cursor:pointer;font-family:var(--font-ui);font-size:0.8rem;font-weight:800;letter-spacing:0.1em;">VERIFY</button>
-            </div>
-        </div>
-    </div>
 
     <div id="imageModal" class="hidden">
         <img id="modalDetailImage" src="" alt="" style="border-radius:12px;box-shadow:0 0 60px var(--cyan-glow);">
@@ -1054,9 +1024,8 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
         return '+' + n;
     }
     function loadWhatsApp() {
-        if (!database) return;
-        database.ref('siteSettings/whatsapp').once('value').then(snap => {
-            const num = String(snap.val() || '').replace(/\D/g, ''); if (!num) return;
+        TDL.whatsapp().then(num => {
+            if (!num) return;
             const link = document.getElementById('ctaWaLink'), label = document.getElementById('ctaWaNum');
             if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num);
         }).catch(err => console.warn('WhatsApp number load failed:', err));
@@ -1073,43 +1042,21 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     /* ── Weekday bike (원본 로직 유지) ── */
     function setWeekdayBike() {
         const bikeImg = document.getElementById('weekday-bike'); if (!bikeImg) return;
-        const day = new Date().getDay(); bikeImg.src = `images/bg/bike${(day === 0) ? 7 : day}.gif`;
+        const set = () => { const day = new Date().getDay(); bikeImg.src = `images/bg/bike${(day === 0) ? 3 : day}.webp`; };   // 일요일=bike7(=bike3 동일 파일)
+        if (!('IntersectionObserver' in window)) return set();
+        const io = new IntersectionObserver(en => { if (en[0].isIntersecting) { set(); io.disconnect(); } }, { rootMargin: '600px 0px' });
+        io.observe(bikeImg);
     }
 
-    /* ── Layout loader — 원본 그대로 ── */
-    async function loadLayout() {
-        try {
-            const h = await fetch('components/header.html');
-            if (h.ok) document.getElementById('header-placeholder').innerHTML = await h.text();
-            const f = await fetch('components/footer.html');
-            if (f.ok) {
-                const fp = document.getElementById('footer-placeholder'); fp.innerHTML = await f.text();
-                fp.querySelectorAll('script').forEach(s => { const ns = document.createElement('script'); ns.text = s.text; document.body.appendChild(ns).parentNode.removeChild(ns); });
-            }
-            const b = await fetch('components/bgm.html');
-            if (b.ok) {
-                const bp = document.getElementById('bgm-placeholder'); bp.innerHTML = await b.text();
-                bp.querySelectorAll('script').forEach(s => { const ns = document.createElement('script'); ns.textContent = s.textContent; document.body.appendChild(ns); s.remove(); });
-            }
-            if (typeof initNavigation === 'function') initNavigation();
-        } catch (err) { console.error(err); }
-    }
-    function initNavigation() {
-        const btn = document.getElementById('menuToggleBtn'), menu = document.getElementById('dropdownMenu'), icon = document.getElementById('menuIcon');
-        if (btn && menu) btn.onclick = (e) => {
-            e.stopPropagation();
-            const isOpen = menu.classList.contains('visible');
-            menu.classList.toggle('opacity-100', !isOpen); menu.classList.toggle('visible', !isOpen); menu.classList.toggle('translate-y-2', !isOpen);
-            menu.classList.toggle('opacity-0', isOpen); menu.classList.toggle('invisible', isOpen);
-            if (icon) icon.innerText = isOpen ? '☰' : '✕';
-        };
-    }
+    /* ── Layout: 헤더/푸터/BGM 로드 + 메뉴 + WhatsApp 번호 → js/tdl-core.js ── */
+    function loadLayout() { return TDL.layout(); }
 
     function safe(fn) { try { fn(); } catch (e) { console.error(fn.name, e); } }
 
     document.addEventListener('DOMContentLoaded', () => {
-        [setWeekdayBike, initStars, initLoops, initTilt, initReveal, initStory, initAnatomy, initAiSimulation, loadLayout, initLiveSettings, loadWhatsApp].forEach(safe);
-        document.getElementById('adminPasswordInput')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyAdminPassword(); });
+        [setWeekdayBike, initStars, initLoops, initTilt, initReveal, initStory, initAnatomy, initAiSimulation, loadLayout].forEach(safe);
+        // DB 작업은 첫 화면이 그려진 뒤 한가할 때 (팝업·배너·WhatsApp·방문기록)
+        TDL.idle(() => [initLiveSettings, loadWhatsApp, TDL.logVisit].forEach(safe), 2500);
         document.querySelectorAll('.cert-link').forEach(link => {
             link.onclick = (e) => {
                 e.preventDefault();
@@ -1170,7 +1117,7 @@ const ua=navigator.userAgent,now=new Date();database.ref('visits').push({timesta
     function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
     function fire() {
         if (anim || !atTop()) return;
-        if (document.hidden || visible('mainPopup') || visible('adminAuthModal') || visible('imageModal')) return arm();   // 대기 후 재시도
+        if (document.hidden || visible('mainPopup') || visible('imageModal')) return arm();   // 대기 후 재시도
         const from = scrollY, to = target();
         if (to - from < TOP_ZONE) return;
         const t0 = performance.now();

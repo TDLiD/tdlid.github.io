@@ -104,6 +104,21 @@
             if (link.getAttribute('href') === path) link.classList.add('active-m');
         });
 
+        // 메뉴 열기/닫기 — 한 곳에서만 처리 (페이지마다 있던 중복 코드 제거)
+        const btn = document.getElementById('menuToggleBtn'), dd = document.getElementById('dropdownMenu'), ic = document.getElementById('menuIcon');
+        if (btn && dd && !btn.dataset.bound) {
+            btn.dataset.bound = '1';
+            const setOpen = open => {
+                dd.classList.toggle('opacity-0', !open); dd.classList.toggle('invisible', !open);
+                dd.classList.toggle('opacity-100', open); dd.classList.toggle('visible', open);
+                if (ic) ic.innerText = open ? '✕' : '☰';
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            btn.addEventListener('click', e => { e.stopPropagation(); setOpen(dd.classList.contains('invisible')); });
+            document.addEventListener('click', e => { if (!dd.classList.contains('invisible') && !dd.contains(e.target)) setOpen(false); });
+            dd.addEventListener('click', e => { if (e.target.closest('a[href]:not([href^="javascript"])')) setOpen(false); });
+        }
+
         // 신규: 스크롤 시 헤더 압축 (rAF throttle)
         const hd = document.querySelector('.glass-header-m');
         if (hd && !hd.dataset.scrollBound) {
@@ -114,22 +129,8 @@
         }
     }
 
-    // 관리자 인증 로직 — 원본 그대로
-    function openAdminAuth() {
-        const pw = prompt("Enter Administrator Password:");
-        if (!pw) return;
-        let db = (typeof database !== 'undefined') ? database : (typeof firebase !== 'undefined' ? firebase.database() : null);
-        if (db) {
-            db.ref('adminConfig/password').once('value').then((snapshot) => {
-                if (pw === snapshot.val()) {
-                    sessionStorage.setItem('isAdminAuthenticated', 'true');
-                    window.location.href = "admin.html";
-                } else {
-                    alert("Invalid Password.");
-                }
-            });
-        }
-    }
+    // 관리자: 🛡️ → 관리자 로그인 페이지 (공개 페이지에서 비밀번호를 비교하던 방식 제거)
+    function openAdminAuth() { window.location.href = 'admin/login.html'; }
 
     if (document.readyState !== 'loading') initNavigationM();
     else document.addEventListener('DOMContentLoaded', initNavigationM);
@@ -137,7 +138,7 @@
 
 <header class="glass-header-m">
     <a href="index_m.html" class="tdl-hm-logo" aria-label="TDL Energy Indonesia — Home">
-        <img src="images/logo/logo.jpg" alt="Logo">
+        <img src="images/logo/logo-m.webp" alt="TDL Energy Indonesia" width="88" height="30" fetchpriority="high">
         <span class="animated-logo-text-m">TDL ENERGY INDONESIA</span>
     </a>
 
@@ -159,8 +160,8 @@
             <a href="notice_m.html" class="nav-item-m" id="nav-notice-m">Notice</a>
 
             <div id="langSwitcherM" class="lang-switcher-m">
-                <div onclick="setLanguage('en')" class="lang-btn-m" data-lang="en"><img src="https://flagcdn.com/w40/gb.png" alt="English"></div>
-                <div onclick="setLanguage('id')" class="lang-btn-m" data-lang="id"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></div>
+                <div onclick="setLanguage('en')" class="lang-btn-m" data-lang="en"><img src="https://flagcdn.com/w40/gb.png" alt="English" loading="lazy" width="40" height="26"></div>
+                <div onclick="setLanguage('id')" class="lang-btn-m" data-lang="id"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia" loading="lazy" width="40" height="26"></div>
             </div>
 
             <div class="tdl-hm-foot">

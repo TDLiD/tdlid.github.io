@@ -2,19 +2,24 @@ name: Daily Indonesia News Update
 
 on:
   schedule:
-    - cron: '0 1 * * *' # 한국 시간 매일 오전 10시 실행
-  workflow_dispatch: # 직접 버튼을 눌러 실행 가능하게 함
+    - cron: '0 1 * * *'   # UTC 01:00 = 자카르타 08:00 / 한국 10:00
+  workflow_dispatch:       # Actions 탭에서 수동 실행 가능
+
+concurrency:
+  group: daily-news
+  cancel-in-progress: false
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v3
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '18'
-      - run: npm install
+          node-version: '20'          # Node 18 은 2025-04 지원 종료
+          cache: 'npm'
+      - run: npm install --no-audit --no-fund
       - name: Run Script
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

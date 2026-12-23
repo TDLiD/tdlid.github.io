@@ -15,19 +15,15 @@
             document.documentElement.classList.add('js');
         })();
     </script>
-
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
     <script>(function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="company.html"){window.location.href="company_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();</script>
+    <script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
     <title>Company Profile | TDL Energy Indonesia</title>
     <meta name="description" content="TDL Energy Indonesia (TDLiD) — an Indonesian corporation established by Enchem Group, providing electric motorcycle services and renewable energy-related businesses in Indonesia.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
     <link rel="preload" as="image" href="images/company/company1.webp" fetchpriority="high">
 
     <style>
@@ -280,16 +276,13 @@
     <div id="footer-placeholder"></div>
 
     <script>
-    /* Original features preserved: Firebase init, layout loader (header / admin-auth /
+    /* Original features preserved (layout/Firebase now via js/tdl-core.js) (header /
        footer / bgm), menu toggle, mobile redirect, context-menu block.
        Motion: fade-up reveal + milestone line that fills with scroll. Nothing else. */
-    const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-    if(typeof firebase!=='undefined'&&!firebase.apps.length){firebase.initializeApp(firebaseConfig)}
-    const auth=(typeof firebase!=='undefined')?firebase.auth():null,database=(typeof firebase!=='undefined')?firebase.database():null;
 
-    async function loadLayout(){try{const hRes=await fetch('components/header.html');if(hRes.ok){const hHTML=await hRes.text(),hPlace=document.getElementById('header-placeholder');hPlace.innerHTML=hHTML;executeScriptsInElement(hPlace)}try{const aRes=await fetch('components/admin-auth.html');if(aRes.ok){const aHTML=await aRes.text();let aDiv=document.getElementById('admin-auth-placeholder');if(!aDiv){aDiv=document.createElement('div');aDiv.id='admin-auth-placeholder';document.body.appendChild(aDiv)}aDiv.innerHTML=aHTML;executeScriptsInElement(aDiv)}}catch(e){}const fRes=await fetch('components/footer.html'),fPlace=document.getElementById('footer-placeholder');fPlace.innerHTML=await fRes.text();fPlace.querySelectorAll("script").forEach(s=>{const ns=document.createElement("script");ns.text=s.text;document.body.appendChild(ns).parentNode.removeChild(ns)});const bRes=await fetch('components/bgm.html');if(bRes.ok){const bPlace=document.getElementById('bgm-placeholder');bPlace.innerHTML=await bRes.text();executeScriptsInElement(bPlace)}}catch(err){console.error(err)}finally{setTimeout(()=>{if(typeof initNavigation==="function")initNavigation();else if(typeof initMenuToggle==="function")initMenuToggle()},150)}}
-    function executeScriptsInElement(el){el.querySelectorAll("script").forEach(s=>{const ns=document.createElement("script");if(s.src)ns.src=s.src;else ns.text=s.text;document.body.appendChild(ns);document.body.removeChild(ns)})}
-    function initMenuToggle(){const b=document.getElementById("menuToggleBtn"),d=document.getElementById("dropdownMenu"),i=document.getElementById("menuIcon");if(b&&d){b.addEventListener("click",(e)=>{e.stopPropagation();if(!d.classList.contains("opacity-100")){d.classList.remove("opacity-0","invisible","translate-y-[-10px]");d.classList.add("opacity-100","visible","translate-y-2");i.innerText="✕"}else{c()}});const c=()=>{d.classList.remove("opacity-100","visible","translate-y-2");d.classList.add("opacity-0","invisible","translate-y-[-10px]");i.innerText="☰"};document.addEventListener("click",(e)=>{if(!d.contains(e.target)&&!b.contains(e.target))c()})}}
+
+
+
 
     window.addEventListener('load', () => { const o = document.getElementById('page-reveal-overlay'); if (o) setTimeout(() => o.classList.add('active'), 200); });
 
@@ -316,6 +309,7 @@
         addEventListener('resize', update); update();
     }
 
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
     document.addEventListener('DOMContentLoaded', () => { initReveal(); initTimeline(); loadLayout(); });
     </script>
 </body>

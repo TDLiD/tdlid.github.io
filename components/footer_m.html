@@ -28,6 +28,8 @@
 .tdl-fm-pc { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; padding: 10px 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); color: #9aa7b6; text-decoration: none; font-family: 'Space Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
 .tdl-fm-pc:active { border-color: var(--cyan, #22d3ee); color: var(--cyan, #22d3ee); }
 .tdl-fm-pc svg { width: 14px; height: 14px; }
+.tdl-ver { display: block; margin-top: 8px; letter-spacing: .06em; text-transform: none; color: #3d4a57; }
+.tdl-ver a { color: inherit; text-decoration: none; }
 .tdl-fm-copy { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.06); font-family: 'Space Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #3d4a57; }
 @media (min-width: 640px) { .tdl-fm { padding-top: 64px; } .tdl-fm-links { max-width: 560px; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (max-height: 500px) { .tdl-fm { padding-top: 36px; padding-bottom: 72px; } .tdl-fm-links { max-width: 640px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 20px; } .wa-contact-wrapper-m { margin-top: 20px; } }
@@ -71,13 +73,13 @@
 
     <div class="wa-contact-wrapper-m">
         <div class="qr-container-m" onclick="window.open('https://wa.me/6281296075099', '_blank')" title="WhatsApp QR">
-            <img src="images/footer/qr.png" alt="WhatsApp QR" class="qr-image-m" loading="lazy">
+            <img src="images/footer/qr-s.webp" alt="WhatsApp QR" class="qr-image-m" width="48" height="48" loading="lazy" decoding="async">
         </div>
         <a href="https://wa.me/6281296075099" target="_blank" rel="noopener" class="tdl-fm-wa" title="WhatsApp">
-            <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image-m" loading="lazy">
+            <img src="images/footer/whatsapp.png" alt="WhatsApp" class="wa-image-m" width="48" height="48" loading="lazy" decoding="async">
         </a>
         <div class="tdl-fm-kr" onclick="window.open('http://tdl.co.kr','_blank')" title="TDL Korea">
-            <img src="images/logo/logo-0.png" alt="TDL Korea" loading="lazy">
+            <img src="images/logo/logo-0.png" alt="TDL Korea" width="48" height="48" loading="lazy" decoding="async">
         </div>
     </div>
 
@@ -86,10 +88,10 @@
         View PC version
     </a>
 
-    <div class="tdl-fm-copy">© <span class="tdl-fm-year">2025</span> TDL Energy Indonesia</div>
+    <div class="tdl-fm-copy">© <span class="tdl-fm-year">2025</span> TDL Energy Indonesia<span class="tdl-ver" id="tdlVer"></span></div>
 </footer>
 
-<audio id="bgm" src="mp3/tdlid.mp3" loop muted preload="auto" playsinline></audio>
+<audio id="bgm" src="mp3/tdlid.mp3" loop muted preload="none" playsinline></audio>
 <button id="musicToggleBtn" aria-label="Background music">
     <span class="tdl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span id="musicIconUI">🔇</span>
@@ -109,16 +111,18 @@
         bgm.muted = isMuted;
         musicIcon.innerText = isMuted ? "🔇" : "🎵";
 
+        // 첫 터치 때 재생은 "음악을 켜 둔 사용자"에게만 — 예전에는 음소거 상태에서도 재생을 시작해
+        // 4.7MB MP3 를 내려받고 소리 없이 계속 재생(데이터·배터리 소모)했음
         const playBGM = () => {
-            bgm.play().then(() => {
-                if (!bgm.muted) musicIcon.innerText = "🎵";
-                document.removeEventListener('touchstart', playBGM);
-                document.removeEventListener('click', playBGM);
-            }).catch(e => console.log("Interaction required"));
+            document.removeEventListener('touchstart', playBGM);
+            document.removeEventListener('click', playBGM);
+            if (bgm.muted) return;
+            bgm.play().then(() => { musicIcon.innerText = "🎵"; }).catch(() => { });
         };
-
-        document.addEventListener('touchstart', playBGM);
-        document.addEventListener('click', playBGM);
+        if (!isMuted) {
+            document.addEventListener('touchstart', playBGM, { passive: true });
+            document.addEventListener('click', playBGM);
+        }
 
         musicBtn.onclick = (e) => {
             e.stopPropagation();
@@ -134,11 +138,10 @@
             }
         };
 
-        setInterval(() => {
-            if (!bgm.paused) {
-                sessionStorage.setItem('bgmTime', bgm.currentTime);
-            }
-        }, 500);
+        // 재생 위치 저장: 재생 중일 때만 2초 간격 + 페이지를 떠날 때 (예전: 0.5초마다 계속 기록)
+        const saveTime = () => { if (!bgm.paused) sessionStorage.setItem('bgmTime', bgm.currentTime); };
+        setInterval(saveTime, 2000);
+        window.addEventListener('pagehide', saveTime);
 
 
         /* --- 2. 하트 이스터에그 로직 (수정됨: TDLiD -> BIG HEART) --- */
@@ -232,20 +235,8 @@
                 }, 8000);
             };
         }
-/* --- 3. Load WhatsApp number from Firebase --- */
-try {
-    firebase.database().ref('siteSettings/whatsapp').once('value').then(snap => {
-        if (!snap.exists()) return;
-        const number = snap.val();
-        const waUrl = 'https://wa.me/' + number;
-
-        const qrDiv = document.querySelector('.qr-container-m');
-        if (qrDiv) qrDiv.setAttribute('onclick', `window.open('${waUrl}','_blank')`);
-
-        const waLink = document.querySelector('a[href*="wa.me"]');
-        if (waLink) waLink.setAttribute('href', waUrl);
-    });
-} catch(e) { console.error('WA load error:', e); }
+/* --- 3. WhatsApp 번호 — tdl-core.js 가 세션당 1회 조회 후 모든 wa.me 링크에 반영 --- */
+if (window.TDL) { TDL.applyWhatsApp(); TDL.showVersion(document.getElementById('tdlVer')); }
 
     })();
 </script>

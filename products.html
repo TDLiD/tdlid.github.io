@@ -15,21 +15,17 @@
             document.documentElement.classList.add('js');
         })();
     </script>
-
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
     <script>
         (function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="products.html"){window.location.href="products_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();
     </script>
+    <script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
     <title>TDL Energy Indonesia — Products</title>
     <meta name="description" content="TDLiD products and programs — 72V battery packs, chargers, EV conversion kits, electric motorcycles, financing, solar charging, battery recycling and strategic partners.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
     <link rel="preload" as="image" href="images/products/image-1.webp" fetchpriority="high">
 
     <style>
@@ -194,22 +190,6 @@
 
 <script>
     /* 1. 레이아웃 로드 — 원본 그대로 */
-    async function loadLayout() {
-        try {
-            const hRes = await fetch('components/header.html');
-            const hHtml = await hRes.text();
-            const hPlace = document.getElementById('header-placeholder');
-            hPlace.innerHTML = hHtml;
-            hPlace.querySelectorAll("script").forEach(oldScript => {
-                const newScript = document.createElement("script");
-                newScript.text = oldScript.text;
-                document.body.appendChild(newScript).parentNode.removeChild(newScript);
-            });
-            const fRes = await fetch('components/footer.html');
-            document.getElementById('footer-placeholder').innerHTML = await fRes.text();
-            if (typeof initMenuToggle === "function") initMenuToggle();
-        } catch (err) { console.error("Layout Load Error:", err); }
-    }
 
     /* 2. Deck data — 32 images (원본 경로 그대로) with chapter + title read from each slide */
     const CHAPTERS = [
@@ -316,6 +296,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) restart(); });
 
     document.addEventListener('contextmenu', e => e.preventDefault());
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
     document.addEventListener("DOMContentLoaded", () => {
         loadLayout();
         buildTabs();

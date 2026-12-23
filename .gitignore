@@ -1,0 +1,22 @@
+# ── 공개 사이트에 올라가면 안 되는 파일 (GitHub Pages 는 저장소의 모든 파일을 누구나 받을 수 있게 공개함) ──
+_backup/
+**/backup/
+*.org
+*-rtdb-export*.json
+firebase 규칙.txt
+Hosting svc-*.txt
+Admin User Manual*.pdf
+TEI homepage admin user menual*.html
+
+# ── 사이트에서 쓰지 않는 대용량 원본 (100MB 이상 파일은 GitHub 업로드 자체가 거부됨) ──
+videos/
+images/bg/새 폴더/
+images/bg/*.gif
+images/bg/*.mp4
+images/bike7.gif
+images/logo/*.gif
+
+# ── 개발 도구 ──
+node_modules/
+.DS_Store
+Thumbs.db

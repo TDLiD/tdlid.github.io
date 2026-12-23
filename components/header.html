@@ -54,25 +54,10 @@
 </style>
 
 <script>
-    /* 관리자 인증 — 원본 그대로 (admin-auth 모달이 있으면 모달, 없으면 프롬프트) */
-    function openAdminAuth() {
-        const modal = document.getElementById('adminAuthModal');
-        if (modal) {
-            modal.classList.remove('hidden');
-            const input = document.getElementById('adminPasswordInput');
-            if (input) input.focus();
-            return;
-        }
-        const pw = prompt("Password:");
-        if (!pw) return;
-        const db = (typeof firebase !== 'undefined') ? firebase.database() : null;
-        if (db) {
-            db.ref('adminConfig/password').once('value').then((snapshot) => {
-                if (pw === snapshot.val()) { window.location.href = "admin.html"; }
-                else { alert("Wrong password."); }
-            });
-        }
-    }
+    /* 관리자: 🛡️ → 관리자 로그인 페이지 (Firebase Auth 로그인 1회로 통합)
+       예전 방식(공개 페이지에서 adminConfig/password 를 읽어 비교)은 DB 규칙상 비로그인 상태에서
+       읽을 수 없어 동작하지 않았고, 비밀번호를 브라우저로 내려보내는 구조라 보안상으로도 위험했음 */
+    function openAdminAuth() { window.location.href = (location.pathname.includes('/admin/') ? '' : 'admin/') + 'login.html'; }
 
     /* 메뉴 + 현재 페이지 표시 — 원본 그대로 + 스크롤 시 헤더 축소 */
     function initNavigation() {
@@ -121,7 +106,7 @@
 
 <header class="tdl-hd glass-header">
     <a href="index.html" class="tdl-hd-logo" aria-label="TDL Energy Indonesia — Home">
-        <img src="images/logo/logo.gif" alt="TDLiD" height="38">
+        <img src="images/logo/logo-anim.webp" alt="TDLiD" width="107" height="38" fetchpriority="high">
     </a>
 
     <nav aria-label="Main">

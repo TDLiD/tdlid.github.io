@@ -10,19 +10,12 @@
         document.documentElement.classList.add('js');
     })();
 </script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-<script>
-const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const database = firebase.database();
-</script>
-<title>Request Quote | TDL Energy Indonesia</title>
+<script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-m.webp">
+    <title>Request Quote | TDL Energy Indonesia</title>
 <meta name="description" content="Contact TDL Energy Indonesia — request a quote.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#04080a">
-<script src="https://cdn.tailwindcss.com" defer></script>
-<link rel="stylesheet" href="css/main.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -146,6 +139,7 @@ main { padding: calc(88px + env(safe-area-inset-top, 0px)) 0 calc(56px + env(saf
     </div>
     <div class="form-card">
         <form id="quoteForm">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="row2">
                 <input name="company" class="qform-input" autocomplete="organization" required>
                 <input name="email" type="email" class="qform-input" autocomplete="email" required>
@@ -188,34 +182,14 @@ function applyLanguage(lang) {
     select.value = prev || '';
 }
 /* 레이아웃 로드 — 원본 그대로 (header 스크립트 실행 포함) */
-async function loadLayout() {
-    try {
-        const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
-        const tempDiv = document.createElement('div'); tempDiv.innerHTML = await headerRes.text();
-        const adminLink = tempDiv.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
-        document.getElementById('header-placeholder').innerHTML = tempDiv.innerHTML;
-        document.getElementById('footer-placeholder').innerHTML = await footerRes.text();
-        document.getElementById('header-placeholder').querySelectorAll("script").forEach(oldScript => { const s = document.createElement("script"); s.text = oldScript.text; document.body.appendChild(s).parentNode.removeChild(s); });
-        applyLanguage(localStorage.getItem('selectedLang') || 'en');
-        if (typeof initMenuToggle === 'function') initMenuToggle();
-        document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'contact_m.html') l.classList.add('active-m'); });
-    } catch (err) { console.error("Layout load failed:", err); }
-}
 function formatWa(n) { const rules = { '82': /^(\d{2})(\d{3,4})(\d{4})$/, '62': /^(\d{3})(\d{3,4})(\d{4,5})$/ }; for (const cc in rules) { if (n.startsWith(cc)) { const g = n.slice(cc.length).match(rules[cc]); if (g) return `+${cc} ${g.slice(1).join('-')}`; } } return '+' + n; }
-function loadWhatsApp() { if (typeof database === 'undefined') return; database.ref('siteSettings/whatsapp').once('value').then(snap => { const num = String(snap.val() || '').replace(/\D/g, ''); if (!num) return; const link = document.getElementById('waLink'), label = document.getElementById('waNum'); if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num); }).catch(err => console.warn('WhatsApp number load failed:', err)); }
+function loadWhatsApp() { TDL.whatsapp().then(num => { if (!num) return; const link = document.getElementById('waLink'), label = document.getElementById('waNum'); if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num); }).catch(err => console.warn('WhatsApp number load failed:', err)); }
 function initEeggTrigger() { const trigger = document.getElementById('triggerOur'); if (trigger) trigger.onclick = () => { window.location.href = 'e-egg_m.html'; }; }
-function initMenuToggle() {
-    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
-    if (menuBtn && dropdown) {
-        menuBtn.onclick = (e) => { e.stopPropagation(); if (!dropdown.classList.contains("opacity-100")) { dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; } else { closeMenu(); } };
-        function closeMenu() { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]"); if (menuIcon) menuIcon.innerText = "☰"; }
-        document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
-    }
-}
 /* Form → Firebase 'messages' (원본 데이터 구조·10초 타임아웃·다국어 메시지 그대로) */
 function initFormHandler() {
     const form = document.getElementById('quoteForm'), formStatus = document.getElementById('formStatus');
     if (!form || form.dataset.bound) return; form.dataset.bound = '1';
+    form.addEventListener('focusin', () => TDL.db().catch(() => { }), { once: true });
     form.onsubmit = async (e) => {
         e.preventDefault();
         const t = translations[localStorage.getItem('selectedLang') || 'en'] || translations.en;
@@ -223,15 +197,17 @@ function initFormHandler() {
         formStatus.innerHTML = t.status_storing; formStatus.className = 'busy';
         try {
             const formData = new FormData(form);
+            if (formData.get('website')) { form.reset(); formStatus.className = 'ok'; return; }   // 스팸 봇 차단(허니팟)
             const msgData = { timestamp: Date.now(), date: new Date().toLocaleString(), company: formData.get('company'), email: formData.get('email'), phone: formData.get('phone') || 'N/A', product: formData.get('product') || 'None Selected', details: formData.get('details') || '', read: false, status: 'new' };
             const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 10000));
-            await Promise.race([database.ref('messages').push(msgData), timeoutPromise]);
+            await Promise.race([TDL.push('messages', msgData), timeoutPromise]);
             formStatus.innerHTML = t.status_success; formStatus.className = 'ok'; form.reset();
         } catch (error) { console.error("Submission Error:", error); formStatus.innerHTML = t.status_error; formStatus.className = 'err'; }
         finally { submitBtn.disabled = false; }
     };
 }
 
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
 document.addEventListener("DOMContentLoaded", () => { applyLanguage(localStorage.getItem('selectedLang') || 'en'); initFormHandler(); initEeggTrigger(); loadWhatsApp(); loadLayout(); });
 
 </script>

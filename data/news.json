@@ -1,38 +1,81 @@
-[
-    {
-        "title": "Government opens EV battery factory to spur motorcycle conversions",
-        "source": "Antara News",
-        "url": "https://en.antaranews.com/news/316887/government-opens-ev-battery-factory-to-spur-motorcycle-conversions",
-        "publishedDate": "2024-06-25"
+{
+  "notices": {
+    "news_01": {
+      "title": "Government opens EV battery factory to spur motorcycle conversions",
+      "content": "https://en.antaranews.com/news/316887/government-opens-ev-battery-factory-to-spur-motorcycle-conversions",
+      "date": "2024-06-25",
+      "category": "news",
+      "timestamp": 1719273600000
     },
-    {
-        "title": "Resmi, TDL ID Bangun Pabrik Baterai untuk Motor Listrik",
-        "source": "Medcom.id",
-        "url": "https://www.medcom.id/otomotif/mobil/nbwPO0mk-resmi-tdl-id-bangun-pabrik-baterai-untuk-motor-listrik",
-        "publishedDate": "2024-06-26"
+    "news_02": {
+      "title": "Resmi, TDL ID Bangun Pabrik Baterai untuk Motor Listrik",
+      "content": "https://www.medcom.id/otomotif/mobil/nbwPO0mk-resmi-tdl-id-bangun-pabrik-baterai-untuk-motor-listrik",
+      "date": "2024-06-26",
+      "category": "news",
+      "timestamp": 1719360000000
     },
-    {
-        "title": "Daftar Pabrik Baterai di Indonesia untuk Kendaraan Listrik Beserta Alamatnya",
-        "source": "Kumparan",
-        "url": "https://kumparan.com/dunia-karier/daftar-pabrik-baterai-di-indonesia-untuk-kendaraan-listrik-beserta-alamatnya-251nhbYZUKA/4",
-        "publishedDate": "2024-07-01"
+    "news_03": {
+      "title": "Daftar Pabrik Baterai di Indonesia untuk Kendaraan Listrik Beserta Alamatnya",
+      "content": "https://kumparan.com/dunia-karier/daftar-pabrik-baterai-di-indonesia-untuk-kendaraan-listrik-beserta-alamatnya-251nhbYZUKA/4",
+      "date": "2024-07-01",
+      "category": "news",
+      "timestamp": 1719792000000
     },
-    {
-        "title": "Pemerintah Resmikan Pabrik Baterai Motor Listrik TDL ID di Tangerang",
-        "source": "Katadata",
-        "url": "https://katadata.co.id/ekonomi-hijau/energi-baru/667b528607194/pemerintah-resmikan-pabrik-baterai-motor-listrik-tdl-id-di-tangerang",
-        "publishedDate": "2024-06-26"
+    "news_04": {
+      "title": "Pemerintah Resmikan Pabrik Baterai Motor Listrik TDL ID di Tangerang",
+      "content": "https://katadata.co.id/ekonomi-hijau/energi-baru/667b528607194/pemerintah-resmikan-pabrik-baterai-motor-listrik-tdl-id-di-tangerang",
+      "date": "2024-06-26",
+      "category": "news",
+      "timestamp": 1719360000000
     },
-    {
-        "title": "Masifkan Infrastruktur EV, PLN Gandeng 28 Mitra Badan Usaha",
-        "source": "PLN",
-        "url": "https://web.pln.co.id/media/siaran-pers/2024/07/masifkan-infrastruktur-ev-pln-gandeng-28-mitra-badan-usaha-kembangkan-spklu-spbklu-dan-home-charging",
-        "publishedDate": "2024-07-04"
+    "news_05": {
+      "title": "Masifkan Infrastruktur EV, PLN Gandeng 28 Mitra Badan Usaha",
+      "content": "https://web.pln.co.id/media/siaran-pers/2024/07/masifkan-infrastruktur-ev-pln-gandeng-28-mitra-badan-usaha-kembangkan-spklu-spbklu-dan-home-charging",
+      "date": "2024-07-04",
+      "category": "news",
+      "timestamp": 1720051200000
     },
-    {
-        "title": "Indonesia Membuka Pabrik Baterai e-bike di Banten",
-        "source": "WIB",
-        "url": "https://www.blackxperience.com/blackauto/autonews/indonesia-membuka-pabrik-baterai-e-bike-di-banten",
-        "publishedDate": "2024-06-30"
-    }
-]
+    "news_06": {
+      "title": "Indonesia Membuka Pabrik Baterai e-bike di Banten",
+      "content": "https://www.blackxperience.com/blackauto/autonews/indonesia-membuka-pabrik-baterai-e-bike-di-banten",
+      "date": "2024-06-30",
+      "category": "news",
+      "timestamp": 1719705600000
+    },
+    "notice_01": {
+      "title": "[Notice] Chuseok Holiday Customer Support Schedule",
+      "content": "The customer support center will be closed from September 16th to 18th for the Chuseok holiday. Inquiries will be handled sequentially from the 19th.",
+      "date": "2024-09-10",
+      "category": "notice",
+      "timestamp": 1725926400000
+    },
+    "notice_02": {
+      "title": "[Guide] Battery Maintenance for Winter Season",
+      "content": "To maintain optimal battery performance in winter, we recommend parking indoors and keeping the charge level between 20-80%.",
+      "date": "2024-11-20",
+      "category": "notice",
+      "timestamp": 1732060800000
+    },
+    "notice_03": {
+      "title": "[Event] TDL ID Eco-Friendly Charging Campaign",
+      "content": "Participate in our charging campaign and receive points! For more details, please check our official mobile app.",
+      "date": "2024-08-01",
+      "category": "notice",
+      "timestamp": 1722470400000
+    },
+    "notice_04": {
+      "title": "[Notice] System Maintenance on Oct 15th",
+      "content": "The server will be under maintenance from 02:00 to 06:00 AM on Oct 15th to improve service stability.",
+      "date": "2024-10-10",
+      "category": "notice",
+      "timestamp": 1728518400000
+    },
+    "notice_05": {
+      "title": "[Update] New Firmware Release for EV-Battery V2",
+      "content": "Version 2.1.0 firmware is now available. This update improves energy efficiency by 5%. Please update through the control panel.",
+      "date": "2024-12-05",
+      "category": "notice",
+      "timestamp": 1733356800000
+    } 
+  }
+}

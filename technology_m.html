@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-m.webp">
     <title>Technology | TDLiD</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#04080a">
@@ -18,8 +20,6 @@
     </script>
 
     <!-- Tailwind only serves header_m / footer_m → deferred so it never blocks first paint -->
-    <script src="https://cdn.tailwindcss.com" defer></script>
-    <link rel="stylesheet" href="css/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -283,31 +283,6 @@
 
     <script>
         /* 1. 레이아웃 로드 — 원본 그대로 (header_m / footer_m, admin 링크 제거, BGM 스크립트 실행, 메뉴 토글) */
-        async function loadLayout() {
-            try {
-                const [headerRes, footerRes] = await Promise.all([fetch('components/header_m.html'), fetch('components/footer_m.html')]);
-                const headerTemp = document.createElement('div');
-                headerTemp.innerHTML = await headerRes.text();
-                const adminLink = headerTemp.querySelector('a[href="admin.html"]'); if (adminLink) adminLink.remove();
-                document.getElementById('header-placeholder').innerHTML = headerTemp.innerHTML;
-                const fp = document.getElementById('footer-placeholder');
-                fp.innerHTML = await footerRes.text();
-                fp.querySelectorAll("script").forEach(old => { const s = document.createElement("script"); if (old.src) s.src = old.src; else s.text = old.text; document.body.appendChild(s).parentNode.removeChild(s); });
-                initMenuToggle();
-                document.querySelectorAll('.nav-item-m').forEach(l => { if (l.getAttribute('href') === 'technology_m.html') l.classList.add('active-m'); });
-            } catch (err) { console.error("Layout load failed:", err); }
-        }
-        function initMenuToggle() {
-            const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
-            if (!menuBtn || !dropdown) return;
-            const close = () => { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible"); if (menuIcon) menuIcon.innerText = "☰"; };
-            menuBtn.onclick = (e) => {
-                e.stopPropagation();
-                if (dropdown.classList.contains("opacity-100")) close();
-                else { dropdown.classList.remove("opacity-0", "invisible"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; }
-            };
-            document.addEventListener('click', (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) close(); });
-        }
 
         /* 2. 캐러셀 — 원본 계승 (4 s 자동, 이전/다음, 스와이프) */
         const AUTO = 4000;
@@ -365,6 +340,7 @@
 
         document.addEventListener('visibilitychange', () => { if (!document.hidden) startAuto(); });
         document.addEventListener('contextmenu', e => e.preventDefault());
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
         document.addEventListener("DOMContentLoaded", () => { loadLayout(); startAuto(); });
     </script>
 </body>

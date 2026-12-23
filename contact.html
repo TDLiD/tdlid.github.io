@@ -11,18 +11,15 @@
     })();
 </script>
 <script>(function(){const isMobileOnly=/iPhone|iPod|Android/i.test(navigator.userAgent);const urlParams=new URLSearchParams(window.location.search);const isPCMode=urlParams.get('view_mode')==='pc';if(isMobileOnly&&!isPCMode){let path=window.location.pathname;let page=path.split("/").pop();if(page===""||page==="contact.html"){window.location.href="contact_m.html"}else if(page.endsWith(".html")&&!page.includes("_m.html")){window.location.href=page.replace(".html","_m.html")}}})();</script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-<title>Request Quote | TDL Energy Indonesia</title>
+<script src="js/tdl-core.js" defer></script>
+    <link rel="preload" as="image" href="images/logo/logo-anim.webp">
+    <title>Request Quote | TDL Energy Indonesia</title>
 <meta name="description" content="Contact TDL Energy Indonesia — request a quote for 72V battery packs, EV conversion, solar charging and recycling programs.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#04080a">
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="css/main.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"></noscript>
 <style>
 
 :root {
@@ -139,6 +136,7 @@ main > .wrap { width: 100%; }
     <div class="form-card">
         <h2>Request Form</h2>
         <form id="quoteForm">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="row2">
                 <label class="fld"><span>Company / Name <em>*</em></span><input name="company" placeholder="Company / Name" class="qform-input" required></label>
                 <label class="fld"><span>Email <em>*</em></span><input name="email" type="email" placeholder="Email Address" class="qform-input" required></label>
@@ -164,9 +162,9 @@ main > .wrap { width: 100%; }
 </main>
 <div id="footer-placeholder"></div>
 <script>
-const firebaseConfig={apiKey:"AIzaSyDwF8_Q9S1-naaAgyfMWhFYJ2u_be3wsBs",authDomain:"tdlid-107669.firebaseapp.com",databaseURL:"https://tdlid-107669-default-rtdb.firebaseio.com",projectId:"tdlid-107669",storageBucket:"tdlid-107669.firebasestorage.app",messagingSenderId:"604782345004",appId:"1:604782345004:web:029aeaa81f4d11c2254a89"};
-let database;
-if (typeof firebase !== 'undefined') { if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); } database = firebase.database(); }
+
+
+
 function initReveal(){const els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
 const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -20px 0px'});els.forEach(e=>io.observe(e))}
 window.addEventListener('load',()=>{const o=document.getElementById('page-reveal-overlay');if(o)setTimeout(()=>o.classList.add('active'),200)});
@@ -175,61 +173,33 @@ let ai = 0; setInterval(() => { if (document.hidden) return; const el = document
 
 /* ── WhatsApp number from admin (siteSettings/whatsapp) — 원본 그대로 ── */
 function formatWa(n) { const rules = { '82': /^(\d{2})(\d{3,4})(\d{4})$/, '62': /^(\d{3})(\d{3,4})(\d{4,5})$/ }; for (const cc in rules) { if (n.startsWith(cc)) { const g = n.slice(cc.length).match(rules[cc]); if (g) return `+${cc} ${g.slice(1).join('-')}`; } } return '+' + n; }
-function loadWhatsApp() { if (!database) return; database.ref('siteSettings/whatsapp').once('value').then(snap => { const num = String(snap.val() || '').replace(/\D/g, ''); if (!num) return; const link = document.getElementById('waLink'), label = document.getElementById('waNum'); if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num); }).catch(err => console.warn('WhatsApp number load failed:', err)); }
+function loadWhatsApp() { TDL.whatsapp().then(num => { if (!num) return; const link = document.getElementById('waLink'), label = document.getElementById('waNum'); if (link) link.href = 'https://wa.me/' + num; if (label) label.textContent = formatWa(num); }).catch(err => console.warn('WhatsApp number load failed:', err)); }
 
 /* ── Layout loader — 원본 그대로 ── */
-async function loadLayout() {
-    try {
-        const headerRes = await fetch('components/header.html');
-        const headerPlaceholder = document.getElementById('header-placeholder');
-        headerPlaceholder.innerHTML = await headerRes.text();
-        headerPlaceholder.querySelectorAll("script").forEach(oldScript => { if (oldScript.src) return; const newScript = document.createElement("script"); let scriptText = oldScript.text; if (scriptText.includes("admin.html")) scriptText = scriptText.replace(/admin\.html/g, "admin/admin.html"); newScript.text = scriptText; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const authRes = await fetch('components/admin-auth.html');
-        let authDiv = document.getElementById('admin-auth-placeholder') || document.createElement('div');
-        authDiv.id = 'admin-auth-placeholder';
-        if (!document.getElementById('admin-auth-placeholder')) document.body.appendChild(authDiv);
-        authDiv.innerHTML = await authRes.text();
-        authDiv.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); if (oldScript.src) newScript.src = oldScript.src; else newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const footerRes = await fetch('components/footer.html');
-        const footerPlaceholder = document.getElementById('footer-placeholder');
-        footerPlaceholder.innerHTML = await footerRes.text();
-        footerPlaceholder.querySelectorAll("script").forEach(oldScript => { const newScript = document.createElement("script"); newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); });
-        const bgmRes = await fetch('components/bgm.html');
-        const bgmPlaceholder = document.getElementById('bgm-placeholder');
-        if (bgmPlaceholder) { bgmPlaceholder.innerHTML = await bgmRes.text(); bgmPlaceholder.querySelectorAll("script").forEach(oldScript => { if (oldScript.src) return; const newScript = document.createElement("script"); newScript.text = oldScript.text; document.body.appendChild(newScript).parentNode.removeChild(newScript); }); }
-        initMenuToggle();
-    } catch (err) { console.error("Layout load failed:", err); }
-}
 function initEeggTrigger() { const trigger = document.getElementById('triggerOur'); if (trigger) trigger.onclick = () => { window.location.href = 'e-egg.html'; }; }
-function initMenuToggle() {
-    const menuBtn = document.getElementById("menuToggleBtn"), dropdown = document.getElementById("dropdownMenu"), menuIcon = document.getElementById("menuIcon");
-    if (menuBtn && dropdown) {
-        menuBtn.onclick = (e) => { e.stopPropagation(); if (!dropdown.classList.contains("opacity-100")) { dropdown.classList.remove("opacity-0", "invisible", "translate-y-[-10px]"); dropdown.classList.add("opacity-100", "visible", "translate-y-2"); if (menuIcon) menuIcon.innerText = "✕"; } else { closeMenu(); } };
-        function closeMenu() { dropdown.classList.remove("opacity-100", "visible", "translate-y-2"); dropdown.classList.add("opacity-0", "invisible", "translate-y-[-10px]"); if (menuIcon) menuIcon.innerText = "☰"; }
-        document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
-    }
-}
 /* ── Form → Firebase 'messages' (원본 데이터 구조·10초 타임아웃 그대로) ── */
 function initFormHandler() {
     const form = document.getElementById('quoteForm'), formStatus = document.getElementById('formStatus');
     if (!form || form.dataset.bound) return; form.dataset.bound = '1';
+    form.addEventListener('focusin', () => TDL.db().catch(() => { }), { once: true });
     form.onsubmit = async (e) => {
         e.preventDefault();
         const submitBtn = form.querySelector('button[type="submit"]');
         submitBtn.disabled = true;
         formStatus.textContent = "Storing Request..."; formStatus.className = 'busy';
         try {
-            if (!database) throw new Error('No database');
             const formData = new FormData(form);
+            if (formData.get('website')) { form.reset(); formStatus.className = 'ok'; return; }   // 스팸 봇 차단(허니팟)
             const msgData = { timestamp: Date.now(), date: new Date().toLocaleString(), company: formData.get('company'), email: formData.get('email'), phone: formData.get('phone') || 'N/A', product: formData.get('product') || 'None Selected', details: formData.get('details') || '', read: false, status: 'new' };
             const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 10000));
-            await Promise.race([database.ref('messages').push(msgData), timeoutPromise]);
+            await Promise.race([TDL.push('messages', msgData), timeoutPromise]);
             formStatus.innerHTML = `✅ Submitted successfully!<br><span style="font-size:.85em;font-weight:400">We will get back to you shortly.</span>`; formStatus.className = 'ok';
             form.reset();
         } catch (error) { console.error("Submission Error:", error); formStatus.innerHTML = "❌ Error saving data."; formStatus.className = 'err'; }
         finally { submitBtn.disabled = false; }
     };
 }
+function loadLayout() { return TDL.layout(); }   // 헤더/푸터/BGM 로드·메뉴·WhatsApp 번호는 js/tdl-core.js + components 가 처리
 document.addEventListener("DOMContentLoaded", () => { initFormHandler(); initEeggTrigger(); loadWhatsApp(); loadLayout(); });
 
 </script>
