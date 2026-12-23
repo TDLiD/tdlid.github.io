@@ -20,3 +20,7 @@ images/logo/*.gif
 node_modules/
 .DS_Store
 Thumbs.db
+
+# 로컬 관리용 (공개 불필요)
+firebase-rules.json
+cleanup-archive.ps1
