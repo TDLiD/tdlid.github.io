@@ -16,7 +16,7 @@
     if (w.TDL) return;
 
     // 사이트 버전 — components/*.html 또는 이 파일을 고칠 때 올려 주세요 (헤더·푸터 캐시도 이 값으로 갱신됨)
-    const VER = '2026.12.23.2';
+    const VER = '2026.12.23.3';
     const REPO = 'TDLiD/tdlid.github.io';      // 푸터에 표시할 GitHub 저장소 (배포된 최신 커밋 정보)
     const PAGE = location.pathname.split('/').pop() || 'index.html';
     const MOBILE = /_m\.html$/.test(PAGE);

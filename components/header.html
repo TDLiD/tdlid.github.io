@@ -14,7 +14,12 @@
 .tdl-hd.scrolled { top: 8px; height: 56px; background: rgba(4, 8, 10, .86); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
 .tdl-hd::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: -1px; height: 1px; pointer-events: none;
     background: linear-gradient(90deg, transparent, var(--cyan, #22d3ee), transparent); opacity: .45; }
-.tdl-hd-logo { display: flex; align-items: center; flex-shrink: 0; }
+.tdl-hd-logo { display: flex; align-items: center; gap: 14px; flex-shrink: 0; text-decoration: none; }
+/* 로고 우측 "TDL ENERGY INDONESIA" — 모바일 헤더(header_m)와 같은 그라데이션 샤인 */
+.animated-logo-text { font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: 23px; letter-spacing: .06em; line-height: 1; white-space: nowrap; padding-top: 2px;
+    background: linear-gradient(90deg, #e8eef3 0%, #e8eef3 40%, var(--cyan, #22d3ee) 50%, #e8eef3 60%, #e8eef3 100%); background-size: 250% auto;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: tdlHdShine 5s linear infinite; }
+@keyframes tdlHdShine { to { background-position: -250% center; } }
 .tdl-hd-logo img { height: 38px; width: auto; display: block; transition: transform .35s cubic-bezier(.16,1,.3,1); }
 .tdl-hd-logo:hover img { transform: scale(1.04); }
 .tdl-hd nav { flex: 1; display: flex; justify-content: center; }
@@ -49,8 +54,18 @@
 .tdl-hd-dd-foot .nav-item-m::after { content: '🛡️'; font-size: 12px; opacity: .6; }
 .tdl-hd-dd-cta { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 12px; background: var(--cyan, #22d3ee); color: #000 !important; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 @media (max-width: 1180px) { .tdl-hd .nav-link { font-size: 11px; letter-spacing: .08em; } .tdl-hd-cta { padding: 0 16px; } }
+/* 1024~1499px: 메뉴가 한 줄에 다 들어가도록 글자를 2줄로 작게 + 메뉴 간격 축소 */
+@media (max-width: 1499px) and (min-width: 1024px) {
+    .tdl-hd { gap: 14px; }
+    .tdl-hd-logo { gap: 10px; }
+    .animated-logo-text { font-size: 15px; line-height: 1.05; white-space: normal; width: 5.4em; padding-top: 0; }
+    .tdl-hd .nav-link { padding: 10px 7px; font-size: 11px; letter-spacing: .07em; }
+    .tdl-hd-cta { padding: 0 14px; }
+}
+@media (max-width: 1149px) and (min-width: 1024px) { .animated-logo-text { display: none; } .tdl-hd { gap: 8px; } .tdl-hd .nav-link { padding: 10px 6px; } }   /* 아주 좁은 노트북: 메뉴 우선 */
 @media (max-width: 1023px) { .tdl-hd nav, .tdl-hd-cta { display: none; } #menuToggleBtn { display: inline-flex; } .tdl-hd-logo { margin-right: auto; } }
-@media (prefers-reduced-motion: reduce) { .tdl-hd, #dropdownMenu { transition: none; } }
+@media (max-width: 420px) { .animated-logo-text { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .tdl-hd, #dropdownMenu { transition: none; } .animated-logo-text { animation: none; } }
 </style>
 
 <script>
@@ -107,6 +122,7 @@
 <header class="tdl-hd glass-header">
     <a href="index.html" class="tdl-hd-logo" aria-label="TDL Energy Indonesia — Home">
         <img src="images/logo/logo-anim.webp" alt="TDLiD" width="107" height="38" fetchpriority="high">
+        <span class="animated-logo-text">TDL ENERGY INDONESIA</span>
     </a>
 
     <nav aria-label="Main">
