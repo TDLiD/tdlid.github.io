@@ -1099,24 +1099,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineJoin = ctx.lineCap = 'round';
         ctx.globalCompositeOperation = 'lighter';
         const fs = faces();
-        /* 1) 보이는 면의 모서리를 따라 흐르는 전류(빛나는 외곽 + 이동하는 펄스) */
-        const t = now / 1000;
-        fs.forEach((f, fi) => {
-            if (!visible(f)) return;
-            const cs = [at(f, 0, 0, 0), at(f, 1, 0, 0), at(f, 1, 1, 0), at(f, 0, 1, 0)].map(p => proj(p[0], p[1], p[2]));
-            ctx.beginPath(); cs.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
-            const fl = .75 + Math.random() * .25;
-            ctx.globalAlpha = .10 * fl; ctx.lineWidth = 14; ctx.strokeStyle = color; ctx.stroke();
-            ctx.globalAlpha = .28 * fl; ctx.lineWidth = 5; ctx.stroke();
-            ctx.globalAlpha = .75 * fl; ctx.lineWidth = 1.4; ctx.strokeStyle = '#bff6ff'; ctx.stroke();
-            for (let e = 0; e < 4; e++) {
-                const A = cs[e], B = cs[(e + 1) % 4], ph = (t * .55 + e * .27 + fi * .13) % 1;
-                const p0 = Math.max(0, ph - .12), x0 = A[0] + (B[0] - A[0]) * p0, y0 = A[1] + (B[1] - A[1]) * p0, x1 = A[0] + (B[0] - A[0]) * ph, y1 = A[1] + (B[1] - A[1]) * ph;
-                ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-                ctx.globalAlpha = .45; ctx.lineWidth = 10; ctx.strokeStyle = color; ctx.stroke();
-                ctx.globalAlpha = 1; ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-            }
-        });
         /* 2) 표면을 기어다니는 번개 — 면 좌표로 생성해 회전과 함께 3D로 움직임 */
         if (now - lastSpawn > 50 + Math.random() * 110) { lastSpawn = now; spawn(fs, now); if (Math.random() < .5) spawn(fs, now); if (Math.random() < .45) arc(fs, now); }
         bolts = bolts.filter(b => now - b.born < b.life && visible(b.f));
