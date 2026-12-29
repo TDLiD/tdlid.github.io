@@ -144,8 +144,8 @@ html.js .rv.in{opacity:1;transform:none}
 /* ═════════ ① SHOWCASE — daily background photo (battery × scooter) shown alone, full width ═════════ */
 .hero-show{position:relative;z-index:1;padding-top:calc(64px + var(--sat));background:#030a0d}
 .show-img{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 64px - var(--sat) - 54px);background:#030a0d center/cover no-repeat}
-html[data-bg="bg1.webp"] .show-img{background-image:url('images/bg/bg1.webp')}
-html[data-bg="bg2.webp"] .show-img{background-image:url('images/bg/bg2.webp')}
+html[data-bg="bg1.webp"] .show-img{background-image:url('images/bg/bg1_3d.webp')}
+html[data-bg="bg2.webp"] .show-img{background-image:url('images/bg/bg2_3d.webp')}
 .show-img::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#030a0d 0%,transparent 12%,transparent 78%,#030a0d 100%)}
 .show-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px 16px;font-family:var(--f-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim,#5b6b7c)}
 .show-cap b{color:var(--chrome);font-weight:400}
@@ -377,6 +377,66 @@ main{overflow-x:clip}
 
 @media (max-width:340px){.hero-cta{grid-template-columns:1fr}.chip-2{display:none}.interactive-certs{grid-template-columns:repeat(2,1fr)}.cert-link:last-child{grid-column:auto}}
 @media (min-width:600px){.stage{height:clamp(320px,44svh,480px)}.chip{padding:9px 14px 9px 10px}.chip b{font-size:1.35rem}.chip small{font-size:8.5px}.chip-1{left:2%;bottom:10%}.chip-2{right:2%;bottom:10%}.u-caption b{font-size:1.4rem}.card{flex-basis:56%}.card.feat{flex-basis:62%}.wrap{max-width:640px;margin:0 auto}}
+
+    /* ═══ 3D 회전 배터리팩 (실사 4면 텍스처) ═══ */
+    .bat3d { --w: 180px; --h: calc(var(--w) * 2.75); --d: calc(var(--w) * .85); --hh: calc(var(--w) * .46);
+        position: fixed; left: 0; top: 0; width: var(--w); height: calc(var(--h) + var(--hh)); z-index: -5; pointer-events: none;
+        opacity: 0; transition: opacity .8s ease; }
+    .bat3d.on { opacity: 1; }
+    .bat3d .b3-glow { position: absolute; left: 50%; top: 52%; width: 260%; height: 115%; transform: translate(-50%, -50%);
+        background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 34%, transparent), color-mix(in srgb, var(--cyan) 10%, transparent) 55%, transparent 100%);
+        filter: blur(6px); animation: b3-pulse 4.2s ease-in-out infinite; }
+    .bat3d .b3-floor { position: absolute; left: 50%; bottom: calc(var(--w) * -.16); width: 210%; height: calc(var(--w) * .42); transform: translateX(-50%);
+        background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,.35) 60%, transparent);
+        box-shadow: 0 0 0 0 transparent; }
+    .bat3d .b3-floor::after { content: ''; position: absolute; inset: 18% 10%; border-radius: 50%;
+        border: 1px solid color-mix(in srgb, var(--cyan) 55%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--cyan) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--cyan) 35%, transparent);
+        animation: b3-ring 3.2s ease-out infinite; }
+    .bat3d .b3-stage { position: absolute; inset: 0; perspective: calc(var(--w) * 9); perspective-origin: 50% 20%; }
+    .bat3d .b3-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-9deg); animation: b3-float 6s ease-in-out infinite; }
+    .bat3d .b3-box { position: absolute; left: 0; top: var(--hh); width: var(--w); height: var(--h); transform-style: preserve-3d;
+        animation: b3-spin 16s linear infinite; }
+    .bat3d .f { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); background: #15181b center / 100% 100% no-repeat;
+        backface-visibility: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 28%, transparent); }
+    .bat3d .f::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(100deg, rgba(255,255,255,.10), transparent 38%, transparent 70%, rgba(0,0,0,.35)); }
+    /* 회전 각도에 맞춘 면별 음영 (좌상단 조명) */
+    .bat3d .f-front::before, .bat3d .f-back::before, .bat3d .f-right::before, .bat3d .f-left::before { content: ''; position: absolute; inset: 0; z-index: 1;
+        background: #000; pointer-events: none; opacity: .1; animation: b3-shade 16s linear infinite; }
+    .bat3d .f-right::before { animation-delay: -12s; } .bat3d .f-back::before { animation-delay: -8s; } .bat3d .f-left::before { animation-delay: -4s; }
+    .bat3d .f-front { background-image: url('images/battery3d/front.webp'); transform: translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-back  { background-image: url('images/battery3d/back.webp');  transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-right, .bat3d .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp'); }
+    .bat3d .f-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+    .bat3d .f-left  { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) scaleX(-1); }
+    .bat3d .f-top, .bat3d .f-bot { height: var(--d); top: calc((var(--h) - var(--d)) / 2); box-shadow: none;
+        background: linear-gradient(180deg, #3b4045, #24282c 60%, #1b1e21); }
+    .bat3d .f-top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+    .bat3d .f-bot { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #0b0d0f; }
+    .bat3d .f-top::after, .bat3d .f-bot::after { display: none; }
+    .bat3d .b3-handle { position: absolute; left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); width: calc(var(--w) * .92); height: var(--hh);
+        background: url('images/battery3d/handle.webp') center bottom / 100% 100% no-repeat; }
+    .bat3d .b3-bolt { position: absolute; width: 60%; height: 40%; fill: none; stroke: color-mix(in srgb, var(--cyan) 70%, #fff); stroke-width: 1.4;
+        filter: drop-shadow(0 0 5px var(--cyan)); opacity: 0; animation: b3-zap 5s steps(1) infinite; }
+    .bat3d .b3-bolt.z1 { left: -48%; top: 34%; }
+    .bat3d .b3-bolt.z2 { right: -48%; top: 58%; transform: scaleX(-1); animation-delay: 2.3s; }
+    .bat3d .b3-bolt.z3 { left: -40%; top: 72%; width: 45%; animation-delay: 3.7s; }
+    .bat3d.paused .b3-box, .bat3d.paused .f::before, .bat3d.paused .b3-tilt, .bat3d.paused .b3-glow,
+    .bat3d.paused .b3-floor::after, .bat3d.paused .b3-bolt { animation-play-state: paused; }
+    @keyframes b3-spin { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
+    @keyframes b3-shade { 0% { opacity: .08; } 12.5% { opacity: .45; } 25% { opacity: .78; } 50% { opacity: .78; } 75% { opacity: .42; } 87.5% { opacity: .04; } 100% { opacity: .08; } }
+    @keyframes b3-float { 0%, 100% { transform: rotateX(-9deg) translateY(0); } 50% { transform: rotateX(-9deg) translateY(calc(var(--w) * -.06)); } }
+    @keyframes b3-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+    @keyframes b3-ring { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+    @keyframes b3-zap { 0%, 100% { opacity: 0; } 2% { opacity: 1; } 4% { opacity: .2; } 6% { opacity: .9; } 9% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+        .bat3d .b3-box { animation: none !important; transform: rotateY(-32deg); }
+        .bat3d .b3-tilt { animation: none !important; } .bat3d .b3-bolt { display: none; }
+        .bat3d .f::before { animation: none !important; } .bat3d .f-right::before { opacity: .5 !important; }
+    }
+    .show-img { overflow: hidden; }
+    .show-img .bat3d { position: absolute; z-index: 0; }
+    .show-img::after { z-index: 1; }
 </style>
 </head>
 
@@ -398,7 +458,24 @@ main{overflow-x:clip}
 
     <!-- ═══════════ SHOWCASE (photo only) ═══════════ -->
     <section class="hero-show" aria-label="TDLiD — 72V battery pack and electric scooter">
-        <div class="show-img" role="img" aria-label="72V battery pack and electric scooter"></div>
+        <div class="show-img" role="img" aria-label="72V battery pack and electric scooter">
+        <!-- 3D 회전 배터리팩 (실사 4면 텍스처 · 배경 사진의 배터리 위치에 정렬) -->
+        <div class="bat3d" id="bat3d" data-host=".show-img" aria-hidden="true">
+            <div class="b3-glow"></div>
+            <div class="b3-floor"></div>
+            <svg class="b3-bolt z1" viewBox="0 0 120 80"><polyline points="120,10 92,22 98,30 70,38 76,46 40,52 46,58 0,72"/></svg>
+            <svg class="b3-bolt z2" viewBox="0 0 120 80"><polyline points="120,6 88,18 95,27 60,34 66,44 28,52 34,60 0,76"/></svg>
+            <svg class="b3-bolt z3" viewBox="0 0 120 80"><polyline points="120,20 90,30 96,38 58,46 64,54 0,64"/></svg>
+            <div class="b3-stage"><div class="b3-tilt">
+                <div class="b3-box">
+                    <div class="b3-handle"></div>
+                    <div class="f f-front"></div><div class="f f-back"></div>
+                    <div class="f f-right"></div><div class="f f-left"></div>
+                    <div class="f f-top"></div><div class="f f-bot"></div>
+                </div>
+            </div></div>
+        </div>
+        </div>
         <div class="show-cap"><span><b>72V Battery</b> × Scooter</span><a href="#hero" class="show-cue">Discover<i></i></a></div>
     </section>
 
@@ -848,6 +925,38 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) arm(); });
 
     if (document.readyState === 'complete') arm(); else addEventListener('load', arm, { once: true });
+})();
+</script>
+<script>
+/* ═══ 3D 배터리 — 배경(cover) 사진 속 배터리 자리에 정렬 + 화면 밖이면 일시정지 ═══ */
+(function () {
+    const el = document.getElementById('bat3d');
+    if (!el) return;
+    const host = el.dataset.host ? document.querySelector(el.dataset.host) : null; /* 모바일: .show-img 안, PC: 화면 고정 */
+    /* 원본 2048×1152 배경 기준 배터리 중심 x, 바닥 y, 전체 높이(손잡이 포함) */
+    const SPOT = { 'bg1.webp': { cx: 525, by: 1078, th: 770 }, 'bg2.webp': { cx: 276, by: 846, th: 600 } };
+    const IW = 2048, IH = 1152, RATIO = 2.75 + 0.46; /* 몸체 높이 + 손잡이 높이 (폭 대비) */
+    function place() {
+        const a = SPOT[document.documentElement.getAttribute('data-bg')] || SPOT['bg1.webp'];
+        let vw, vh;
+        if (host) { const r = host.getBoundingClientRect(); vw = r.width; vh = r.height; }
+        else { vw = document.documentElement.clientWidth; vh = window.innerHeight; }
+        if (!vw || !vh) return;
+        const s = Math.max(vw / IW, vh / IH), ox = (vw - IW * s) / 2, oy = (vh - IH * s) / 2;
+        const th = a.th * s, w = th / RATIO;
+        el.style.setProperty('--w', w.toFixed(2) + 'px');
+        el.style.transform = 'translate(' + (ox + a.cx * s - w / 2).toFixed(1) + 'px,' + (oy + a.by * s - th).toFixed(1) + 'px)';
+        el.classList.add('on');
+    }
+    let raf = 0;
+    const req = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+    window.addEventListener('resize', req, { passive: true });
+    if (host && 'ResizeObserver' in window) new ResizeObserver(req).observe(host);
+    place();
+    const watch = host || document.querySelector('.hero-show');
+    if (watch && 'IntersectionObserver' in window) {
+        new IntersectionObserver(es => el.classList.toggle('paused', !es[0].isIntersecting), { rootMargin: '80px' }).observe(watch);
+    }
 })();
 </script>
 </body>
