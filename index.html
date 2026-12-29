@@ -494,15 +494,48 @@
     .cta-grid { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; }
     .cta-title { font-family: var(--font-impact); font-weight: 400; font-size: clamp(3.2rem, 5.6vw, 6.8rem); line-height: .88; letter-spacing: .02em; }
     .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
-    .ride { position: relative; height: clamp(240px, 24vw, 360px); }
-    .ride .road { position: absolute; left: -10%; right: -20%; bottom: 18%; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); box-shadow: 0 0 20px var(--cyan); }
-    .ride .road::after { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 30px, transparent 30px 70px); animation: road 1s linear infinite; }
-    @keyframes road { to { background-position: -70px 0; } }
-    .ride-bike { position: absolute; left: 50%; bottom: 18%; height: 82%; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 20px 40px var(--cyan-glow)); animation: sway 4s ease-in-out infinite; }
-    @keyframes sway { 0%,100% { transform: translateX(-50%) rotateZ(-1.5deg); } 25% { transform: translateX(-38%) rotateZ(1deg); } 75% { transform: translateX(-62%) rotateZ(-1deg); } }
-    .ride .speed { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, var(--cyan)); opacity: .6; animation: speed 1.6s linear infinite; }
-    .ride .speed:nth-child(3) { top: 30%; width: 120px; } .ride .speed:nth-child(4) { top: 48%; width: 80px; animation-delay: .5s; } .ride .speed:nth-child(5) { top: 62%; width: 150px; animation-delay: 1s; }
-    @keyframes speed { 0% { left: 100%; opacity: 0; } 20% { opacity: .7; } 100% { left: -20%; opacity: 0; } }
+    /* ═══ CTA — 3D 원근 도로를 달리는 전기 모터사이클 ═══ */
+    .ride { position: relative; height: clamp(260px, 26vw, 380px); overflow: hidden; border-radius: 22px; perspective: 600px;
+        -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 58%, transparent 100%); }
+    .rd-horizon { position: absolute; left: 0; right: 0; top: 58%; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); box-shadow: 0 0 24px var(--cyan); opacity: .8; }
+    .rd-glow { position: absolute; left: 10%; right: 10%; top: 38%; height: 30%; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--cyan) 28%, transparent), transparent 70%); filter: blur(6px); }
+    .rd-sky { position: absolute; left: 0; top: 30%; height: 28%; width: 200%; display: flex; animation: rd-pan 28s linear infinite; opacity: .55; }
+    .rd-sky svg { width: 50%; height: 100%; flex: none; }
+    .rd-lamps { position: absolute; left: 0; top: 18%; height: 40%; width: 200%; animation: rd-pan 3.2s linear infinite;
+        background: radial-gradient(circle at 50% 6px, #fff8 0 2px, color-mix(in srgb, var(--cyan) 60%, transparent) 3px, transparent 9px) 0 0 / 140px 100% repeat-x,
+                    linear-gradient(90deg, transparent 69px, rgba(255,255,255,.14) 69px 71px, transparent 71px) 0 8px / 140px 100% repeat-x; }
+    .rd-floor { position: absolute; left: -60%; right: -60%; top: 58%; height: 120%; transform-origin: 50% 0; transform: rotateX(78deg);
+        background:
+            repeating-linear-gradient(90deg, color-mix(in srgb, var(--cyan) 35%, transparent) 0 2px, transparent 2px 70px),
+            repeating-linear-gradient(0deg, color-mix(in srgb, var(--cyan) 22%, transparent) 0 2px, transparent 2px 70px),
+            linear-gradient(180deg, color-mix(in srgb, var(--cyan) 10%, #05090d), #05080b);
+        animation: rd-grid .45s linear infinite; }
+    .rd-lane { position: absolute; left: -60%; right: -60%; top: 58%; height: 120%; transform-origin: 50% 0; transform: rotateX(78deg); pointer-events: none;
+        background: linear-gradient(0deg, transparent 0 18%, rgba(255,255,255,.6) 18% 19.5%, transparent 19.5%) 0 0 / 120px 100% repeat-x; animation: rd-lane .38s linear infinite; }
+    .rd-bike, .rd-refl { transform-style: preserve-3d; }
+    .rd-bike { position: absolute; left: 50%; bottom: 8%; width: min(92%, 460px); transform: translateX(-50%); animation: rd-drift 6s ease-in-out infinite; }
+    .rd-bike svg, .rd-refl svg { width: 100%; height: auto; display: block; overflow: visible; transform: rotateY(-16deg); }
+    .rd-bike .rb-body { animation: rd-bob .22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .rd-bike .rb-spin { animation: rd-spin .28s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    .rd-bike .rb-beam { animation: rd-beam 1.6s ease-in-out infinite alternate; }
+    .rd-bike .rb-trail { animation: rd-trail .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 50%; }
+    .rd-bike .rb-trail:nth-of-type(2) { animation-delay: -.2s; } .rd-bike .rb-trail:nth-of-type(3) { animation-delay: -.35s; }
+    .rd-bike .rb-cell { animation: rd-cell 1.4s ease-in-out infinite; }
+    .rd-refl { position: absolute; left: 50%; bottom: -14%; width: min(92%, 460px); transform: translateX(-50%) scaleY(-.35); opacity: .18; filter: blur(2px); animation: rd-drift 6s ease-in-out infinite; }
+    .rd-speed { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cyan) 80%, #fff)); opacity: 0; animation: rd-speed 1.1s linear infinite; }
+    .rd-speed:nth-of-type(1) { top: 46%; width: 30%; } .rd-speed:nth-of-type(2) { top: 64%; width: 42%; animation-delay: -.4s; } .rd-speed:nth-of-type(3) { top: 74%; width: 24%; animation-delay: -.7s; } .rd-speed:nth-of-type(4) { top: 52%; width: 18%; animation-delay: -.9s; }
+    .ride.paused * { animation-play-state: paused !important; }
+    @keyframes rd-pan { to { transform: translateX(-50%); } }
+    @keyframes rd-grid { to { background-position: -70px 0, 0 0, 0 0; } }
+    @keyframes rd-lane { to { background-position: -120px 0; } }
+    @keyframes rd-drift { 0%, 100% { transform: translateX(-52%); } 50% { transform: translateX(-46%); } }
+    @keyframes rd-bob { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-2px) rotate(.4deg); } }
+    @keyframes rd-spin { to { transform: rotate(360deg); } }
+    @keyframes rd-beam { from { opacity: .55; } to { opacity: .9; } }
+    @keyframes rd-trail { from { transform: scaleX(.75); opacity: .55; } to { transform: scaleX(1.1); opacity: 1; } }
+    @keyframes rd-cell { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes rd-speed { 0% { transform: translateX(160%); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateX(-120%); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .ride * { animation: none !important; } }
 
     /* ═════════════════ POPUP / MODALS (원본 유지) ═════════════════ */
     #mainPopup { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 100000; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
@@ -1071,9 +1104,108 @@
                             </div>
                         </div>
                         <div class="ride" aria-hidden="true">
-                            <div class="road"></div>
-                            <img id="weekday-bike" class="ride-bike" src="" alt="" onerror="this.style.display='none'">
-                            <span class="speed"></span><span class="speed"></span><span class="speed"></span>
+                            <div class="rd-glow"></div>
+                            <div class="rd-sky"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><g fill="#0d1a22"><rect x="0" y="16" width="32" height="84"/><rect x="19" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="8" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="18" y="43" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="33" y="37" width="32" height="63"/><rect x="38" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="71" y="70" width="38" height="30"/><rect x="86" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="94" y="93" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="94" y="79" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="93" y="74" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="114" y="68" width="20" height="32"/><rect x="136" y="45" width="46" height="55"/><rect x="140" y="78" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="159" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="176" y="61" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="172" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="188" y="12" width="27" height="88"/><rect x="221" y="17" width="20" height="83"/><rect x="230" y="91" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="225" y="53" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="244" y="46" width="42" height="54"/><rect x="265" y="51" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="251" y="86" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="253" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="253" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="290" y="73" width="20" height="27"/><rect x="312" y="69" width="24" height="31"/><rect x="327" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="328" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="321" y="94" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="339" y="64" width="28" height="36"/><rect x="352" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="355" y="92" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="368" y="44" width="22" height="56"/><rect x="391" y="16" width="19" height="84"/><rect x="396" y="91" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="397" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="402" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="416" y="59" width="42" height="41"/><rect x="443" y="70" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="444" y="89" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="432" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="461" y="37" width="45" height="63"/><rect x="508" y="25" width="23" height="75"/><rect x="521" y="41" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="511" y="47" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="514" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="515" y="30" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="536" y="38" width="28" height="62"/><rect x="541" y="46" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="541" y="55" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="557" y="82" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="566" y="28" width="18" height="72"/><rect x="578" y="61" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="571" y="93" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="589" y="58" width="33" height="42"/><rect x="597" y="71" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="601" y="76" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="611" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="628" y="55" width="24" height="45"/><rect x="637" y="83" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="646" y="64" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="644" y="62" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="634" y="65" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="653" y="43" width="34" height="57"/><rect x="679" y="92" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="691" y="22" width="26" height="78"/><rect x="709" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="710" y="48" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="696" y="42" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="701" y="87" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="722" y="66" width="38" height="34"/><rect x="731" y="76" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="748" y="70" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="761" y="23" width="26" height="77"/><rect x="771" y="34" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="765" y="49" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="773" y="74" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="792" y="59" width="36" height="41"/><rect x="831" y="18" width="22" height="82"/><rect x="844" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="843" y="39" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="858" y="73" width="19" height="27"/><rect x="866" y="86" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="861" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="870" y="79" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="881" y="36" width="20" height="64"/><rect x="886" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="885" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="906" y="70" width="29" height="30"/><rect x="919" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="936" y="15" width="39" height="85"/><rect x="979" y="72" width="43" height="28"/><rect x="982" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="1006" y="94" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="982" y="78" width="2" height="2" fill="#38d9f5" opacity=".7"/></g></svg><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><g fill="#0d1a22"><rect x="0" y="16" width="32" height="84"/><rect x="19" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="8" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="18" y="43" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="33" y="37" width="32" height="63"/><rect x="38" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="71" y="70" width="38" height="30"/><rect x="86" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="94" y="93" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="94" y="79" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="93" y="74" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="114" y="68" width="20" height="32"/><rect x="136" y="45" width="46" height="55"/><rect x="140" y="78" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="159" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="176" y="61" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="172" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="188" y="12" width="27" height="88"/><rect x="221" y="17" width="20" height="83"/><rect x="230" y="91" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="225" y="53" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="244" y="46" width="42" height="54"/><rect x="265" y="51" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="251" y="86" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="253" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="253" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="290" y="73" width="20" height="27"/><rect x="312" y="69" width="24" height="31"/><rect x="327" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="328" y="75" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="321" y="94" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="339" y="64" width="28" height="36"/><rect x="352" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="355" y="92" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="368" y="44" width="22" height="56"/><rect x="391" y="16" width="19" height="84"/><rect x="396" y="91" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="397" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="402" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="416" y="59" width="42" height="41"/><rect x="443" y="70" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="444" y="89" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="432" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="461" y="37" width="45" height="63"/><rect x="508" y="25" width="23" height="75"/><rect x="521" y="41" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="511" y="47" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="514" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="515" y="30" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="536" y="38" width="28" height="62"/><rect x="541" y="46" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="541" y="55" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="557" y="82" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="566" y="28" width="18" height="72"/><rect x="578" y="61" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="571" y="93" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="589" y="58" width="33" height="42"/><rect x="597" y="71" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="601" y="76" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="611" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="628" y="55" width="24" height="45"/><rect x="637" y="83" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="646" y="64" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="644" y="62" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="634" y="65" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="653" y="43" width="34" height="57"/><rect x="679" y="92" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="691" y="22" width="26" height="78"/><rect x="709" y="63" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="710" y="48" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="696" y="42" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="701" y="87" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="722" y="66" width="38" height="34"/><rect x="731" y="76" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="748" y="70" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="761" y="23" width="26" height="77"/><rect x="771" y="34" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="765" y="49" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="773" y="74" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="792" y="59" width="36" height="41"/><rect x="831" y="18" width="22" height="82"/><rect x="844" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="843" y="39" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="858" y="73" width="19" height="27"/><rect x="866" y="86" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="861" y="77" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="870" y="79" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="881" y="36" width="20" height="64"/><rect x="886" y="44" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="885" y="68" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="906" y="70" width="29" height="30"/><rect x="919" y="85" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="936" y="15" width="39" height="85"/><rect x="979" y="72" width="43" height="28"/><rect x="982" y="88" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="1006" y="94" width="2" height="2" fill="#38d9f5" opacity=".7"/><rect x="982" y="78" width="2" height="2" fill="#38d9f5" opacity=".7"/></g></svg></div>
+                            <div class="rd-lamps"></div>
+                            <div class="rd-floor"></div><div class="rd-lane"></div>
+                            <div class="rd-horizon"></div>
+                            <span class="rd-speed"></span><span class="rd-speed"></span><span class="rd-speed"></span><span class="rd-speed"></span>
+                            <div class="rd-refl"><svg viewBox="0 0 420 250" aria-hidden="true">
+<defs>
+<linearGradient id="rbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3138"/><stop offset=".45" stop-color="#11161a"/><stop offset="1" stop-color="#06090b"/></linearGradient>
+<linearGradient id="rbCell" x1="0" x2="1"><stop offset="0" stop-color="#38d9f5"/><stop offset="1" stop-color="#a8d84a"/></linearGradient>
+<linearGradient id="rbBeam" x1="0" x2="1"><stop offset="0" stop-color="#eaffff" stop-opacity=".85"/><stop offset="1" stop-color="#7fe8ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rbTrailC" x1="0" x2="1"><stop offset="0" stop-color="#38d9f5" stop-opacity="0"/><stop offset="1" stop-color="#38d9f5" stop-opacity=".9"/></linearGradient>
+<linearGradient id="rbTrailR" x1="0" x2="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity="0"/><stop offset="1" stop-color="#ff3b4e" stop-opacity=".9"/></linearGradient>
+<radialGradient id="rbHub"><stop offset="0" stop-color="#dfe7ea"/><stop offset="1" stop-color="#5b646b"/></radialGradient>
+</defs>
+<polygon class="rb-beam" points="372,128 520,92 520,176" fill="url(#rbBeam)"/>
+<rect class="rb-trail" x="-60" y="150" width="130" height="3" rx="1.5" fill="url(#rbTrailR)"/>
+<rect class="rb-trail" x="-90" y="176" width="150" height="2" rx="1" fill="url(#rbTrailC)"/>
+<rect class="rb-trail" x="-40" y="205" width="110" height="2" rx="1" fill="url(#rbTrailC)"/>
+<ellipse cx="210" cy="243" rx="170" ry="6" fill="#000" opacity=".55"/>
+<g>
+  <circle cx="100" cy="196" r="44" fill="none" stroke="#0b0e10" stroke-width="12"/>
+  <circle cx="100" cy="196" r="38" fill="none" stroke="#38d9f5" stroke-width="1.6" opacity=".85"/>
+  <g class="rb-spin"><circle cx="100" cy="196" r="31" fill="none" stroke="#7c868d" stroke-width="2" stroke-dasharray="10 9"/><path d="M100 168 L100 224 M72 196 L128 196 M80 176 L120 216 M120 176 L80 216" stroke="#9aa4ab" stroke-width="2.2"/></g>
+  <circle cx="100" cy="196" r="7" fill="url(#rbHub)"/>
+  <circle cx="322" cy="196" r="44" fill="none" stroke="#0b0e10" stroke-width="12"/>
+  <circle cx="322" cy="196" r="38" fill="none" stroke="#38d9f5" stroke-width="1.6" opacity=".85"/>
+  <g class="rb-spin"><circle cx="322" cy="196" r="31" fill="none" stroke="#7c868d" stroke-width="2" stroke-dasharray="10 9"/><path d="M322 168 L322 224 M294 196 L350 196 M302 176 L342 216 M342 176 L302 216" stroke="#9aa4ab" stroke-width="2.2"/></g>
+  <circle cx="322" cy="196" r="7" fill="url(#rbHub)"/>
+  <circle cx="322" cy="196" r="20" fill="none" stroke="#d6dde1" stroke-width="3" opacity=".6"/>
+</g>
+<g class="rb-body">
+  <path d="M100 196 L190 168" stroke="#3a4248" stroke-width="9" stroke-linecap="round"/>
+  <path d="M322 196 L346 116" stroke="#c9d2d7" stroke-width="7" stroke-linecap="round"/>
+  <path d="M322 196 L346 116" stroke="#38d9f5" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M62 150 L110 128 Q150 116 200 120 L236 102 Q280 92 318 98 L352 112 Q366 120 370 134 L340 144 L300 146 L268 170 L160 176 L118 170 Z" fill="url(#rbBody)" stroke="#38d9f5" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M236 104 Q282 94 318 99 L350 113" fill="none" stroke="#e9f7fb" stroke-width="1.2" opacity=".55"/>
+  <rect x="168" y="138" width="78" height="28" rx="5" fill="#081014" stroke="url(#rbCell)" stroke-width="1.5"/>
+  <rect class="rb-cell" x="172" y="142" width="70" height="20" rx="3" fill="url(#rbCell)" opacity=".85"/>
+  <text x="207" y="157" text-anchor="middle" font-family="'Bebas Neue', Impact, sans-serif" font-size="14" textLength="58" lengthAdjust="spacingAndGlyphs" fill="#05090c">TDLiD 72V</text>
+  <path d="M108 128 Q150 116 196 121 L192 129 Q150 126 112 136 Z" fill="#0a0d10" stroke="#2a3238" stroke-width="1"/>
+  <rect x="58" y="146" width="12" height="7" rx="2" fill="#ff3b4e"/><rect x="54" y="144" width="20" height="11" rx="4" fill="#ff3b4e" opacity=".25"/>
+  <ellipse cx="369" cy="128" rx="5" ry="7" fill="#fff"/><ellipse cx="369" cy="128" rx="11" ry="12" fill="#bff6ff" opacity=".35"/>
+  <path d="M206 124 Q222 98 246 82 L262 92 Q244 104 232 128 Z" fill="#0d1216" stroke="#38d9f5" stroke-width="1" opacity=".98"/>
+  <path d="M250 86 L318 106" stroke="#0d1216" stroke-width="9" stroke-linecap="round"/>
+  <path d="M250 86 L318 106" stroke="#38d9f5" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+  <path d="M204 126 Q228 132 250 150 L236 178" stroke="#0d1216" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M236 178 L252 180" stroke="#0d1216" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="262" cy="66" r="20" fill="#11171c" stroke="#38d9f5" stroke-width="1.4"/>
+  <path d="M266 58 Q282 60 283 72 L270 74 Q266 66 266 58 Z" fill="url(#rbCell)" opacity=".9"/>
+  <path d="M244 60 Q252 46 268 47" stroke="#fff" stroke-width="1.4" fill="none" opacity=".4"/>
+</g>
+
+</svg></div>
+                            <div class="rd-bike"><svg viewBox="0 0 420 250" aria-hidden="true">
+<defs>
+<linearGradient id="rbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3138"/><stop offset=".45" stop-color="#11161a"/><stop offset="1" stop-color="#06090b"/></linearGradient>
+<linearGradient id="rbCell" x1="0" x2="1"><stop offset="0" stop-color="#38d9f5"/><stop offset="1" stop-color="#a8d84a"/></linearGradient>
+<linearGradient id="rbBeam" x1="0" x2="1"><stop offset="0" stop-color="#eaffff" stop-opacity=".85"/><stop offset="1" stop-color="#7fe8ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rbTrailC" x1="0" x2="1"><stop offset="0" stop-color="#38d9f5" stop-opacity="0"/><stop offset="1" stop-color="#38d9f5" stop-opacity=".9"/></linearGradient>
+<linearGradient id="rbTrailR" x1="0" x2="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity="0"/><stop offset="1" stop-color="#ff3b4e" stop-opacity=".9"/></linearGradient>
+<radialGradient id="rbHub"><stop offset="0" stop-color="#dfe7ea"/><stop offset="1" stop-color="#5b646b"/></radialGradient>
+</defs>
+<polygon class="rb-beam" points="372,128 520,92 520,176" fill="url(#rbBeam)"/>
+<rect class="rb-trail" x="-60" y="150" width="130" height="3" rx="1.5" fill="url(#rbTrailR)"/>
+<rect class="rb-trail" x="-90" y="176" width="150" height="2" rx="1" fill="url(#rbTrailC)"/>
+<rect class="rb-trail" x="-40" y="205" width="110" height="2" rx="1" fill="url(#rbTrailC)"/>
+<ellipse cx="210" cy="243" rx="170" ry="6" fill="#000" opacity=".55"/>
+<g>
+  <circle cx="100" cy="196" r="44" fill="none" stroke="#0b0e10" stroke-width="12"/>
+  <circle cx="100" cy="196" r="38" fill="none" stroke="#38d9f5" stroke-width="1.6" opacity=".85"/>
+  <g class="rb-spin"><circle cx="100" cy="196" r="31" fill="none" stroke="#7c868d" stroke-width="2" stroke-dasharray="10 9"/><path d="M100 168 L100 224 M72 196 L128 196 M80 176 L120 216 M120 176 L80 216" stroke="#9aa4ab" stroke-width="2.2"/></g>
+  <circle cx="100" cy="196" r="7" fill="url(#rbHub)"/>
+  <circle cx="322" cy="196" r="44" fill="none" stroke="#0b0e10" stroke-width="12"/>
+  <circle cx="322" cy="196" r="38" fill="none" stroke="#38d9f5" stroke-width="1.6" opacity=".85"/>
+  <g class="rb-spin"><circle cx="322" cy="196" r="31" fill="none" stroke="#7c868d" stroke-width="2" stroke-dasharray="10 9"/><path d="M322 168 L322 224 M294 196 L350 196 M302 176 L342 216 M342 176 L302 216" stroke="#9aa4ab" stroke-width="2.2"/></g>
+  <circle cx="322" cy="196" r="7" fill="url(#rbHub)"/>
+  <circle cx="322" cy="196" r="20" fill="none" stroke="#d6dde1" stroke-width="3" opacity=".6"/>
+</g>
+<g class="rb-body">
+  <path d="M100 196 L190 168" stroke="#3a4248" stroke-width="9" stroke-linecap="round"/>
+  <path d="M322 196 L346 116" stroke="#c9d2d7" stroke-width="7" stroke-linecap="round"/>
+  <path d="M322 196 L346 116" stroke="#38d9f5" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  <path d="M62 150 L110 128 Q150 116 200 120 L236 102 Q280 92 318 98 L352 112 Q366 120 370 134 L340 144 L300 146 L268 170 L160 176 L118 170 Z" fill="url(#rbBody)" stroke="#38d9f5" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M236 104 Q282 94 318 99 L350 113" fill="none" stroke="#e9f7fb" stroke-width="1.2" opacity=".55"/>
+  <rect x="168" y="138" width="78" height="28" rx="5" fill="#081014" stroke="url(#rbCell)" stroke-width="1.5"/>
+  <rect class="rb-cell" x="172" y="142" width="70" height="20" rx="3" fill="url(#rbCell)" opacity=".85"/>
+  <text x="207" y="157" text-anchor="middle" font-family="'Bebas Neue', Impact, sans-serif" font-size="14" textLength="58" lengthAdjust="spacingAndGlyphs" fill="#05090c">TDLiD 72V</text>
+  <path d="M108 128 Q150 116 196 121 L192 129 Q150 126 112 136 Z" fill="#0a0d10" stroke="#2a3238" stroke-width="1"/>
+  <rect x="58" y="146" width="12" height="7" rx="2" fill="#ff3b4e"/><rect x="54" y="144" width="20" height="11" rx="4" fill="#ff3b4e" opacity=".25"/>
+  <ellipse cx="369" cy="128" rx="5" ry="7" fill="#fff"/><ellipse cx="369" cy="128" rx="11" ry="12" fill="#bff6ff" opacity=".35"/>
+  <path d="M206 124 Q222 98 246 82 L262 92 Q244 104 232 128 Z" fill="#0d1216" stroke="#38d9f5" stroke-width="1" opacity=".98"/>
+  <path d="M250 86 L318 106" stroke="#0d1216" stroke-width="9" stroke-linecap="round"/>
+  <path d="M250 86 L318 106" stroke="#38d9f5" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+  <path d="M204 126 Q228 132 250 150 L236 178" stroke="#0d1216" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M236 178 L252 180" stroke="#0d1216" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="262" cy="66" r="20" fill="#11171c" stroke="#38d9f5" stroke-width="1.4"/>
+  <path d="M266 58 Q282 60 283 72 L270 74 Q266 66 266 58 Z" fill="url(#rbCell)" opacity=".9"/>
+  <path d="M244 60 Q252 46 268 47" stroke="#fff" stroke-width="1.4" fill="none" opacity=".4"/>
+</g>
+
+</svg></div>
                         </div>
                     </div>
                 </div>
@@ -1528,6 +1660,11 @@
         if (io) { el.classList.add('paused'); io.observe(el); }
     });
 })();
+</script>
+<script>
+/* CTA 모터사이클: 화면 밖이면 일시정지 */
+(function () { const r = document.querySelector('.ride'); if (!r || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(es => r.classList.toggle('paused', !es[0].isIntersecting), { rootMargin: '100px' }).observe(r); })();
 </script>
 </body>
 </html>
