@@ -1230,9 +1230,12 @@
         else { vw = document.documentElement.clientWidth; vh = window.innerHeight; }
         if (!vw || !vh) return;
         const s = Math.max(vw / IW, vh / IH), ox = (vw - IW * s) / 2, oy = (vh - IH * s) / 2;
-        const th = a.th * s, w = th / RATIO;
+        const w = Math.min(a.th * s / RATIO, vw * .17), th = w * RATIO; /* 세로 화면(태블릿)에서 과대 확대 방지 */
         el.style.setProperty('--w', w.toFixed(2) + 'px');
-        el.style.transform = 'translate(' + (ox + a.cx * s - w / 2).toFixed(1) + 'px,' + (oy + a.by * s - th).toFixed(1) + 'px)';
+        /* 세로·좁은 화면에서 cover 크롭으로 배터리 자리가 화면 밖으로 밀리면 가장자리 안쪽으로 끌어옴 */
+        const m = Math.max(12, vw * .04), x = Math.min(Math.max(ox + a.cx * s - w / 2, m), vw - w - m);
+        el.classList.toggle('shifted', Math.abs(x - (ox + a.cx * s - w / 2)) > 1);
+        el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (oy + a.by * s - th).toFixed(1) + 'px)';
         el.classList.add('on');
     }
     let raf = 0;
