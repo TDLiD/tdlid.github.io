@@ -405,17 +405,17 @@
     .ax-p::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgba(255,255,255,.12), transparent 40%, transparent 72%, rgba(0,0,0,.32)); }
     /* 01 외함: 뒤쪽 셸(뒷면·옆면·윗면·손잡이) + 앞 커버 */
     .ax-shell { left: 0; top: var(--hh); width: var(--w); height: var(--h); --k: -2.3; --ks: -1; }
-    .ax-shell .s-back { width: var(--w); height: var(--h); background-image: url('images/battery3d/back-logo.webp'); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); backface-visibility: hidden; }
-    .ax-shell .s-l, .ax-shell .s-r { width: var(--d); height: var(--h); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp'); backface-visibility: hidden; }
+    .ax-shell .s-back { width: var(--w); height: var(--h); background-image: url('images/battery3d/back-logo.webp?v=2'); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); backface-visibility: hidden; }
+    .ax-shell .s-l, .ax-shell .s-r { width: var(--d); height: var(--h); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp?v=2'); backface-visibility: hidden; }
     .ax-shell .s-r { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
     .ax-shell .s-l { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) scaleX(-1); }
     .ax-shell .s-t { width: var(--w); height: var(--d); top: calc((var(--h) - var(--d)) / 2); background: linear-gradient(180deg, #3b4045, #1f2327); transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
     .ax-shell .s-t::after, .ax-shell .s-b::after { display: none; }
     .ax-shell .s-b { width: var(--w); height: var(--d); top: calc((var(--h) - var(--d)) / 2); background: #0b0d0f; transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
-    .ax-shell .s-h { width: calc(var(--w) * .92); height: var(--hh); left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); background-image: url('images/battery3d/handle.webp'); }
+    .ax-shell .s-h { width: calc(var(--w) * .92); height: var(--hh); left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); background-image: url('images/battery3d/handle.webp?v=2'); }
     .ax-shell .s-h::after { display: none; }
     .ax-cover { left: 0; top: var(--hh); width: var(--w); height: var(--h); --z0: calc(var(--d) / 2); --k: 2.6; }
-    .ax-cover .ax-p { width: 100%; height: 100%; background-image: url('images/battery3d/front.webp'); }
+    .ax-cover .ax-p { width: 100%; height: 100%; background-image: url('images/battery3d/front.webp?v=2'); }
     /* 04 바닥 트레이(뒤판) */
     .ax-tray { left: calc(var(--w) * .03); top: calc(var(--hh) + var(--h) * .03); width: calc(var(--w) * .94); height: calc(var(--h) * .94); --z0: calc(var(--d) * -.38); --k: -1.25; --ks: -1;
         border-radius: 6px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 14px), linear-gradient(160deg, #2a2f35, #121518);
@@ -582,9 +582,9 @@
     .bat3d .f-front::before, .bat3d .f-back::before, .bat3d .f-right::before, .bat3d .f-left::before { content: ''; position: absolute; inset: 0; z-index: 1;
         background: #000; pointer-events: none; opacity: .1; animation: b3-shade 16s linear infinite; }
     .bat3d .f-right::before { animation-delay: -12s; } .bat3d .f-back::before { animation-delay: -8s; } .bat3d .f-left::before { animation-delay: -4s; }
-    .bat3d .f-front { background-image: url('images/battery3d/front.webp'); transform: translateZ(calc(var(--d) / 2)); }
-    .bat3d .f-back  { background-image: url('images/battery3d/back-logo.webp');  transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
-    .bat3d .f-right, .bat3d .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp'); }
+    .bat3d .f-front { background-image: url('images/battery3d/front.webp?v=2'); transform: translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-back  { background-image: url('images/battery3d/back-logo.webp?v=2');  transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-right, .bat3d .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp?v=2'); }
     .bat3d .f-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
     .bat3d .f-left  { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) scaleX(-1); }
     .bat3d .f-top, .bat3d .f-bot { height: var(--d); top: calc((var(--h) - var(--d)) / 2); box-shadow: none;
@@ -593,7 +593,7 @@
     .bat3d .f-bot { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #0b0d0f; }
     .bat3d .f-top::after, .bat3d .f-bot::after { display: none; }
     .bat3d .b3-handle { position: absolute; left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); width: calc(var(--w) * .92); height: var(--hh);
-        background: url('images/battery3d/handle.webp') center bottom / 100% 100% no-repeat; }
+        background: url('images/battery3d/handle.webp?v=2') center bottom / 100% 100% no-repeat; }
     .bat3d .b3-bolt { position: absolute; width: 60%; height: 40%; fill: none; stroke: color-mix(in srgb, var(--cyan) 70%, #fff); stroke-width: 1.4;
         filter: drop-shadow(0 0 5px var(--cyan)); opacity: 0; animation: b3-zap 5s steps(1) infinite; }
     .bat3d .b3-bolt.z1 { left: -48%; top: 34%; }
@@ -643,16 +643,16 @@
     .b3x .f::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, rgba(255,255,255,.10), transparent 38%, transparent 70%, rgba(0,0,0,.35)); }
     .b3x .f-front::before, .b3x .f-back::before, .b3x .f-right::before, .b3x .f-left::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #000; pointer-events: none; opacity: .1; animation: b3-shade 18s linear infinite; }
     .b3x .f-right::before { animation-delay: -13.5s; } .b3x .f-back::before { animation-delay: -9s; } .b3x .f-left::before { animation-delay: -4.5s; }
-    .b3x .f-front { background-image: url('images/battery3d/front.webp'); transform: translateZ(calc(var(--d) / 2)); }
-    .b3x .f-back { background-image: url('images/battery3d/back-logo.webp'); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
-    .b3x .f-right, .b3x .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp'); }
+    .b3x .f-front { background-image: url('images/battery3d/front.webp?v=2'); transform: translateZ(calc(var(--d) / 2)); }
+    .b3x .f-back { background-image: url('images/battery3d/back-logo.webp?v=2'); transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+    .b3x .f-right, .b3x .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp?v=2'); }
     .b3x .f-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
     .b3x .f-left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) scaleX(-1); }
     .b3x .f-top, .b3x .f-bot { height: var(--d); top: calc((var(--h) - var(--d)) / 2); background: linear-gradient(180deg, #3b4045, #24282c 60%, #1b1e21); }
     .b3x .f-top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
     .b3x .f-bot { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #0b0d0f; }
     .b3x .f-top::after, .b3x .f-bot::after { display: none; }
-    .b3x .b3x-handle { position: absolute; left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); width: calc(var(--w) * .92); height: var(--hh); background: url('images/battery3d/handle.webp') center bottom / 100% 100% no-repeat; }
+    .b3x .b3x-handle { position: absolute; left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); width: calc(var(--w) * .92); height: var(--hh); background: url('images/battery3d/handle.webp?v=2') center bottom / 100% 100% no-repeat; }
     .b3x.rev .b3x-box, .b3x.rev .f::before { animation-direction: reverse; }
     .b3x.paused .b3x-box, .b3x.paused .b3x-tilt, .b3x.paused .f::before { animation-play-state: paused; }
     .b3x.c-img { position: absolute; }
@@ -964,7 +964,7 @@
                     <table>
                         <thead><tr>
                             <th>Specification</th>
-                            <th><div class="ph"><img src="images/technology/72V20A-cut.webp" alt="" loading="lazy"><div><b>72V 20Ah</b><small>Flagship</small></div></div></th>
+                            <th><div class="ph"><img src="images/battery3d/pack-34.webp" alt="" loading="lazy"><div><b>72V 20Ah</b><small>Flagship</small></div></div></th>
                             <th><div class="ph"><img src="images/technology/72V30A-cut.webp" alt="" loading="lazy"><div><b>72V 30Ah</b><small>Extended</small></div></div></th>
                         </tr></thead>
                         <tbody>

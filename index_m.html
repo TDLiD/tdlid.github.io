@@ -404,9 +404,9 @@ main{overflow-x:clip}
     .bat3d .f-front::before, .bat3d .f-back::before, .bat3d .f-right::before, .bat3d .f-left::before { content: ''; position: absolute; inset: 0; z-index: 1;
         background: #000; pointer-events: none; opacity: .1; animation: b3-shade 16s linear infinite; }
     .bat3d .f-right::before { animation-delay: -12s; } .bat3d .f-back::before { animation-delay: -8s; } .bat3d .f-left::before { animation-delay: -4s; }
-    .bat3d .f-front { background-image: url('images/battery3d/front.webp'); transform: translateZ(calc(var(--d) / 2)); }
-    .bat3d .f-back  { background-image: url('images/battery3d/back-logo.webp');  transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
-    .bat3d .f-right, .bat3d .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp'); }
+    .bat3d .f-front { background-image: url('images/battery3d/front.webp?v=2'); transform: translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-back  { background-image: url('images/battery3d/back-logo.webp?v=2');  transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+    .bat3d .f-right, .bat3d .f-left { width: var(--d); left: calc((var(--w) - var(--d)) / 2); background-image: url('images/battery3d/side.webp?v=2'); }
     .bat3d .f-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
     .bat3d .f-left  { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) scaleX(-1); }
     .bat3d .f-top, .bat3d .f-bot { height: var(--d); top: calc((var(--h) - var(--d)) / 2); box-shadow: none;
@@ -415,7 +415,7 @@ main{overflow-x:clip}
     .bat3d .f-bot { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #0b0d0f; }
     .bat3d .f-top::after, .bat3d .f-bot::after { display: none; }
     .bat3d .b3-handle { position: absolute; left: calc(var(--w) * .04); top: calc(var(--hh) * -1 + 3px); width: calc(var(--w) * .92); height: var(--hh);
-        background: url('images/battery3d/handle.webp') center bottom / 100% 100% no-repeat; }
+        background: url('images/battery3d/handle.webp?v=2') center bottom / 100% 100% no-repeat; }
     .bat3d .b3-bolt { position: absolute; width: 60%; height: 40%; fill: none; stroke: color-mix(in srgb, var(--cyan) 70%, #fff); stroke-width: 1.4;
         filter: drop-shadow(0 0 5px var(--cyan)); opacity: 0; animation: b3-zap 5s steps(1) infinite; }
     .bat3d .b3-bolt.z1 { left: -48%; top: 34%; }
