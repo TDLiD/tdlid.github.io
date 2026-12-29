@@ -71,6 +71,34 @@
 }
 @media (max-width: 360px) { .tdl-hm-logo img { height: 26px; } .animated-logo-text-m { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .animated-logo-text-m { animation: none; } }
+
+    /* ═══ TDLiD 배터리맨 — 헤더 위쪽(로고 → TALK TO US)을 걸어 다니는 마스코트 ═══ */
+    .tdl-bm { --bh: 30px; position: absolute; left: 0; top: 0; width: calc(var(--bh) * .62); height: var(--bh); z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s;
+        transform-origin: 50% 100%; will-change: transform; }
+    .tdl-bm.on { opacity: 1; }
+    .tdl-bm svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+    .tdl-bm .bm-body, .tdl-bm .bm-armL, .tdl-bm .bm-armR, .tdl-bm .bm-legL, .tdl-bm .bm-legR, .tdl-bm .bm-pup { transform-box: view-box; }
+    .tdl-bm .bm-body { transform-origin: 50px 140px; }
+    .tdl-bm .bm-armL { transform-origin: 22px 78px; } .tdl-bm .bm-armR { transform-origin: 78px 78px; }
+    .tdl-bm .bm-legL { transform-origin: 40px 138px; } .tdl-bm .bm-legR { transform-origin: 60px 138px; }
+    .tdl-bm.walk .bm-body { animation: bm-bob .36s ease-in-out infinite alternate; }
+    .tdl-bm.walk .bm-legL { animation: bm-step .36s ease-in-out infinite alternate; }
+    .tdl-bm.walk .bm-legR { animation: bm-step .36s ease-in-out infinite alternate-reverse; }
+    .tdl-bm.walk .bm-armL { animation: bm-swing .36s ease-in-out infinite alternate; }
+    .tdl-bm.walk .bm-armR { animation: bm-swing .36s ease-in-out infinite alternate-reverse; }
+    .tdl-bm.wave .bm-armR { animation: bm-wave .5s ease-in-out infinite alternate; }
+    .tdl-bm.wave .bm-body { animation: bm-hop .5s ease-in-out infinite alternate; }
+    .tdl-bm .bm-pup { transition: transform .35s ease; }
+    .tdl-bm.lk-l .bm-pup { transform: translateX(-2.6px); } .tdl-bm.lk-r .bm-pup { transform: translateX(2.6px); }
+    .tdl-bm .bm-blink { transform-box: view-box; transform-origin: 50px 46px; animation: bm-blink 4.2s infinite; }
+    .tdl-bm.paused * { animation-play-state: paused !important; }
+    @keyframes bm-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-3px) rotate(2deg); } }
+    @keyframes bm-step { from { transform: translateY(0) rotate(-14deg); } to { transform: translateY(-5px) rotate(12deg); } }
+    @keyframes bm-swing { from { transform: rotate(-24deg); } to { transform: rotate(22deg); } }
+    @keyframes bm-wave { from { transform: rotate(-150deg); } to { transform: rotate(-110deg); } }
+    @keyframes bm-hop { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+    @keyframes bm-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .tdl-bm * { animation: none !important; } }
 </style>
 
 <script>
@@ -172,3 +200,91 @@
         </nav>
     </div>
 </header>
+<script>
+/* TDLiD 배터리맨 (헤더) */
+(function () {
+    const SVG = '<svg viewBox="0 0 100 170" aria-hidden="true"><defs>'
+        + '<linearGradient id="bmM" x1="0" x2="1"><stop offset="0" stop-color="#6b7178"/><stop offset=".3" stop-color="#f5f7f9"/><stop offset=".6" stop-color="#a3aab1"/><stop offset="1" stop-color="#5a6067"/></linearGradient>'
+        + '<linearGradient id="bmD" x1="0" x2="1"><stop offset="0" stop-color="#07090b"/><stop offset=".32" stop-color="#2f363c"/><stop offset=".55" stop-color="#14181b"/><stop offset="1" stop-color="#050607"/></linearGradient>'
+        + '<linearGradient id="bmF" x1="0" x2="1"><stop offset="0" stop-color="#c9d0d4"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".7" stop-color="#e4eaec"/><stop offset="1" stop-color="#a9b1b5"/></linearGradient>'
+        + '<linearGradient id="bmT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#38d9f5"/><stop offset="1" stop-color="#a8d84a"/></linearGradient>'
+        + '</defs>'
+        + '<g class="bm-armL"><path d="M22 78 Q10 92 9 108" stroke="#dfe5e8" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="9" cy="111" r="6.5" fill="#fff" stroke="#9aa3a8" stroke-width="1.2"/></g>'
+        + '<g class="bm-armR"><path d="M78 78 Q90 92 91 108" stroke="#dfe5e8" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="91" cy="111" r="6.5" fill="#fff" stroke="#9aa3a8" stroke-width="1.2"/></g>'
+        + '<g class="bm-legL"><rect x="36" y="136" width="8" height="20" rx="3" fill="#2b3035"/><path d="M28 156 Q28 150 36 150 L46 150 Q48 156 46 161 L30 161 Q27 160 28 156 Z" fill="#111"/><rect x="28" y="160" width="19" height="3" rx="1.5" fill="#e9eef0"/></g>'
+        + '<g class="bm-legR"><rect x="56" y="136" width="8" height="20" rx="3" fill="#2b3035"/><path d="M54 150 L64 150 Q72 150 72 156 Q73 160 70 161 L54 161 Q52 156 54 150 Z" fill="#111"/><rect x="53" y="160" width="19" height="3" rx="1.5" fill="#e9eef0"/></g>'
+        + '<g class="bm-body">'
+        + '<rect x="41" y="3" width="18" height="9" rx="2.5" fill="url(#bmM)"/>'
+        + '<rect x="18" y="10" width="64" height="12" rx="5" fill="url(#bmM)"/>'
+        + '<rect x="20" y="20" width="60" height="50" fill="url(#bmF)"/>'
+        + '<rect x="20" y="68" width="60" height="66" fill="url(#bmD)"/>'
+        + '<rect x="20" y="68" width="60" height="3" fill="url(#bmT)"/>'
+        + '<text x="0" y="0" transform="translate(58 130) rotate(-90)" textLength="54" lengthAdjust="spacingAndGlyphs" font-family="\'Bebas Neue\', Impact, \'Arial Narrow\', sans-serif" font-size="22" font-weight="700" fill="url(#bmT)">TDLiD</text>'
+        + '<rect x="66" y="74" width="6" height="56" rx="3" fill="#fff" opacity=".10"/>'
+        + '<rect x="18" y="132" width="64" height="9" rx="4" fill="url(#bmM)"/>'
+        + '<g class="bm-blink"><ellipse cx="40" cy="44" rx="8" ry="9.5" fill="#fff" stroke="#1d2226" stroke-width="1.6"/><ellipse cx="60" cy="44" rx="8" ry="9.5" fill="#fff" stroke="#1d2226" stroke-width="1.6"/>'
+        + '<g class="bm-pup"><circle cx="41" cy="46" r="3.8" fill="#111"/><circle cx="61" cy="46" r="3.8" fill="#111"/><circle cx="42.3" cy="44.6" r="1.2" fill="#fff"/><circle cx="62.3" cy="44.6" r="1.2" fill="#fff"/></g></g>'
+        + '<path d="M32 33 Q39 29 46 32" stroke="#1d2226" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M54 32 Q61 29 68 33" stroke="#1d2226" stroke-width="2" fill="none" stroke-linecap="round"/>'
+        + '<path d="M35 56 Q50 71 65 56 Q50 61 35 56 Z" fill="#1d2226"/><path d="M38 57.6 Q50 61.5 62 57.6 L61 60 Q50 63.5 39 60 Z" fill="#fff"/><path d="M45 66 Q50 68 55 66" stroke="#e2526b" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+        + '</g></svg>';
+    const hd = document.querySelector('.tdl-hd') || document.querySelector('.glass-header-m');
+    if (!hd || hd.querySelector('.tdl-bm')) return;
+    const mobile = hd.classList.contains('glass-header-m');
+    hd.insertAdjacentHTML('beforeend', '<div class="tdl-bm lk-r" aria-hidden="true">' + SVG + '</div>');
+    const bm = hd.querySelector('.tdl-bm'), rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const shown = e => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    let x0 = 0, x1 = 0, feet = 0, bh = 30, u = .25, dir = 1, state = 'walk', until = 0, last = 0, ok = false;
+    function measure() {
+        const hr = hd.getBoundingClientRect(), L = hd.querySelector(mobile ? '.tdl-hm-logo' : '.tdl-hd-logo');
+        if (!L || !hr.width) return;
+        const lr = L.getBoundingClientRect();
+        const right = [hd.querySelector('.tdl-hd-cta'), document.getElementById('menuToggleBtn')].find(shown);
+        let top;
+        if (mobile) { /* 모바일: 로고·회사명 윗면을 따라 걷기 */
+            const im = L.querySelector('img'), tx = L.querySelector('.animated-logo-text-m');
+            x0 = lr.left - hr.left + 2;
+            top = Math.min(im ? im.getBoundingClientRect().top : 1e9, shown(tx) ? tx.getBoundingClientRect().top : 1e9) - hr.top + 10; /* 글자 윗부분을 밟고 지나가도록 약간 겹침 */
+        } else { /* PC: 로고 오른쪽 ~ TALK TO US 왼쪽, 메뉴 글자 바로 위 */
+            x0 = lr.right - hr.left + 12;
+            const links = [...hd.querySelectorAll('nav .nav-link')].filter(shown);
+            top = links.length ? Math.min(...links.map(e => e.getBoundingClientRect().top + (parseFloat(getComputedStyle(e).paddingTop) || 0))) - hr.top - 1
+                               : hr.height - 8; /* 태블릿: 메뉴가 숨겨진 빈 공간을 걷기 */
+        }
+        x1 = (right ? right.getBoundingClientRect().left : hr.right - 12) - hr.left - 10;
+        feet = top;
+        bh = Math.max(mobile ? 22 : 18, Math.min(mobile ? 34 : 36, hr.top + top - 1)); /* 화면 위로 잘리지 않는 최대 크기 */
+        ok = (x1 - x0) > bh * 2;
+        bm.style.setProperty('--bh', bh.toFixed(1) + 'px');
+        bm.classList.toggle('on', ok);
+        place();
+    }
+    function place() {
+        const bw = bh * .62, x = x0 + (x1 - x0 - bw) * Math.max(0, Math.min(1, u));
+        bm.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (feet - bh).toFixed(1) + 'px)';
+    }
+    function setState(st, ms, now) { state = st; until = now + ms; bm.classList.toggle('walk', st === 'walk'); bm.classList.toggle('wave', st === 'wave'); }
+    function look(d) { bm.classList.toggle('lk-l', d < 0); bm.classList.toggle('lk-r', d > 0); }
+    function tick(now) {
+        requestAnimationFrame(tick);
+        if (!ok || rm.matches) { last = now; return; }
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        const span = Math.max(40, x1 - x0 - bh * .62);
+        if (state === 'walk') {
+            u += dir * dt * (bh * 1.6) / span; /* 몸 크기에 비례한 보행 속도 */
+            if (u >= 1 || u <= 0) { u = Math.max(0, Math.min(1, u)); setState('wave', 1500, now); }
+            else if (Math.random() < dt * .07) { setState('look', 900, now); look(-dir); }
+            place();
+        } else if (now > until) {
+            if (state === 'wave') dir = u >= 1 ? -1 : u <= 0 ? 1 : dir;
+            look(dir); setState('walk', 0, now);
+        }
+    }
+    measure(); setState(rm.matches ? 'idle' : 'walk', 0, performance.now());
+    window.addEventListener('resize', measure, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('load', measure);
+    /* 스크롤 시 헤더 높이·위치가 바뀌면(.scrolled 전환) 다시 측정 */
+    new MutationObserver(() => { measure(); setTimeout(measure, 380); }).observe(hd, { attributes: true, attributeFilter: ['class'] });
+    requestAnimationFrame(tick);
+})();
+</script>
