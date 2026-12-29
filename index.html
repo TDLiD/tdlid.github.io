@@ -578,6 +578,8 @@
     @keyframes b3-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--bob) * -1)); } }
     @keyframes b3-catring { 0% { transform: scale(.92); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .b3-cat .b3-cat-in, .b3-cat .b3-cat-in::before { animation: none !important; } }
+    .bat3d .b3-zap { position: absolute; pointer-events: none; z-index: 2; }
+    .bat3d .b3-bolt { display: none; }
 </style>
 </head>
 
@@ -604,9 +606,6 @@
         <div class="bat3d" id="bat3d" aria-hidden="true">
             <div class="b3-glow"></div>
             <div class="b3-floor"></div>
-            <svg class="b3-bolt z1" viewBox="0 0 120 80"><polyline points="120,10 92,22 98,30 70,38 76,46 40,52 46,58 0,72"/></svg>
-            <svg class="b3-bolt z2" viewBox="0 0 120 80"><polyline points="120,6 88,18 95,27 60,34 66,44 28,52 34,60 0,76"/></svg>
-            <svg class="b3-bolt z3" viewBox="0 0 120 80"><polyline points="120,20 90,30 96,38 58,46 64,54 0,64"/></svg>
             <div class="b3-stage"><div class="b3-tilt">
                 <div class="b3-box">
                     <div class="b3-handle"></div>
@@ -1277,6 +1276,149 @@
     if (watch && 'IntersectionObserver' in window) {
         new IntersectionObserver(es => { const v = es[0].isIntersecting; el.classList.toggle('paused', !v); if (cat) cat.classList.toggle('on', v); }, { rootMargin: '80px' }).observe(watch);
     }
+})();
+</script>
+<script>
+/* ═══ 3D 전기 방전 효과 — 회전하는 배터리 표면을 따라 흐르는 번개 (Canvas, 실제 3D 투영) ═══ */
+(function () {
+    const el = document.getElementById('bat3d');
+    if (!el || !window.CanvasRenderingContext2D) return;
+    const box = el.querySelector('.b3-box'), tilt = el.querySelector('.b3-tilt');
+    const cv = document.createElement('canvas');
+    cv.className = 'b3-zap'; cv.setAttribute('aria-hidden', 'true');
+    el.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let W = 0, H = 0, D = 0, HH = 0, PAD = 0, dpr = 1, color = '#4fe3ff', bolts = [], lastKey = '', last = 0, lastSpawn = 0, raf = 0;
+
+    function size() {
+        const w = parseFloat(getComputedStyle(el).getPropertyValue('--w')) || el.offsetWidth;
+        W = w; H = w * 2.75; D = w * .85; HH = w * .46; PAD = w * .9;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        cv.style.left = cv.style.top = -PAD + 'px';
+        cv.style.width = (W + PAD * 2) + 'px'; cv.style.height = (H + HH + PAD * 2) + 'px';
+        cv.width = Math.round((W + PAD * 2) * dpr); cv.height = Math.round((H + HH + PAD * 2) * dpr);
+        color = '#4fe3ff';
+    }
+    /* 박스 로컬(중심 기준) 3D 점 → 화면 2D (CSS와 같은 순서: rotateY(box) → rotateX+float(tilt) → perspective) */
+    let MB = new DOMMatrix(), MT = new DOMMatrix();
+    function readMatrices() {
+        const tb = getComputedStyle(box).transform, tt = getComputedStyle(tilt).transform;
+        MB = tb && tb !== 'none' ? new DOMMatrix(tb) : new DOMMatrix();
+        MT = tt && tt !== 'none' ? new DOMMatrix(tt) : new DOMMatrix();
+    }
+    function proj(x, y, z) {
+        let p = MB.transformPoint(new DOMPoint(x, y, z));
+        /* box 중심(el 좌표 W/2, HH+H/2) → tilt 중심(W/2, (HH+H)/2) 기준으로 */
+        const ty = HH + H / 2 - (HH + H) / 2;
+        p = MT.transformPoint(new DOMPoint(p.x, p.y + ty, p.z));
+        const cx = W / 2, cy = (HH + H) / 2;
+        const X = cx + p.x, Y = cy + p.y, Z = p.z;
+        const d = W * 9, ox = W / 2, oy = (HH + H) * .2, k = d / Math.max(d - Z, 1);
+        return [PAD + ox + (X - ox) * k, PAD + oy + (Y - oy) * k, Z];
+    }
+    /* 면 정의: 원점 모서리 + u/v 벡터 + 법선 (박스 중심 기준) */
+    function faces() {
+        const w = W / 2, h = H / 2, d = D / 2;
+        return [
+            { o: [-w, -h, d], u: [W, 0, 0], v: [0, H, 0], n: [0, 0, 1] },
+            { o: [w, -h, -d], u: [-W, 0, 0], v: [0, H, 0], n: [0, 0, -1] },
+            { o: [w, -h, d], u: [0, 0, -D], v: [0, H, 0], n: [1, 0, 0] },
+            { o: [-w, -h, -d], u: [0, 0, D], v: [0, H, 0], n: [-1, 0, 0] },
+            { o: [-w, -h, -d], u: [W, 0, 0], v: [0, 0, D], n: [0, -1, 0] }
+        ];
+    }
+    function visible(f) { /* 회전 후 법선의 z가 화면 쪽이면 보이는 면 */
+        const a = MB.transformPoint(new DOMPoint(0, 0, 0)), b = MB.transformPoint(new DOMPoint(f.n[0], f.n[1], f.n[2]));
+        const n = MT.transformPoint(new DOMPoint(b.x - a.x, b.y - a.y, b.z - a.z)), o = MT.transformPoint(new DOMPoint(0, 0, 0));
+        return (n.z - o.z) > .12;
+    }
+    const at = (f, u, v, lift) => [f.o[0] + f.u[0] * u + f.v[0] * v + f.n[0] * lift, f.o[1] + f.u[1] * u + f.v[1] * v + f.n[1] * lift, f.o[2] + f.u[2] * u + f.v[2] * v + f.n[2] * lift];
+    /* 중점 변위법 번개 경로 (면의 u,v 공간) */
+    function path(a, b, rough, depth, out) {
+        if (depth === 0) { out.push(b); return; }
+        const m = [(a[0] + b[0]) / 2 + (Math.random() - .5) * rough, (a[1] + b[1]) / 2 + (Math.random() - .5) * rough * .6, Math.max(0, (a[2] + b[2]) / 2 + (Math.random() - .3) * rough * .25)];
+        path(a, m, rough / 1.9, depth - 1, out); path(m, b, rough / 1.9, depth - 1, out);
+    }
+    function edgePt() { /* 면 테두리 위의 임의 점 */
+        const s = Math.random();
+        return [[s, 0], [1, s], [s, 1], [0, s]][Math.floor(Math.random() * 4)].concat(0);
+    }
+    function spawn(fs, now) {
+        const vis = fs.filter((f, i) => i < 4 && visible(f));
+        if (!vis.length) return;
+        const f = vis[Math.floor(Math.random() * vis.length)];
+        const a = edgePt(), b = Math.random() < .5 ? edgePt() : [Math.random(), Math.random(), 0];
+        const pts = [a]; path(a, b, .55, 6, pts);
+        const br = [];
+        for (let i = 0; i < 2; i++) if (Math.random() < .6) { /* 가지 */
+            const s = pts[Math.floor(pts.length * (.2 + Math.random() * .6))], e = [s[0] + (Math.random() - .5) * .7, s[1] + (Math.random() - .5) * .35, .06];
+            const q = [s]; path(s, e, .3, 4, q); br.push(q);
+        }
+        bolts.push({ f, pts, br, born: now, life: 140 + Math.random() * 220 });
+    }
+    function arc(fs, now) { /* 모서리에서 공중으로 튀어나가는 아크 */
+        const vis = fs.filter((f, i) => i < 4 && visible(f));
+        if (!vis.length) return;
+        const f = vis[Math.floor(Math.random() * vis.length)], side = Math.random() < .5 ? 0 : 1, v0 = Math.random() * .8, len = .12 + Math.random() * .3;
+        const out = side ? 1.18 + Math.random() * .25 : -.18 - Math.random() * .25;
+        const a = [side, v0, 0], b = [side, Math.min(1, v0 + len), 0], m = [out, (a[1] + b[1]) / 2, .25];
+        const pts = [a]; path(a, m, .35, 4, pts); path(m, b, .35, 4, pts);
+        bolts.push({ f, pts, br: [], born: now, life: 90 + Math.random() * 160 });
+    }
+    function stroke(list, alpha) {
+        ctx.beginPath();
+        list.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.globalAlpha = alpha * .14; ctx.lineWidth = 14; ctx.strokeStyle = color; ctx.stroke();
+        ctx.globalAlpha = alpha * .4; ctx.lineWidth = 5; ctx.stroke();
+        ctx.globalAlpha = alpha; ctx.lineWidth = 1.8; ctx.strokeStyle = '#f2ffff'; ctx.stroke();
+    }
+    function frame(now) {
+        raf = requestAnimationFrame(frame);
+        if (el.classList.contains('paused') || document.hidden || rm.matches) { ctx.clearRect(0, 0, cv.width, cv.height); return; }
+        if (now - last < 33) return; /* ~30fps */
+        last = now;
+        const cw = el.style.getPropertyValue('--w') + '|' + (window.devicePixelRatio || 1); /* 크기·배율 변경 즉시 반영 */
+        if (cw !== lastKey) { lastKey = cw; size(); }
+        readMatrices();
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.globalCompositeOperation = 'lighter';
+        const fs = faces();
+        /* 1) 보이는 면의 모서리를 따라 흐르는 전류(빛나는 외곽 + 이동하는 펄스) */
+        const t = now / 1000;
+        fs.forEach((f, fi) => {
+            if (!visible(f)) return;
+            const cs = [at(f, 0, 0, 0), at(f, 1, 0, 0), at(f, 1, 1, 0), at(f, 0, 1, 0)].map(p => proj(p[0], p[1], p[2]));
+            ctx.beginPath(); cs.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+            const fl = .75 + Math.random() * .25;
+            ctx.globalAlpha = .10 * fl; ctx.lineWidth = 14; ctx.strokeStyle = color; ctx.stroke();
+            ctx.globalAlpha = .28 * fl; ctx.lineWidth = 5; ctx.stroke();
+            ctx.globalAlpha = .75 * fl; ctx.lineWidth = 1.4; ctx.strokeStyle = '#bff6ff'; ctx.stroke();
+            for (let e = 0; e < 4; e++) {
+                const A = cs[e], B = cs[(e + 1) % 4], ph = (t * .55 + e * .27 + fi * .13) % 1;
+                const p0 = Math.max(0, ph - .12), x0 = A[0] + (B[0] - A[0]) * p0, y0 = A[1] + (B[1] - A[1]) * p0, x1 = A[0] + (B[0] - A[0]) * ph, y1 = A[1] + (B[1] - A[1]) * ph;
+                ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+                ctx.globalAlpha = .45; ctx.lineWidth = 10; ctx.strokeStyle = color; ctx.stroke();
+                ctx.globalAlpha = 1; ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            }
+        });
+        /* 2) 표면을 기어다니는 번개 — 면 좌표로 생성해 회전과 함께 3D로 움직임 */
+        if (now - lastSpawn > 50 + Math.random() * 110) { lastSpawn = now; spawn(fs, now); if (Math.random() < .5) spawn(fs, now); if (Math.random() < .45) arc(fs, now); }
+        bolts = bolts.filter(b => now - b.born < b.life && visible(b.f));
+        bolts.forEach(b => {
+            const age = (now - b.born) / b.life, flick = Math.random() < .25 ? .35 : 1, alpha = (1 - age) * flick;
+            const map = q => q.map(p => { const v = at(b.f, p[0], p[1], p[2] * W * .6 + 1); const s = proj(v[0], v[1], v[2]); return [s[0], s[1]]; });
+            stroke(map(b.pts), alpha);
+            b.br.forEach(q => stroke(map(q), alpha * .7));
+        });
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    size();
+    window.addEventListener('resize', () => requestAnimationFrame(size), { passive: true });
+    new MutationObserver(size).observe(el, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(size).observe(document.documentElement, { attributes: true, attributeFilter: ['data-day', 'data-bg'] });
+    raf = requestAnimationFrame(frame);
 })();
 </script>
 </body>
