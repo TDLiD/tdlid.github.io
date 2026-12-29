@@ -437,6 +437,26 @@ main{overflow-x:clip}
     .show-img { overflow: hidden; }
     .show-img .bat3d { position: absolute; z-index: 0; }
     .show-img::after { z-index: 1; }
+    .show-img .b3-cat { position: absolute; z-index: 3; }
+
+    /* 배터리 손잡이 위 카탈로그 PDF 다운로드 아이콘 */
+    .b3-cat { --s: 48px; --bob: 10px; position: fixed; left: 0; top: 0; z-index: 50; width: var(--s); height: var(--s); border-radius: 50%;
+        display: block; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .b3-cat.on { opacity: 1; visibility: visible; }
+    .b3-cat .b3-cat-in { position: absolute; inset: 0; border-radius: 50%; animation: b3-bob 6s ease-in-out infinite; }
+    .b3-cat img { width: 100%; height: 100%; display: block; border-radius: 50%; filter: drop-shadow(0 4px 10px rgba(0,0,0,.55)); transition: transform .25s ease; }
+    .b3-cat .b3-cat-in::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--cyan);
+        box-shadow: 0 0 14px var(--cyan); animation: b3-catring 2.4s ease-out infinite; pointer-events: none; }
+    .b3-cat .b3-cat-tip { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap;
+        font: 700 10px/1 'Space Mono', ui-monospace, monospace; letter-spacing: .14em; color: #fff; background: rgba(5,10,16,.82);
+        border: 1px solid color-mix(in srgb, var(--cyan) 60%, transparent); padding: 6px 9px; border-radius: 999px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+    .b3-cat:hover img, .b3-cat:focus-visible img { transform: scale(1.12); }
+    .b3-cat:hover .b3-cat-tip, .b3-cat:focus-visible .b3-cat-tip { opacity: 1; }
+    .b3-cat:focus-visible { outline: 2px solid var(--cyan); outline-offset: 6px; }
+    .bat3d.paused ~ .b3-cat .b3-cat-in, .bat3d.paused ~ .b3-cat .b3-cat-in::before { animation-play-state: paused; }
+    @keyframes b3-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--bob) * -1)); } }
+    @keyframes b3-catring { 0% { transform: scale(.92); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .b3-cat .b3-cat-in, .b3-cat .b3-cat-in::before { animation: none !important; } }
 </style>
 </head>
 
@@ -458,7 +478,7 @@ main{overflow-x:clip}
 
     <!-- ═══════════ SHOWCASE (photo only) ═══════════ -->
     <section class="hero-show" aria-label="TDLiD — 72V battery pack and electric scooter">
-        <div class="show-img" role="img" aria-label="72V battery pack and electric scooter">
+        <div class="show-img">
         <!-- 3D 회전 배터리팩 (실사 4면 텍스처 · 배경 사진의 배터리 위치에 정렬) -->
         <div class="bat3d" id="bat3d" data-host=".show-img" aria-hidden="true">
             <div class="b3-glow"></div>
@@ -475,6 +495,9 @@ main{overflow-x:clip}
                 </div>
             </div></div>
         </div>
+        <a class="b3-cat" id="b3Cat" href="catalog/TDLiD_72V_Battery_Catalog.pdf" download="TDLiD_72V_Battery_Catalog.pdf" aria-label="Download TDLiD 72V battery pack catalog (PDF)" title="Catalog PDF">
+            <span class="b3-cat-in"><img src="images/battery3d/catalog-icon.webp" alt="" width="96" height="96" decoding="async"><span class="b3-cat-tip">CATALOG PDF ↓</span></span>
+        </a>
         </div>
         <div class="show-cap"><span><b>72V Battery</b> × Scooter</span><a href="#hero" class="show-cue">Discover<i></i></a></div>
     </section>
@@ -932,6 +955,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
     const el = document.getElementById('bat3d');
     if (!el) return;
+    const cat = document.getElementById('b3Cat');
     const host = el.dataset.host ? document.querySelector(el.dataset.host) : null; /* 모바일: .show-img 안, PC: 화면 고정 */
     /* 원본 2048×1152 배경 기준 배터리 중심 x, 바닥 y, 전체 높이(손잡이 포함) */
     const SPOT = { 'bg1.webp': { cx: 525, by: 1078, th: 770 }, 'bg2.webp': { cx: 276, by: 846, th: 600 } };
@@ -949,6 +973,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const m = Math.max(12, vw * .04), x = Math.min(Math.max(ox + a.cx * s - w / 2, m), vw - w - m);
         el.classList.toggle('shifted', Math.abs(x - (ox + a.cx * s - w / 2)) > 1);
         el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (oy + a.by * s - th).toFixed(1) + 'px)';
+        if (cat) { /* 손잡이 구멍 위치에 카탈로그 아이콘 */
+            const cs = Math.max(34, Math.min(64, w * .5)), y = oy + a.by * s - th;
+            cat.style.setProperty('--s', cs.toFixed(1) + 'px');
+            cat.style.setProperty('--bob', (w * .06).toFixed(1) + 'px');
+            cat.style.transform = 'translate(' + (x + w / 2 - cs / 2).toFixed(1) + 'px,' + (y + w * .46 * .5 - cs / 2).toFixed(1) + 'px)';
+            cat.classList.add('on');
+        }
         el.classList.add('on');
     }
     let raf = 0;
@@ -958,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
     place();
     const watch = host || document.querySelector('.hero-show');
     if (watch && 'IntersectionObserver' in window) {
-        new IntersectionObserver(es => el.classList.toggle('paused', !es[0].isIntersecting), { rootMargin: '80px' }).observe(watch);
+        new IntersectionObserver(es => { const v = es[0].isIntersecting; el.classList.toggle('paused', !v); if (cat) cat.classList.toggle('on', v); }, { rootMargin: '80px' }).observe(watch);
     }
 })();
 </script>
