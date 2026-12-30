@@ -618,6 +618,16 @@ main{overflow-x:clip}
 .v-rec .vr-glow{position:absolute;left:50%;top:58%;width:90%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lime) 35%,transparent),transparent)}
 @media (min-width:600px){.c-viz{min-height:170px}}
 @media (prefers-reduced-motion:reduce){.c-viz *,.c-viz *::before,.c-viz *::after{animation:none!important}}
+
+/* ═════════ 제품 카드 3D 회전 큐브 (모바일·태블릿) ═════════ */
+.carousel.ring3d{display:block;overflow:visible;scroll-snap-type:none;position:relative;height:var(--ch,360px);perspective:1100px;perspective-origin:50% 40%;margin-top:6px}
+.carousel.ring3d .rg{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.carousel.ring3d .card{position:absolute;left:50%;top:0;width:var(--cw);margin-left:calc(var(--cw) / -2);height:var(--ch);flex:none;
+  transform:rotateY(calc(var(--i) * 90deg)) translateZ(var(--R));-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:border-color .25s}
+.carousel.ring3d .card:active{transform:rotateY(calc(var(--i) * 90deg)) translateZ(var(--R)) scale(.98)}
+.carousel.ring3d .card:not(.front){pointer-events:none}
+.carousel.ring3d .rg.measure .card{height:auto;transform:none;position:relative;left:auto;margin:0 auto 0 0}
+.carousel.ring3d::after{content:'';position:absolute;left:10%;right:10%;bottom:-26px;height:30px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cy) 22%,transparent),transparent);pointer-events:none}
 </style>
 </head>
 
@@ -1010,11 +1020,73 @@ function initObservers() {
     $$('[data-anim]').forEach(el => pauseIO.observe(el));
 }
 
-/* ── Product carousel dots ── */
+/* ── Product cards: 3D 회전 큐브(4면). 화면에 들어오면 한 바퀴(360°) 돌며 각 카드를 보여 주고, 자동 이동은 회전이 끝난 뒤 다음 화면으로.
+      손가락으로 좌우로 밀면 직접 돌리고, 손을 떼면 가장 가까운 카드에 맞춰 멈춤. '동작 줄이기' 사용자는 기존 가로 스크롤 유지 ── */
 function initCarousel() {
     const c = $('#carousel'), dots = $$('#dots i'), cards = $$('.card', c);
-    const io = new IntersectionObserver(en => en.forEach(e => { if (e.isIntersecting) { const i = cards.indexOf(e.target); dots.forEach((d, k) => d.classList.toggle('on', k === i)); } }), { root: c, threshold: 0.6 });
-    cards.forEach(cd => io.observe(cd));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || cards.length < 3) {
+        const io = new IntersectionObserver(en => en.forEach(e => { if (e.isIntersecting) { const i = cards.indexOf(e.target); dots.forEach((d, k) => d.classList.toggle('on', k === i)); } }), { root: c, threshold: 0.6 });
+        cards.forEach(cd => io.observe(cd));
+        return;
+    }
+    const N = cards.length, STEP = 360 / N, rg = document.createElement('div');
+    rg.className = 'rg';
+    cards.forEach((cd, i) => { cd.style.setProperty('--i', i); rg.appendChild(cd); });
+    c.appendChild(rg); c.classList.add('ring3d');
+    let ang = 0, R = 200, spun = false, spinning = false, s0 = 0, raf = 0, drag = null;
+    function size() {
+        const cw = Math.min(c.clientWidth * .84, 380);
+        R = cw / 2 / Math.tan(Math.PI / N) + 14;
+        c.style.setProperty('--cw', cw.toFixed(1) + 'px'); c.style.setProperty('--R', R.toFixed(1) + 'px');
+        rg.classList.add('measure'); let h = 0; cards.forEach(cd => { h = Math.max(h, cd.offsetHeight); }); rg.classList.remove('measure');
+        c.style.setProperty('--ch', Math.max(340, h) + 'px'); apply();
+    }
+    function apply() {
+        rg.style.transform = 'translateZ(' + (-R).toFixed(1) + 'px) rotateY(' + ang.toFixed(2) + 'deg)';
+        const idx = ((Math.round(-ang / STEP) % N) + N) % N;
+        dots.forEach((d, k) => d.classList.toggle('on', k === idx));
+        cards.forEach((cd, k) => cd.classList.toggle('front', k === idx));
+    }
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const inView = () => { const r = c.getBoundingClientRect(), h = innerHeight; return r.top < h * .75 && r.bottom > h * .25; };
+    /* 한 바퀴: 카드마다 1.1초 회전 + 1초 정지 → 약 8.4초 */
+    const TURN = 1100, PAUSE = 1000, SEG = TURN + PAUSE;
+    function spinFrame(t) {
+        if (!spinning) return;
+        const e = t - s0, k = Math.min(N, Math.floor(e / SEG)), r = e - k * SEG;
+        ang = -(k * STEP + (r < TURN ? ease(r / TURN) : 1) * STEP);
+        if (k >= N) { ang = 0; spinning = false; spun = true; apply(); return; }
+        apply(); raf = requestAnimationFrame(spinFrame);
+    }
+    function start() { if (spinning || spun) return; ang = 0; spinning = true; s0 = performance.now() + 400; raf = requestAnimationFrame(spinFrame); }
+    function snap() {   /* 가장 가까운 카드에 맞춰 부드럽게 정지 */
+        const from = ang, to = Math.round(ang / STEP) * STEP, t0 = performance.now();
+        const f = t => { const p = Math.min(1, (t - t0) / 380); ang = from + (to - from) * ease(p); apply(); if (p < 1) requestAnimationFrame(f); else { ang = ((to % 360) + 360) % 360 - (to > 0 ? 0 : 0); } };
+        requestAnimationFrame(f);
+    }
+    /* 자동 이동: 이 화면에서는 한 바퀴가 끝날 때까지 대기 */
+    (window.TDL_holds = window.TDL_holds || []).push(() => { if (spun || !inView()) return false; start(); return true; });
+    new IntersectionObserver(es => {
+        es.forEach(e => {
+            if (e.intersectionRatio >= .6 && !spun) start();
+            if (!e.isIntersecting) { spinning = false; spun = false; cancelAnimationFrame(raf); ang = 0; apply(); }
+        });
+    }, { threshold: [0, .6] }).observe(c);
+    /* 터치로 직접 돌리기 */
+    c.addEventListener('touchstart', e => { drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, a: ang, h: null }; }, { passive: true });
+    c.addEventListener('touchmove', e => {
+        if (!drag) return;
+        const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+        if (drag.h === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) drag.h = Math.abs(dx) > Math.abs(dy);
+        if (!drag.h) return;                                   /* 세로 스크롤은 그대로 */
+        if (spinning) { spinning = false; spun = true; cancelAnimationFrame(raf); }
+        ang = drag.a + dx * (STEP / (c.clientWidth * .6)); apply();
+    }, { passive: true });
+    c.addEventListener('touchend', () => { if (drag && drag.h) { drag.moved = true; snap(); } drag = null; }, { passive: true });
+    /* 옆면 카드를 눌러도 이동하지 않도록: 앞면 카드만 링크 동작 */
+    cards.forEach(cd => cd.addEventListener('click', e => { if (!cd.classList.contains('front')) e.preventDefault(); }));
+    size(); addEventListener('resize', size, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 }
 
 /* ── Anatomy tabs ── */
@@ -1208,7 +1280,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function next() {
         timer = null;
         if (pointerIn) return;                                            /* 커서가 화면 위에 머무는 동안은 대기 */
-        if (window.TDL_tourHold && window.TDL_tourHold()) { timer = setTimeout(next, 300); return; }   /* 분해도 360° 회전이 끝날 때까지 대기 */
+        if ([window.TDL_tourHold, ...(window.TDL_holds || [])].some(f => f && f())) { timer = setTimeout(next, 300); return; }   /* 분해도 360°·제품 카드 360° 회전이 끝날 때까지 대기 */   /* 분해도 360° 회전이 끝날 때까지 대기 */
         if (document.hidden || shown('mainPopup') || shown('imageModal') || document.querySelector('#dropdownMenu.visible')) return arm();
         const s = stops(), y = scrollY, m = maxY();
         if (y >= m - 4) return glide(0, 2600);                            /* 끝 → 처음 배터리팩 화면으로 */
