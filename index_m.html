@@ -1103,10 +1103,12 @@ function initAnatomy() {
     let ex = 0, target = 0, hold = false, vis = false, raf = 0, mx = 0, my = 0;
 
     /* 분해 완료 후 한 바퀴(360°) 좌우 회전 — 자동 이동은 회전이 끝날 때까지 이 화면에서 대기 */
-    let spun = false, spinning = false, s0 = 0, force = false;
+    let spun = false, spinning = false, s0 = 0, force = false; let done = false, seq0 = 0, seqK = -1;   /* 회전 후 02→03→04 각 4초 순서 보기 */
     const stageEl = ax.parentElement;
     const inView = () => { const r = stageEl.getBoundingClientRect(), h = innerHeight; return r.top < h * .7 && r.bottom > h * .3; };
-    window.TDL_tourHold = () => { if (rm.matches || spun || !inView()) return false; force = true; progress(); return true; };
+    window.TDL_tourHold = () => { if (rm.matches || done || !inView()) return false; force = true; progress(); return true; };
+    const showLayer = t => { pick(t); };
+    const clearLayer = () => { hold = false; tabs.forEach(b => b.classList.toggle('on', b.dataset.t === '0')); ax.classList.remove('focus'); layers.forEach(l => l.classList.remove('hl')); body.innerHTML = `<h4>${ANA[0][0]}</h4><p>${ANA[0][1]}</p>`; progress(); };
     /* 분해도 무대가 화면 아래쪽에 들어오면 0 → 화면 중앙에 오면 1 */
     const stage = ax.parentElement;
     const progress = () => { const r = stage.getBoundingClientRect(), vh = innerHeight; const p = (vh - r.top) / (vh - (vh / 2 - r.height / 2)); target = (hold || force) ? 1 : Math.max(0, Math.min(1, p)); };
@@ -1123,10 +1125,12 @@ function initAnatomy() {
             ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg');
             if (p >= 1) { spinning = false; spun = true; ax.style.setProperty('--spin', '0deg'); }
         }
+        if (spun && !done && !seq0) seq0 = t;
+        if (seq0 && !done) { const k = Math.floor((t - seq0) / 4000); if (k !== seqK) { seqK = k; if (k < 3) showLayer(String(k + 1)); else { done = true; clearLayer(); ax.style.setProperty('--spin', '0deg'); } } if (!done) { const p = Math.min(1, ((t - seq0) % 4000) / 3600), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg'); } }
         ax.style.setProperty('--mx', mx.toFixed(3)); ax.style.setProperty('--my', my.toFixed(3));
     };
     addEventListener('scroll', progress, { passive: true }); addEventListener('resize', progress, { passive: true });
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; done = false; seq0 = 0; seqK = -1; clearLayer(); ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
     /* 손가락으로 끌면 각도 변경, 떼면 복귀 */
     stage.addEventListener('touchmove', e => { const r = stage.getBoundingClientRect(), t = e.touches[0]; mx = ((t.clientX - r.left) / r.width - .5) * 2; my = ((t.clientY - r.top) / r.height - .5) * 2; }, { passive: true });
     stage.addEventListener('touchend', () => { mx = 0; my = 0; }, { passive: true });

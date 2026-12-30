@@ -698,6 +698,7 @@
     .ax-cover::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(160deg, #2a2f35, #121518); border: 1px solid rgba(255,255,255,.08);
         transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .f, .ax-shell .ax-p { -webkit-backface-visibility: hidden; }
+    .ana-item.on { border-color: var(--border-2); background: color-mix(in srgb, var(--cyan) 8%, transparent); transform: translateX(8px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 35%, transparent); }
 </style>
 </head>
 
@@ -1338,10 +1339,13 @@
         let ex = 0, target = 0, hold = false, vis = false, raf = 0;
 
         /* 분해 완료 후 한 바퀴(360°) 좌우 회전 — 자동 이동은 회전이 끝날 때까지 이 화면에서 대기 */
-        let spun = false, spinning = false, s0 = 0, force = false;
+        let spun = false, spinning = false, s0 = 0, force = false; let done = false, seq0 = 0, seqK = -1;   /* 회전 후 02→03→04 각 4초 순서 보기 */
         const stageEl = ax.parentElement;
         const inView = () => { const r = stageEl.getBoundingClientRect(), h = innerHeight; return r.top < h * .7 && r.bottom > h * .3; };
-        window.TDL_tourHold = () => { if (rm.matches || spun || !inView()) return false; force = true; progress(); return true; };
+        window.TDL_tourHold = () => { if (rm.matches || done || !inView()) return false; force = true; progress(); return true; };
+        const items = document.querySelectorAll('.ana-item');
+        const showLayer = t => { ax.classList.add('focus'); layers.forEach(l => l.classList.toggle('hl', l.dataset.layer === t)); items.forEach(it => it.classList.toggle('on', it.dataset.target === t)); };
+        const clearLayer = () => { ax.classList.remove('focus'); layers.forEach(l => l.classList.remove('hl')); items.forEach(it => it.classList.remove('on')); };
         function progress() {
             const r = sec.getBoundingClientRect(), vh = window.innerHeight;
             /* 섹션 상단이 화면 85% 지점 → 0, 섹션 중앙이 화면 중앙 근처 → 1 */
@@ -1361,10 +1365,12 @@
                 ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg');
                 if (p >= 1) { spinning = false; spun = true; ax.style.setProperty('--spin', '0deg'); }
             }
+            if (spun && !done && !seq0) seq0 = t;
+            if (seq0 && !done) { const k = Math.floor((t - seq0) / 4000); if (k !== seqK) { seqK = k; if (k < 3) showLayer(String(k + 1)); else { done = true; clearLayer(); ax.style.setProperty('--spin', '0deg'); } } if (!done) { const p = Math.min(1, ((t - seq0) % 4000) / 3600), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg'); } }
         }
         window.addEventListener('scroll', progress, { passive: true });
         window.addEventListener('resize', progress, { passive: true });
-        new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
+        new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; done = false; seq0 = 0; seqK = -1; clearLayer(); ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
         document.querySelectorAll('.ana-item').forEach(item => {
             item.addEventListener('mouseenter', () => {
                 const t = item.dataset.target;
