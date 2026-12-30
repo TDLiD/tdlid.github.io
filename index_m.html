@@ -1062,20 +1062,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const topOf = el => el.getBoundingClientRect().top + scrollY;
 
-    /* 정지 지점 목록: 매번 현재 레이아웃으로 계산 (이미지 로딩·창 크기 변화 반영) */
+    /* 정지 지점 목록: 각 '화면'(내용 묶음)을 헤더 아래 보이는 영역의 정가운데에 오도록 계산
+       · 섹션이 화면보다 크면 안쪽 블록(제목, 카드 줄 등)을 화면 높이에 들어가는 만큼씩 묶어 여러 정지 지점으로 나눔
+       · 매번 현재 레이아웃으로 계산 (이미지 로딩·창 크기·헤더 높이 변화 반영) */
+    function headerBottom() {
+        const h = document.querySelector('.tdl-hd, .glass-header-m');
+        return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0;
+    }
+    function inFlowKids(el) {
+        return [...el.children].filter(k => {
+            if (!k.offsetHeight || k.matches('script, style, template')) return false;
+            const cs = getComputedStyle(k);
+            return cs.position !== 'absolute' && cs.position !== 'fixed' && cs.display !== 'none';
+        });
+    }
+    /* 변환(transform) 영향 없는 문서 기준 위치 */
+    function docTop(el) { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+    /* 섹션의 실제 내용 범위(여백 제외) */
+    function content(sec) {
+        let box = sec, kids = inFlowKids(box);
+        while (kids.length === 1 && inFlowKids(kids[0]).length) { box = kids[0]; kids = inFlowKids(box); }
+        if (!kids.length) kids = [box];
+        let t = Infinity, b = -Infinity;
+        kids.forEach(k => { const y = docTop(k); t = Math.min(t, y); b = Math.max(b, y + k.offsetHeight); });
+        return [t, b];
+    }
     function stops() {
-        const list = [0], off = MOBILE ? 60 : HEADER;
+        const hb = headerBottom(), avail = vh() - hb, pad = Math.min(40, avail * .05), list = [0];
+        const center = (a, b) => (a + b) / 2 - (hb + avail / 2);         /* 내용 중심 = 헤더 아래 보이는 영역 중심 */
         const secs = [...document.querySelectorAll('section')].filter(x => !x.parentElement.closest('section') && !x.closest('#header-placeholder, #footer-placeholder, header, footer'));
         secs.forEach(sec => {
-            if (sec.classList.contains('hero-show')) return;              /* 첫 화면 = 0 */
+            if (sec.classList.contains('hero-show') || !sec.offsetHeight) return;   /* 첫 화면 = 0 */
             const chapters = sec.querySelectorAll('.story-steps .chapter');
-            if (chapters.length) {                                        /* 스펙 스토리: 챕터마다 정지 */
-                chapters.forEach(ch => list.push(topOf(ch) + ch.offsetHeight / 2 - vh() / 2));
+            if (chapters.length) {                                        /* 스펙 스토리: 챕터마다 가운데 */
+                chapters.forEach(ch => { const t = docTop(ch); list.push(center(t, t + ch.offsetHeight)); });
                 return;
             }
-            const t = topOf(sec) - off, h = sec.offsetHeight;
-            list.push(t);
-            for (let y = t + vh() * .8; y < t + h - vh() * .9; y += vh() * .8) list.push(y);   /* 화면보다 긴 섹션은 나눠서 */
+            const [t, b] = content(sec), h = b - t;
+            if (h <= avail - pad * 2) { list.push(center(t, b)); return; }    /* 한 화면에 들어가면 정가운데 */
+            /* 화면보다 길면: 첫 정지 = 내용 윗부분이 헤더 바로 아래에, 마지막 정지 = 내용 끝이 화면 아래에 딱 맞게 (위·아래가 잘리지 않음) */
+            const y1 = t - hb - pad, yN = b - vh() + pad, n = Math.ceil(h / (avail - pad * 2));
+            for (let i = 0; i < n; i++) list.push(y1 + (yN - y1) * (n === 1 ? 0 : i / (n - 1)));
         });
         list.push(maxY());                                                /* 마지막(푸터)까지 */
         const m = maxY();
