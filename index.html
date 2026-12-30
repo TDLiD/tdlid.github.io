@@ -393,7 +393,7 @@
         --gap: calc(var(--w) * .8); --ex: 0; --sway: 0deg;
         position: relative; width: var(--w); height: calc(var(--h) + var(--hh)); perspective: calc(var(--w) * 10); perspective-origin: 50% 30%; }
     .ax-rig { position: absolute; inset: 0; transform-style: preserve-3d;
-        transform: rotateX(calc(-14deg + var(--my) * -5deg)) rotateY(calc(-46deg + var(--sway) + var(--mx) * 10deg)); }
+        transform: rotateX(calc(-14deg + var(--my) * -5deg)) rotateY(calc(-46deg + var(--sway) + var(--spin) + var(--mx) * 10deg)); }
     .ax-floor { position: absolute; left: 50%; bottom: calc(var(--w) * -.25); width: calc(var(--w) * 4.6); height: calc(var(--w) * .7); transform: translateX(-50%);
         border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 18%, transparent), rgba(0,0,0,.55) 55%, transparent); pointer-events: none; }
     /* 레이어 공통: z0 = 조립 위치, k = 분해 시 이동 단위 */
@@ -691,6 +691,13 @@
     .b3x.c-img { position: absolute; }
     .pin-img .b3x { height: min(46vh, 440px); filter: drop-shadow(0 30px 40px rgba(0,0,0,.65)); }
     @media (prefers-reduced-motion: reduce) { .b3x .b3x-box { animation: none !important; transform: rotateY(-32deg); } .b3x .b3x-tilt, .b3x .f::before { animation: none !important; } }
+
+    /* 분해도 360° 회전 지원 + iOS(WebKit) 3D 호환 */
+    .ax { --spin: 0deg; }
+    .ax-cover .ax-p, .ax-tag { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .ax-cover::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(160deg, #2a2f35, #121518); border: 1px solid rgba(255,255,255,.08);
+        transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .f, .ax-shell .ax-p { -webkit-backface-visibility: hidden; }
 </style>
 </head>
 
@@ -1329,11 +1336,17 @@
         const sec = document.getElementById('anatomy'), layers = ax.querySelectorAll('.ax-l');
         const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
         let ex = 0, target = 0, hold = false, vis = false, raf = 0;
+
+        /* 분해 완료 후 한 바퀴(360°) 좌우 회전 — 자동 이동은 회전이 끝날 때까지 이 화면에서 대기 */
+        let spun = false, spinning = false, s0 = 0, force = false;
+        const stageEl = ax.parentElement;
+        const inView = () => { const r = stageEl.getBoundingClientRect(), h = innerHeight; return r.top < h * .7 && r.bottom > h * .3; };
+        window.TDL_tourHold = () => { if (rm.matches || spun || !inView()) return false; force = true; progress(); return true; };
         function progress() {
             const r = sec.getBoundingClientRect(), vh = window.innerHeight;
             /* 섹션 상단이 화면 85% 지점 → 0, 섹션 중앙이 화면 중앙 근처 → 1 */
             const p = (vh * .85 - r.top) / (vh * .85 - (vh / 2 - r.height / 2));
-            target = hold ? 1 : Math.max(0, Math.min(1, p));
+            target = (hold || force) ? 1 : Math.max(0, Math.min(1, p));
         }
         function tick(t) {
             raf = vis ? requestAnimationFrame(tick) : 0;
@@ -1341,10 +1354,17 @@
             const e = ex < .5 ? 2 * ex * ex : 1 - Math.pow(-2 * ex + 2, 2) / 2; /* easeInOut */
             ax.style.setProperty('--ex', e.toFixed(4));
             ax.style.setProperty('--sway', rm.matches ? '0deg' : (Math.sin(t / 2600) * 9).toFixed(2) + 'deg');
+
+            if (!spinning && !spun && !rm.matches && ex > .96 && inView()) { spinning = true; s0 = t; }
+            if (spinning) {
+                const p = Math.min(1, (t - s0) / 6000), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+                ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg');
+                if (p >= 1) { spinning = false; spun = true; ax.style.setProperty('--spin', '0deg'); }
+            }
         }
         window.addEventListener('scroll', progress, { passive: true });
         window.addEventListener('resize', progress, { passive: true });
-        new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
+        new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
         document.querySelectorAll('.ana-item').forEach(item => {
             item.addEventListener('mouseenter', () => {
                 const t = item.dataset.target;
@@ -1515,6 +1535,7 @@
     function next() {
         timer = null;
         if (pointerIn) return;                                            /* 커서가 화면 위에 머무는 동안은 대기 */
+        if (window.TDL_tourHold && window.TDL_tourHold()) { timer = setTimeout(next, 300); return; }   /* 분해도 360° 회전이 끝날 때까지 대기 */
         if (document.hidden || shown('mainPopup') || shown('imageModal') || document.querySelector('#dropdownMenu.visible')) return arm();
         const s = stops(), y = scrollY, m = maxY();
         if (y >= m - 4) return glide(0, 2600);                            /* 끝 → 처음 배터리팩 화면으로 */
@@ -1525,7 +1546,7 @@
 
     /* 마우스: 페이지 안에 있으면 멈춤, 창 밖으로 나가면 다시 진행 */
     const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   /* 마우스가 있는 기기만 커서 대기 적용 */
-    document.addEventListener('pointermove', e => { if (FINE && e.pointerType === 'mouse' && !pointerIn) { pointerIn = true; clearTimeout(timer); timer = null; } }, { passive: true });
+    document.addEventListener('pointermove', e => { if (FINE && e.pointerType === 'mouse' && (e.movementX || e.movementY) && !pointerIn)   /* 스크롤 때 브라우저가 만드는 가짜 이동(이동량 0)은 무시 */ { pointerIn = true; clearTimeout(timer); timer = null; } }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { pointerIn = false; arm(); });
     window.addEventListener('blur', () => { pointerIn = false; arm(); });
     /* 직접 조작: 자동 이동 즉시 중단 → 조작이 멈추고 4초 뒤 이어감 */

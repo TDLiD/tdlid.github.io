@@ -465,7 +465,7 @@ main{overflow-x:clip}
         --gap: calc(var(--w) * .8); --ex: 0; --sway: 0deg;
         position: relative; width: var(--w); height: calc(var(--h) + var(--hh)); perspective: calc(var(--w) * 10); perspective-origin: 50% 30%; }
     .ax-rig { position: absolute; inset: 0; transform-style: preserve-3d;
-        transform: rotateX(calc(-14deg + var(--my) * -5deg)) rotateY(calc(-46deg + var(--sway) + var(--mx) * 10deg)); }
+        transform: rotateX(calc(-14deg + var(--my) * -5deg)) rotateY(calc(-46deg + var(--sway) + var(--spin) + var(--mx) * 10deg)); }
     .ax-floor { position: absolute; left: 50%; bottom: calc(var(--w) * -.25); width: calc(var(--w) * 4.6); height: calc(var(--w) * .7); transform: translateX(-50%);
         border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--cy) 18%, transparent), rgba(0,0,0,.55) 55%, transparent); pointer-events: none; }
     /* 레이어 공통: z0 = 조립 위치, k = 분해 시 이동 단위 */
@@ -566,6 +566,58 @@ main{overflow-x:clip}
 .card.feat .c-name,.card.feat .c-desc{max-width:calc(100% - clamp(70px,18vw,100px))}
 .ana .ax{--gap:calc(var(--w) * .56)}
 @media (min-width:600px){.ana .ana-stage{height:clamp(480px,70vw,600px)}.ana .ax{--w:calc(clamp(480px,70vw,600px) * .18);--gap:calc(var(--w) * .7)}.m-b3x .b3x{height:clamp(340px,46vw,440px)}.card.feat .b3x.c-b3x{height:150px;top:52px}}
+
+    /* 분해도 360° 회전 지원 + iOS(WebKit) 3D 호환 */
+    .ax { --spin: 0deg; }
+    .ax-cover .ax-p, .ax-tag { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .ax-cover::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(160deg, #2a2f35, #121518); border: 1px solid rgba(255,255,255,.08);
+        transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .f, .ax-shell .ax-p { -webkit-backface-visibility: hidden; }
+
+/* iOS Safari: content-visibility(페인트 격리) 안의 3D 변환이 그려지지 않는 문제 → 3D가 있는 섹션은 해제 */
+.sec:has(.b3x), .sec:has(.ax), #anatomy, #products { content-visibility: visible; contain: none; }
+.m-b3x .b3x, .card.feat .b3x.c-b3x { filter: none; }
+
+/* ═════════ 제품 카드 3D 비주얼 (EV 키트 · 태양광 · 재활용) ═════════ */
+.c-viz{position:relative;flex:1;min-height:clamp(150px,42vw,200px);display:grid;place-items:center;margin:6px 0 10px;pointer-events:none}
+/* EV Conversion Kit — 3D 허브 모터 휠 */
+.v-kit .vk-scene{position:relative;width:clamp(120px,34vw,160px);aspect-ratio:1;perspective:700px}
+.v-kit .vk-wheel{position:absolute;inset:0;transform-style:preserve-3d;animation:vk-turn 5s ease-in-out infinite alternate}
+.v-kit .vk-edge{position:absolute;inset:4%;border-radius:50%;background:#0b0e10;border:2px solid color-mix(in srgb,var(--cy) 30%,transparent);transform:translateZ(calc(var(--z) * 1px))}
+.v-kit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.v-kit .vk-front{transform:translateZ(10px)}.v-kit .vk-back{transform:translateZ(-10px) rotateY(180deg)}
+.v-kit .vk-spokes{transform-box:fill-box;transform-origin:50% 50%;animation:vk-spin 1.4s linear infinite}
+.v-kit .vk-glow{position:absolute;left:50%;bottom:-14%;width:110%;height:22%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cy) 35%,transparent),transparent)}
+@keyframes vk-turn{from{transform:rotateY(-40deg) rotateX(10deg)}to{transform:rotateY(32deg) rotateX(4deg)}}
+@keyframes vk-spin{to{transform:rotate(360deg)}}
+/* Solar Home Charging — 3D 태양광 패널 + 충전 */
+.v-sun .vs-stage{position:relative;width:clamp(170px,50vw,230px);height:clamp(130px,38vw,170px);perspective:600px}
+.v-sun .vs-sun{position:absolute;right:4%;top:0;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6c4 0 30%,#ffd34d 55%,rgba(255,180,40,0) 72%);animation:vs-pulse 2.6s ease-in-out infinite}
+.v-sun .vs-sun::before{content:'';position:absolute;inset:-45%;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.45) 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 70%);mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 70%);animation:vk-spin 14s linear infinite}
+.v-sun .vs-panel{position:absolute;left:6%;top:22%;width:64%;height:56%;border-radius:4px;border:3px solid #c9d2d7;overflow:hidden;transform-style:preserve-3d;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px 16.6%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 25%),linear-gradient(160deg,#2a63b8,#0d2a5c 70%);
+  transform:rotateX(52deg) rotateZ(-24deg);box-shadow:0 18px 26px rgba(0,0,0,.55);animation:vs-tilt 6s ease-in-out infinite alternate}
+.v-sun .vs-panel::after{content:'';position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);animation:vs-shine 3.2s ease-in-out infinite}
+.v-sun .vs-batt{position:absolute;right:10%;bottom:4%;width:13%;height:44%;border:2px solid #c9d2d7;border-radius:5px;padding:2px;display:flex;align-items:flex-end}
+.v-sun .vs-batt::before{content:'';position:absolute;left:30%;right:30%;top:-7px;height:5px;border-radius:2px 2px 0 0;background:#c9d2d7}
+.v-sun .vs-batt i{display:block;width:100%;border-radius:2px;background:linear-gradient(0deg,#6fd07f,var(--lime));box-shadow:0 0 10px var(--lime);animation:vs-fill 3.6s ease-in-out infinite}
+.v-sun .vs-dot{position:absolute;left:40%;top:52%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--cy),0 0 14px var(--cy);opacity:0;animation:vs-flow 1.8s linear infinite}
+.v-sun .vs-dot:nth-of-type(2){animation-delay:.6s}.v-sun .vs-dot:nth-of-type(3){animation-delay:1.2s}
+@keyframes vs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes vs-tilt{from{transform:rotateX(52deg) rotateZ(-26deg)}to{transform:rotateX(46deg) rotateZ(-18deg)}}
+@keyframes vs-shine{0%,100%{transform:translateX(-35%)}50%{transform:translateX(35%)}}
+@keyframes vs-fill{0%{height:12%}80%,100%{height:100%}}
+@keyframes vs-flow{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(clamp(70px,20vw,95px),clamp(28px,8vw,40px));opacity:0}}
+/* Battery Recycling — 실사 배터리 + 3D 궤도 재활용 화살표 */
+.v-rec .vr-stage{position:relative;width:clamp(170px,48vw,220px);height:clamp(150px,42vw,200px);display:grid;place-items:center}
+.v-rec .vr-ring{position:absolute;left:50%;top:58%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%) rotateX(70deg)}
+.v-rec .vr-ring svg{width:100%;height:100%;animation:vk-spin 7s linear infinite;overflow:visible}
+.v-rec .vr-ring.back{-webkit-clip-path:inset(0 0 50% 0);clip-path:inset(0 0 50% 0);opacity:.55}
+.v-rec .vr-ring.front{-webkit-clip-path:inset(50% 0 0 0);clip-path:inset(50% 0 0 0);z-index:2}
+.v-rec .b3x.vr-b3x{position:relative;z-index:1;height:clamp(110px,30vw,140px)}
+.v-rec .vr-glow{position:absolute;left:50%;top:58%;width:90%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lime) 35%,transparent),transparent)}
+@media (min-width:600px){.c-viz{min-height:170px}}
+@media (prefers-reduced-motion:reduce){.c-viz *,.c-viz *::before,.c-viz *::after{animation:none!important}}
 </style>
 </head>
 
@@ -720,14 +772,33 @@ main{overflow-x:clip}
             </a>
             <a href="contact_m.html" class="card">
                 <div class="c-top"><span class="c-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 14l3-6h5l2 4M14 8l1-3h3"/></svg></span><span class="c-idx">02 / 04</span></div>
+                <div class="c-viz v-kit" aria-hidden="true"><div class="vk-scene"><div class="vk-glow"></div><div class="vk-wheel"><i class="vk-edge" style="--z:-9"></i><i class="vk-edge" style="--z:-6"></i><i class="vk-edge" style="--z:-3"></i><i class="vk-edge" style="--z:0"></i><i class="vk-edge" style="--z:3"></i><i class="vk-edge" style="--z:6"></i><i class="vk-edge" style="--z:9"></i><svg viewBox="0 0 120 120" class="vk-back"><defs><radialGradient id="vkHubb"><stop offset="0" stop-color="#eef2f4"/><stop offset="1" stop-color="#5b646b"/></radialGradient></defs>
+<circle cx="60" cy="60" r="54" fill="none" stroke="#0d1013" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="#2a3138" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="60" cy="60" r="46" fill="#0b0f12" stroke="var(--cy)" stroke-width="2"/>
+<g class="vk-spokes"><path d="M60 16 L60 104 M16 60 L104 60 M29 29 L91 91 M91 29 L29 91" stroke="#8e98a0" stroke-width="2.4"/><circle cx="60" cy="60" r="40" fill="none" stroke="#5b646b" stroke-width="1.5" stroke-dasharray="7 6"/></g>
+<circle cx="60" cy="60" r="26" fill="#14191d" stroke="#c97b3a" stroke-width="5" stroke-dasharray="4 3"/>
+<circle cx="60" cy="60" r="14" fill="url(#vkHubb)"/>
+<path d="M63 50 L54 62 L60 62 L57 71 L66 58 L60 58 Z" fill="var(--cy)"/></svg><svg viewBox="0 0 120 120" class="vk-front"><defs><radialGradient id="vkHubf"><stop offset="0" stop-color="#eef2f4"/><stop offset="1" stop-color="#5b646b"/></radialGradient></defs>
+<circle cx="60" cy="60" r="54" fill="none" stroke="#0d1013" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="#2a3138" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="60" cy="60" r="46" fill="#0b0f12" stroke="var(--cy)" stroke-width="2"/>
+<g class="vk-spokes"><path d="M60 16 L60 104 M16 60 L104 60 M29 29 L91 91 M91 29 L29 91" stroke="#8e98a0" stroke-width="2.4"/><circle cx="60" cy="60" r="40" fill="none" stroke="#5b646b" stroke-width="1.5" stroke-dasharray="7 6"/></g>
+<circle cx="60" cy="60" r="26" fill="#14191d" stroke="#c97b3a" stroke-width="5" stroke-dasharray="4 3"/>
+<circle cx="60" cy="60" r="14" fill="url(#vkHubf)"/>
+<path d="M63 50 L54 62 L60 62 L57 71 L66 58 L60 58 Z" fill="var(--cy)"/></svg></div></div></div>
                 <div><h3 class="c-name">EV Conversion Kit</h3><p class="c-desc">Turn existing petrol motorbikes into electric rides.</p><span class="c-link">Inquire →</span></div>
             </a>
             <a href="contact_m.html" class="card">
                 <div class="c-top"><span class="c-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="c-idx">03 / 04</span></div>
+                <div class="c-viz v-sun" aria-hidden="true"><div class="vs-stage"><div class="vs-sun"></div><div class="vs-panel"></div><span class="vs-dot"></span><span class="vs-dot"></span><span class="vs-dot"></span><div class="vs-batt"><i></i></div></div></div>
                 <div><h3 class="c-name">Solar Home Charging</h3><p class="c-desc">Charge with Indonesian sunshine — at home, every day.</p><span class="c-link">Inquire →</span></div>
             </a>
             <a href="contact_m.html" class="card">
                 <div class="c-top"><span class="c-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.8a2 2 0 0 1-1.7-3l1.6-2.7M11 19h8.2a2 2 0 0 0 1.7-3l-1.5-2.6M14 16l-3 3 3 3M8.3 9.6 10.3 6a2 2 0 0 1 3.4 0l1.6 2.8M15.6 5.4l-.4 3.9-3.8-.6M5.8 10.4 9.5 9.3l1 3.8"/></svg></span><span class="c-idx">04 / 04</span></div>
+                <div class="c-viz v-rec" aria-hidden="true"><div class="vr-stage"><div class="vr-glow"></div><div class="vr-ring back"><svg viewBox="0 0 200 200"><g fill="none" stroke="var(--lime)" stroke-width="7" stroke-linecap="round">
+<path d="M100 18 A82 82 0 0 1 171 59"/><path d="M171 141 A82 82 0 0 1 100 182"/><path d="M29 141 A82 82 0 0 1 29 59"/></g>
+<g fill="var(--lime)"><path d="M178 47 L176 72 L156 60 Z"/><path d="M88 190 L108 176 L110 196 Z" transform="rotate(-8 100 186)"/><path d="M18 75 L36 56 L44 76 Z"/></g></svg></div><div class="b3x vr-b3x rev" role="img" aria-label="TDLiD battery pack for recycling"><div class="b3x-tilt"><div class="b3x-box"><div class="b3x-handle"></div><div class="f f-front"></div><div class="f f-back"></div><div class="f f-right"></div><div class="f f-left"></div><div class="f f-top"></div><div class="f f-bot"></div></div></div></div><div class="vr-ring front"><svg viewBox="0 0 200 200"><g fill="none" stroke="var(--lime)" stroke-width="7" stroke-linecap="round">
+<path d="M100 18 A82 82 0 0 1 171 59"/><path d="M171 141 A82 82 0 0 1 100 182"/><path d="M29 141 A82 82 0 0 1 29 59"/></g>
+<g fill="var(--lime)"><path d="M178 47 L176 72 L156 60 Z"/><path d="M88 190 L108 176 L110 196 Z" transform="rotate(-8 100 186)"/><path d="M18 75 L36 56 L44 76 Z"/></g></svg></div></div></div>
                 <div><h3 class="c-name">Battery Recycling</h3><p class="c-desc">Responsible end-of-life collection for used packs.</p><span class="c-link">Inquire →</span></div>
             </a>
         </div>
@@ -958,19 +1029,32 @@ function initAnatomy() {
     if (!ax) return;
     const layers = ax.querySelectorAll('.ax-l'), rm = matchMedia('(prefers-reduced-motion: reduce)');
     let ex = 0, target = 0, hold = false, vis = false, raf = 0, mx = 0, my = 0;
+
+    /* 분해 완료 후 한 바퀴(360°) 좌우 회전 — 자동 이동은 회전이 끝날 때까지 이 화면에서 대기 */
+    let spun = false, spinning = false, s0 = 0, force = false;
+    const stageEl = ax.parentElement;
+    const inView = () => { const r = stageEl.getBoundingClientRect(), h = innerHeight; return r.top < h * .7 && r.bottom > h * .3; };
+    window.TDL_tourHold = () => { if (rm.matches || spun || !inView()) return false; force = true; progress(); return true; };
     /* 분해도 무대가 화면 아래쪽에 들어오면 0 → 화면 중앙에 오면 1 */
     const stage = ax.parentElement;
-    const progress = () => { const r = stage.getBoundingClientRect(), vh = innerHeight; const p = (vh - r.top) / (vh - (vh / 2 - r.height / 2)); target = hold ? 1 : Math.max(0, Math.min(1, p)); };
+    const progress = () => { const r = stage.getBoundingClientRect(), vh = innerHeight; const p = (vh - r.top) / (vh - (vh / 2 - r.height / 2)); target = (hold || force) ? 1 : Math.max(0, Math.min(1, p)); };
     const tick = t => {
         raf = vis ? requestAnimationFrame(tick) : 0;
         ex += (target - ex) * .08;
         const e = ex < .5 ? 2 * ex * ex : 1 - Math.pow(-2 * ex + 2, 2) / 2;
         ax.style.setProperty('--ex', e.toFixed(4));
         ax.style.setProperty('--sway', rm.matches ? '0deg' : (Math.sin(t / 2600) * 9).toFixed(2) + 'deg');
+
+        if (!spinning && !spun && !rm.matches && ex > .96 && inView()) { spinning = true; s0 = t; }
+        if (spinning) {
+            const p = Math.min(1, (t - s0) / 6000), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            ax.style.setProperty('--spin', (360 * q).toFixed(2) + 'deg');
+            if (p >= 1) { spinning = false; spun = true; ax.style.setProperty('--spin', '0deg'); }
+        }
         ax.style.setProperty('--mx', mx.toFixed(3)); ax.style.setProperty('--my', my.toFixed(3));
     };
     addEventListener('scroll', progress, { passive: true }); addEventListener('resize', progress, { passive: true });
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { spun = false; force = false; spinning = false; ax.style.setProperty('--spin', '0deg'); } if (vis) { progress(); if (!raf) raf = requestAnimationFrame(tick); } }, { rootMargin: '120px' }).observe(sec);
     /* 손가락으로 끌면 각도 변경, 떼면 복귀 */
     stage.addEventListener('touchmove', e => { const r = stage.getBoundingClientRect(), t = e.touches[0]; mx = ((t.clientX - r.left) / r.width - .5) * 2; my = ((t.clientY - r.top) / r.height - .5) * 2; }, { passive: true });
     stage.addEventListener('touchend', () => { mx = 0; my = 0; }, { passive: true });
@@ -1124,6 +1208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function next() {
         timer = null;
         if (pointerIn) return;                                            /* 커서가 화면 위에 머무는 동안은 대기 */
+        if (window.TDL_tourHold && window.TDL_tourHold()) { timer = setTimeout(next, 300); return; }   /* 분해도 360° 회전이 끝날 때까지 대기 */
         if (document.hidden || shown('mainPopup') || shown('imageModal') || document.querySelector('#dropdownMenu.visible')) return arm();
         const s = stops(), y = scrollY, m = maxY();
         if (y >= m - 4) return glide(0, 2600);                            /* 끝 → 처음 배터리팩 화면으로 */
@@ -1134,7 +1219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* 마우스: 페이지 안에 있으면 멈춤, 창 밖으로 나가면 다시 진행 */
     const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   /* 마우스가 있는 기기만 커서 대기 적용 */
-    document.addEventListener('pointermove', e => { if (FINE && e.pointerType === 'mouse' && !pointerIn) { pointerIn = true; clearTimeout(timer); timer = null; } }, { passive: true });
+    document.addEventListener('pointermove', e => { if (FINE && e.pointerType === 'mouse' && (e.movementX || e.movementY) && !pointerIn)   /* 스크롤 때 브라우저가 만드는 가짜 이동(이동량 0)은 무시 */ { pointerIn = true; clearTimeout(timer); timer = null; } }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { pointerIn = false; arm(); });
     window.addEventListener('blur', () => { pointerIn = false; arm(); });
     /* 직접 조작: 자동 이동 즉시 중단 → 조작이 멈추고 4초 뒤 이어감 */
